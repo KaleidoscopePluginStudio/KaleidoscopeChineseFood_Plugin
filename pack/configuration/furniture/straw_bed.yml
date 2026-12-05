@@ -124,8 +124,7 @@ blocks:
           conditions:
             - type: match_block_property
               properties:
-                part: foot
-            - type: survives_explosion
+                part: head
           entries:
             - type: item
               item: kaleidoscope_chinesefood:straw_bed

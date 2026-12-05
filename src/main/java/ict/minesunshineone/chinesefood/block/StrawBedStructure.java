@@ -25,7 +25,8 @@ public final class StrawBedStructure {
     public static void remove(Location at,ImmutableBlockState state,boolean otherDrop){
         var other=other(at,state);if(!known(at)||!known(other)||!pair(state,state(other)))return;
         try(var scope=edit(at,other)){
-            var paired=state(other);CraftEngineBlocks.remove(other.getBlock(),null,false,otherDrop&&!head(paired),false);
+            // The original loot belongs to the head, including when mining the foot removes its partner.
+            var paired=state(other);CraftEngineBlocks.remove(other.getBlock(),null,false,otherDrop&&head(paired),false);
         }catch(RuntimeException error){throw error;}catch(Exception error){throw new IllegalStateException(error);}
     }
     public static void consume(Location at){
