@@ -1,0 +1,433 @@
+recipes:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/beef_with_scrambled_eggs_rice:
+    type: kaleidoscope_chinesefood:rice_bowl
+    ingredients:
+      - kaleidoscope_chinesefood:beef_with_scrambled_eggs
+      - kaleidoscopecookery:cooked_rice
+    result:
+      id: kaleidoscope_chinesefood:beef_with_scrambled_eggs_rice
+      count: 1
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/bowl_stack:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:bowl_stack
+      count: 1
+    pattern:
+      - '   '
+      - S S
+      - WWW
+    ingredients:
+      W: minecraft:oak_planks
+      S: minecraft:stick
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/campfire/mooncake:
+    type: campfire_cooking
+    ingredients:
+      - kaleidoscope_chinesefood:raw_mooncake
+    result:
+      id: kaleidoscope_chinesefood:mooncake
+      count: 1
+    time: 600
+    experience: 0.35
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/couplet:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:couplet
+      count: 1
+    ingredients:
+      - minecraft:paper
+      - minecraft:paper
+      - minecraft:red_dye
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/dianhong_tea_bag:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:dianhong_tea_bag
+      count: 1
+    pattern:
+      - LLL
+      - LCL
+      - LLL
+    ingredients:
+      C: minecraft:redstone
+      L: kaleidoscopecookery:dried_tea_leaves
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/eggplant_seed:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:eggplant_seed
+      count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:eggplant
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/enchanted_golden_apple_platter:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:enchanted_golden_apple_platter
+      count: 1
+    ingredients:
+      - minecraft:enchanted_golden_apple
+      - minecraft:enchanted_golden_apple
+      - minecraft:enchanted_golden_apple
+      - minecraft:enchanted_golden_apple
+      - minecraft:bowl
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/firecracker:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:firecracker
+      count: 8
+    ingredients:
+      - minecraft:paper
+      - minecraft:gunpowder
+      - minecraft:red_dye
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:freezer
+      count: 1
+    pattern:
+      - III
+      - ICI
+      - ICI
+    ingredients:
+      I: minecraft:iron_ingot
+      C:
+        - minecraft:chest
+        - minecraft:ender_chest
+        - minecraft:trapped_chest
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_green:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer_green
+      count: 1
+    ingredients:
+      - minecraft:green_dye
+      -   - kaleidoscope_chinesefood:freezer
+          - kaleidoscope_chinesefood:freezer_light_blue
+          - kaleidoscope_chinesefood:freezer_orange
+          - kaleidoscope_chinesefood:freezer_pink
+          - kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_light_blue:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer_light_blue
+      count: 1
+    ingredients:
+      - minecraft:light_blue_dye
+      -   - kaleidoscope_chinesefood:freezer
+          - kaleidoscope_chinesefood:freezer_green
+          - kaleidoscope_chinesefood:freezer_orange
+          - kaleidoscope_chinesefood:freezer_pink
+          - kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_orange:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer_orange
+      count: 1
+    ingredients:
+      - minecraft:orange_dye
+      -   - kaleidoscope_chinesefood:freezer
+          - kaleidoscope_chinesefood:freezer_green
+          - kaleidoscope_chinesefood:freezer_light_blue
+          - kaleidoscope_chinesefood:freezer_pink
+          - kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_pink:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer_pink
+      count: 1
+    ingredients:
+      - minecraft:pink_dye
+      -   - kaleidoscope_chinesefood:freezer
+          - kaleidoscope_chinesefood:freezer_green
+          - kaleidoscope_chinesefood:freezer_light_blue
+          - kaleidoscope_chinesefood:freezer_orange
+          - kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_white:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer
+      count: 1
+    ingredients:
+      - minecraft:white_dye
+      -   - kaleidoscope_chinesefood:freezer_green
+          - kaleidoscope_chinesefood:freezer_light_blue
+          - kaleidoscope_chinesefood:freezer_orange
+          - kaleidoscope_chinesefood:freezer_pink
+          - kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer_dyeing/freezer_yellow:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:freezer_yellow
+      count: 1
+    ingredients:
+      - minecraft:yellow_dye
+      -   - kaleidoscope_chinesefood:freezer
+          - kaleidoscope_chinesefood:freezer_green
+          - kaleidoscope_chinesefood:freezer_light_blue
+          - kaleidoscope_chinesefood:freezer_orange
+          - kaleidoscope_chinesefood:freezer_pink
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/frozen_bun:
+    type: shaped
+    result:
+      id: kaleidoscope_twilight:frozen_bun
+      count: 1
+    pattern:
+      - ' D '
+      - DED
+      - ' D '
+    ingredients:
+      E: kaleidoscopecookery:mantou
+      D: minecraft:ice
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/fu_character:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:fu_character
+      count: 1
+    ingredients:
+      - minecraft:paper
+      - minecraft:red_dye
+      - minecraft:black_dye
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/golden_apple_platter:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:golden_apple_platter
+      count: 1
+    ingredients:
+      - minecraft:golden_apple
+      - minecraft:golden_apple
+      - minecraft:golden_apple
+      - minecraft:golden_apple
+      - minecraft:bowl
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/horizontal_banner:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:horizontal_banner
+      count: 1
+    ingredients:
+      - minecraft:paper
+      - minecraft:red_dye
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/kongming_lantern:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:kongming_lantern
+      count: 2
+    pattern:
+      - ' # '
+      - '#@#'
+      - ' # '
+    ingredients:
+      '#': minecraft:paper
+      '@': minecraft:torch
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/mooncake_mold:
+    type: shapeless
+    category: equipment
+    result:
+      id: kaleidoscope_chinesefood:mooncake_mold
+      count: 1
+    ingredients:
+      - minecraft:stick
+      -   - minecraft:acacia_planks
+          - minecraft:bamboo_planks
+          - minecraft:birch_planks
+          - minecraft:cherry_planks
+          - minecraft:crimson_planks
+          - minecraft:dark_oak_planks
+          - minecraft:jungle_planks
+          - minecraft:mangrove_planks
+          - minecraft:oak_planks
+          - minecraft:pale_oak_planks
+          - minecraft:poplar_planks
+          - minecraft:spruce_planks
+          - minecraft:warped_planks
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:pickle_jar
+      count: 1
+    pattern:
+      - '# #'
+      - '# #'
+      - '###'
+    ingredients:
+      '#': minecraft:brick
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/raw_bamboo_steamed_egg:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:raw_bamboo_steamed_egg
+      count: 1
+    ingredients:
+      - minecraft:bamboo
+      -   - kaleidoscopecookery:fried_egg
+          - minecraft:egg
+          - minecraft:turtle_egg
+      -   - kaleidoscopecookery:fried_egg
+          - minecraft:egg
+          - minecraft:turtle_egg
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/salt:
+    type: shapeless
+    result:
+      id: kaleidoscope_chinesefood:salt
+      count: 3
+    ingredients:
+      - kaleidoscope_chinesefood:salt_bucket
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smelting/mooncake:
+    type: smelting
+    category: food
+    ingredients:
+      - kaleidoscope_chinesefood:raw_mooncake
+    result:
+      id: kaleidoscope_chinesefood:mooncake
+      count: 1
+    time: 200
+    experience: 0.35
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smelting/salt:
+    type: smelting
+    category: food
+    ingredients:
+      - minecraft:water_bucket
+    result:
+      id: kaleidoscope_chinesefood:salt_bucket
+      count: 1
+    time: 200
+    experience: 0.35
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smoking/mooncake:
+    type: smoking
+    category: food
+    ingredients:
+      - kaleidoscope_chinesefood:raw_mooncake
+    result:
+      id: kaleidoscope_chinesefood:mooncake
+      count: 1
+    time: 200
+    experience: 0.35
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stir_fried_three_fresh_vegetables_rice:
+    type: kaleidoscope_chinesefood:rice_bowl
+    ingredients:
+      - kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables
+      - kaleidoscopecookery:cooked_rice
+    result:
+      id: kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables_rice
+      count: 1
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stir_fried_yellow_beef_rice:
+    type: kaleidoscope_chinesefood:rice_bowl
+    ingredients:
+      - kaleidoscope_chinesefood:stir_fried_yellow_beef
+      - kaleidoscopecookery:cooked_rice
+    result:
+      id: kaleidoscope_chinesefood:stir_fried_yellow_beef_rice
+      count: 1
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/straw_bed:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:straw_bed
+      count: 4
+    pattern:
+      - HHH
+    ingredients:
+      H: kaleidoscopecookery:straw_block
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stripped_bamboo_bench:
+    type: shaped
+    result:
+      id: kaleidoscopecookery:stripped_bamboo_bench
+      count: 1
+    pattern:
+      - 'T  '
+      - SSS
+      - F F
+    ingredients:
+      F: minecraft:bamboo_planks
+      T: minecraft:bamboo_fence
+      S: minecraft:bamboo_slab
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stripped_bamboo_eight_immortals_table:
+    type: shaped
+    result:
+      id: kaleidoscopecookery:stripped_bamboo_eight_immortals_table
+      count: 1
+    pattern:
+      - FPF
+      - PPP
+      - FPF
+    ingredients:
+      F: minecraft:bamboo_fence
+      P: minecraft:bamboo_planks
+    unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/twice_cooked_pork_rice:
+    type: kaleidoscope_chinesefood:rice_bowl
+    ingredients:
+      - kaleidoscope_chinesefood:twice_cooked_pork
+      - kaleidoscopecookery:cooked_rice
+    result:
+      id: kaleidoscope_chinesefood:twice_cooked_pork_rice
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_0_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_0
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_0
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_1_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_1
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_1
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_2_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_2
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_2
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_3_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_3
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_3
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_4_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_4
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_4
+      count: 1
+  kaleidoscope_chinesefood:entity_doll_5_conversion:
+    type: shapeless
+    ingredients:
+      - kaleidoscope_chinesefood:doll_5
+      -   - minecraft:slime_ball
+          - minecraft:clay_ball
+    result:
+      id: kaleidoscope_chinesefood:entity_doll_5
+      count: 1

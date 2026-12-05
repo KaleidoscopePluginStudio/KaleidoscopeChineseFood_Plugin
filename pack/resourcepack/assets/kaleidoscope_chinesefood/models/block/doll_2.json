@@ -1,0 +1,9 @@
+{
+  "parent": "kaleidoscope_chinesefood:custom/doll_2",
+  "textures": {
+    "all": "kaleidoscope_chinesefood:block/doll_2",
+    "particle": "block/white_wool",
+    "0": "kaleidoscope_chinesefood:block/doll_2",
+    "missing": "kaleidoscope_chinesefood:block/doll_2"
+  }
+}

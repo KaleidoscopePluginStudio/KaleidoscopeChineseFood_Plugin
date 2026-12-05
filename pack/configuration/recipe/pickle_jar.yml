@@ -1,0 +1,58 @@
+kaleidoscope_chinesefood:pickle_jar_recipes:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/century_egg:
+    ingredients:
+      - '#c:eggs|kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg'
+      - minecraft:charcoal
+      - '#c:salt|kaleidoscope_chinesefood:salt'
+    result: kaleidoscope_chinesefood:century_egg
+    count: 1
+    ferment_time: 3600
+    requires_kitchen: true
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/chinese_sauerkraut:
+    ingredients:
+      - '#c:salt|kaleidoscope_chinesefood:salt'
+      - kaleidoscopecookery:lettuce
+      - '#c:salt|kaleidoscope_chinesefood:salt'
+    result: kaleidoscope_chinesefood:chinese_sauerkraut
+    count: 1
+    ferment_time: 3600
+    requires_kitchen: true
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/fermented_spider_eye:
+    ingredients:
+      - minecraft:spider_eye
+    result: minecraft:fermented_spider_eye
+    count: 1
+    ferment_time: 3600
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/fermented_spider_eye1:
+    ingredients:
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+    result: minecraft:fermented_spider_eye
+    count: 2
+    ferment_time: 3600
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/fermented_spider_eye2:
+    ingredients:
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+    result: minecraft:fermented_spider_eye
+    count: 3
+    ferment_time: 3600
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/fermented_spider_eye3:
+    ingredients:
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+      - minecraft:spider_eye
+    result: minecraft:fermented_spider_eye
+    count: 4
+    ferment_time: 3600
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar/salted_egg:
+    ingredients:
+      - '#c:salt|kaleidoscope_chinesefood:salt'
+      - '#c:eggs|kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg'
+      - '#c:salt|kaleidoscope_chinesefood:salt'
+    result: kaleidoscope_chinesefood:salted_egg
+    count: 1
+    ferment_time: 3600
+    requires_kitchen: true

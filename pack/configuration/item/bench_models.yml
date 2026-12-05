@@ -1,0 +1,13 @@
+items:
+  show:kaleidoscope_chinesefood/bench/single:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/single
+  show:kaleidoscope_chinesefood/bench/left:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/left
+  show:kaleidoscope_chinesefood/bench/middle:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/middle
+  show:kaleidoscope_chinesefood/bench/right:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/right

@@ -1,0 +1,216 @@
+items:
+  show:kaleidoscope_chinesefood/salt/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/salt/salt_0
+  show:kaleidoscope_chinesefood/salt/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/salt/salt_1
+  show:kaleidoscope_chinesefood/salt/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/salt/salt_2
+  show:kaleidoscope_chinesefood/salt/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/salt/salt_3
+blocks:
+  kaleidoscope_chinesefood:salt_block:
+    settings:
+      item: kaleidoscope_chinesefood:salt
+      hardness: 0.1
+      resistance: 0.1
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.glass.break
+        step: minecraft:block.glass.step
+        place: minecraft:block.glass.place
+        hit: minecraft:block.glass.hit
+        fall: minecraft:block.glass.fall
+    behavior:
+      type: kaleidoscope_chinesefood:salt_block
+    states:
+      properties:
+        stack_count:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+        facing:
+          type: 4-direction
+          default: south
+      appearances:
+        stack_count=0,facing=north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/0
+            yaw: 180
+        stack_count=0,facing=east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/0
+            yaw: 270
+        stack_count=0,facing=south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/0
+            yaw: 0
+        stack_count=0,facing=west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/0
+            yaw: 90
+        stack_count=1,facing=north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/1
+            yaw: 180
+        stack_count=1,facing=east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/1
+            yaw: 270
+        stack_count=1,facing=south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/1
+            yaw: 0
+        stack_count=1,facing=west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/1
+            yaw: 90
+        stack_count=2,facing=north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/2
+            yaw: 180
+        stack_count=2,facing=east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/2
+            yaw: 270
+        stack_count=2,facing=south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/2
+            yaw: 0
+        stack_count=2,facing=west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/2
+            yaw: 90
+        stack_count=3,facing=north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/3
+            yaw: 180
+        stack_count=3,facing=east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/3
+            yaw: 270
+        stack_count=3,facing=south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/3
+            yaw: 0
+        stack_count=3,facing=west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/salt/3
+            yaw: 90
+      variants:
+        stack_count=0,facing=north:
+          appearance: stack_count=0,facing=north
+        stack_count=0,facing=east:
+          appearance: stack_count=0,facing=east
+        stack_count=0,facing=south:
+          appearance: stack_count=0,facing=south
+        stack_count=0,facing=west:
+          appearance: stack_count=0,facing=west
+        stack_count=1,facing=north:
+          appearance: stack_count=1,facing=north
+        stack_count=1,facing=east:
+          appearance: stack_count=1,facing=east
+        stack_count=1,facing=south:
+          appearance: stack_count=1,facing=south
+        stack_count=1,facing=west:
+          appearance: stack_count=1,facing=west
+        stack_count=2,facing=north:
+          appearance: stack_count=2,facing=north
+        stack_count=2,facing=east:
+          appearance: stack_count=2,facing=east
+        stack_count=2,facing=south:
+          appearance: stack_count=2,facing=south
+        stack_count=2,facing=west:
+          appearance: stack_count=2,facing=west
+        stack_count=3,facing=north:
+          appearance: stack_count=3,facing=north
+        stack_count=3,facing=east:
+          appearance: stack_count=3,facing=east
+        stack_count=3,facing=south:
+          appearance: stack_count=3,facing=south
+        stack_count=3,facing=west:
+          appearance: stack_count=3,facing=west
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '0'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:salt
+              functions:
+                - type: set_count
+                  count: 1
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '1'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:salt
+              functions:
+                - type: set_count
+                  count: 2
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '2'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:salt
+              functions:
+                - type: set_count
+                  count: 3
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '3'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:salt
+              functions:
+                - type: set_count
+                  count: 4

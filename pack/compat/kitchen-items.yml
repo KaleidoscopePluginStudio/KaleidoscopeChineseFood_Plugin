@@ -1,0 +1,1398 @@
+items:
+  kaleidoscope_chinesefood:bamboo_steamed_egg:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg>
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.32
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      use_remainder:
+        id: minecraft:bamboo
+      lore:
+        - <dark_gray><i><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg.tooltip>
+      remove_components:
+        - minecraft:compostable
+    model: kaleidoscope_chinesefood:item/bamboo_steamed_egg
+    behavior:
+      type: kaleidoscope_chinesefood:bamboo_steamed_egg
+  kaleidoscope_chinesefood:beef_with_scrambled_eggs:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.beef_with_scrambled_eggs>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 9
+          saturation: 10.98
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.beef_with_scrambled_eggs.maxim>
+    model: kaleidoscope_chinesefood:item/beef_with_scrambled_eggs
+  kaleidoscope_chinesefood:beef_with_scrambled_eggs_rice:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.beef_with_scrambled_eggs_rice>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.beef_with_scrambled_eggs_rice.maxim>
+    model: kaleidoscope_chinesefood:item/beef_with_scrambled_eggs_rice
+  kaleidoscope_chinesefood:big_plate_chicken:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.big_plate_chicken>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 9
+          saturation: 10.98
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.big_plate_chicken.maxim>
+    model: kaleidoscope_chinesefood:item/big_plate_chicken
+  kaleidoscope_chinesefood:big_plate_chicken_noodles:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.big_plate_chicken_noodles>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 19.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.big_plate_chicken_noodles.maxim>
+    model: kaleidoscope_chinesefood:item/big_plate_chicken_noodles
+  kaleidoscope_chinesefood:bowl_stack:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.bowl_stack>
+      lore:
+        - <!i><dark_gray><lang:block.kaleidoscope_chinesefood.bowl_stack.desc>
+        - <!i><gray>最多三个碗；空手取碗，潜行空手切换木碗/瓷碗外观
+    model: kaleidoscope_chinesefood:item/bowl_stack
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:bowl_stack
+  kaleidoscope_chinesefood:century_egg:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.century_egg>
+      components:
+        minecraft:food:
+          nutrition: 4
+          saturation: 4.0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.century_egg.maxim>
+    model: kaleidoscope_chinesefood:item/century_egg
+  kaleidoscope_chinesefood:century_egg_congee:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.century_egg_congee>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.century_egg_congee.maxim>
+    model: kaleidoscope_chinesefood:item/century_egg_congee
+  kaleidoscope_chinesefood:chinese_sauerkraut:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.chinese_sauerkraut>
+      components:
+        minecraft:food:
+          nutrition: 2
+          saturation: 0.0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.chinese_sauerkraut.maxim>
+    model: kaleidoscope_chinesefood:item/chinese_sauerkraut
+  kaleidoscope_chinesefood:corn_ristra:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.corn_ristra>
+    model: kaleidoscope_chinesefood:item/corn_ristra
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:corn_ristra
+  kaleidoscope_chinesefood:couplet:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.couplet>
+      lore:
+        - <i><dark_gray><lang:block.kaleidoscope_chinesefood.couplet.desc>
+    model: kaleidoscope_chinesefood:item/couplet
+    behavior:
+      type: kaleidoscope_chinesefood:couplet
+    settings:
+      trigger_advancement: true
+  kaleidoscope_chinesefood:dianhong_tea:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.dianhong_tea>
+      use_remainder:
+        id: kaleidoscopecookery:empty_cup
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          sound: minecraft:item.honey_bottle.drink
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dianhong_tea.maxim>
+    model: kaleidoscope_chinesefood:item/dianhong_tea
+    behavior:
+      type: kaleidoscopecookery:source_teacup_item
+      block: kaleidoscope_chinesefood:dianhong_tea
+  kaleidoscope_chinesefood:dianhong_tea_bag:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.dianhong_tea_bag>
+    model: kaleidoscope_chinesefood:item/dianhong_tea_bag
+  kaleidoscope_chinesefood:douzhi:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.douzhi>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.ported.douzhi.maxim.0>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.ported.douzhi.maxim.1>
+    model: kaleidoscope_chinesefood:item/douzhi
+  kaleidoscope_chinesefood:dry_pot_chicken:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.dry_pot_chicken>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_chicken.maxim>
+    model: kaleidoscope_chinesefood:item/dry_pot_chicken
+  kaleidoscope_chinesefood:dry_pot_potatoes:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.dry_pot_potatoes>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_potatoes.maxim>
+    model: kaleidoscope_chinesefood:item/dry_pot_potatoes
+  kaleidoscope_chinesefood:dry_pot_spare_ribs:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.dry_pot_spare_ribs>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_spare_ribs.maxim>
+    model: kaleidoscope_chinesefood:item/dry_pot_spare_ribs
+  kaleidoscope_chinesefood:eggplant:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.eggplant>
+      components:
+        minecraft:food:
+          nutrition: 2
+          saturation: 2.0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:compostable:
+          layers: minecraft:compostable/medium
+    model: kaleidoscope_chinesefood:item/eggplant
+    settings:
+      compost_probability: 0.65
+  kaleidoscope_chinesefood:eggplant_seed:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.eggplant_seed>
+      components:
+        minecraft:compostable:
+          layers: minecraft:compostable/low
+    model: kaleidoscope_chinesefood:item/eggplant_seed
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:eggplant_crop
+    settings:
+      compost_probability: 0.3
+  kaleidoscope_chinesefood:enchanted_golden_apple_platter:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_cookery.enchanted_golden_apple_platter>
+    model: kaleidoscope_chinesefood:item/enchanted_golden_apple_platter
+    behavior:
+      type: kaleidoscope_chinesefood:enchanted_golden_apple_platter
+  kaleidoscope_chinesefood:firecracker:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.firecracker>
+      lore:
+        - <i><dark_gray><lang:item.kaleidoscope_chinesefood.firecracker.tooltip>
+    model: kaleidoscope_chinesefood:item/firecracker
+    behavior:
+      type: kaleidoscope_chinesefood:firecracker
+    settings:
+      trigger_advancement: true
+  kaleidoscope_chinesefood:four_joy_meatballs:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.four_joy_meatballs>
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 16.64
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.four_joy_meatballs.maxim>
+    model: kaleidoscope_chinesefood:item/four_joy_meatballs
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:four_joy_meatballs
+  kaleidoscope_chinesefood:freezer:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer
+  kaleidoscope_chinesefood:freezer_green:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_green>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer_green
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer_green
+  kaleidoscope_chinesefood:freezer_light_blue:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_light_blue>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer_light_blue
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer_light_blue
+  kaleidoscope_chinesefood:freezer_orange:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_orange>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer_orange
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer_orange
+  kaleidoscope_chinesefood:freezer_pink:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_pink>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer_pink
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer_pink
+  kaleidoscope_chinesefood:freezer_yellow:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_yellow>
+      lore:
+        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
+        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+    model: kaleidoscope_chinesefood:item/freezer_yellow
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+      block: kaleidoscope_chinesefood:freezer_yellow
+  kaleidoscope_chinesefood:fu_character:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.fu_character>
+      lore:
+        - <i><dark_gray><lang:block.kaleidoscope_chinesefood.fu_character.desc>
+    model: kaleidoscope_chinesefood:item/fu_character
+    behavior:
+      type: kaleidoscope_chinesefood:fu_character
+    settings:
+      trigger_advancement: true
+  kaleidoscope_chinesefood:golden_apple_platter:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_cookery.golden_apple_platter>
+    model: kaleidoscope_chinesefood:item/golden_apple_platter
+    behavior:
+      type: kaleidoscope_chinesefood:golden_apple_platter
+  kaleidoscope_chinesefood:hk_milk_tea:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.hk_milk_tea>
+      use_remainder:
+        id: kaleidoscopecookery:empty_cup
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: drink
+          sound: minecraft:item.honey_bottle.drink
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.hk_milk_tea.maxim>
+    model: kaleidoscope_chinesefood:item/hk_milk_tea
+    behavior:
+      type: kaleidoscopecookery:source_teacup_item
+      block: kaleidoscope_chinesefood:hk_milk_tea
+  kaleidoscope_chinesefood:horizontal_banner:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.horizontal_banner>
+    model: kaleidoscope_chinesefood:item/horizontal_banner
+    behavior:
+      type: kaleidoscope_chinesefood:horizontal_banner
+    settings:
+      trigger_advancement: true
+  kaleidoscope_chinesefood:kongming_lantern:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.kongming_lantern>
+      lore:
+        - <i><dark_gray><lang:block.kaleidoscope_chinesefood.kongming_lantern.desc>
+    model: kaleidoscope_chinesefood:item/kongming_lantern
+    behavior:
+      type: kaleidoscope_chinesefood:kongming_lantern
+  kaleidoscope_chinesefood:lamb_pilaf:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.lamb_pilaf>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 18.48
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.lamb_pilaf.maxim>
+    model: kaleidoscope_chinesefood:item/lamb_pilaf
+  kaleidoscope_chinesefood:maocai:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.maocai>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.maocai.maxim>
+    model: kaleidoscope_chinesefood:item/maocai
+  kaleidoscope_chinesefood:mooncake:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.mooncake_block>
+      components:
+        minecraft:food:
+          nutrition: 2
+          saturation: 1.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      lore:
+        - <!i><dark_gray><lang:item.kaleidoscope_chinesefood.mooncake.tooltip>
+      remove_components:
+        - minecraft:compostable
+    model: kaleidoscope_chinesefood:item/mooncake
+    behavior:
+      type: kaleidoscope_chinesefood:mooncake
+  kaleidoscope_chinesefood:mooncake_mold:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.mooncake_mold>
+      components:
+        minecraft:max_stack_size: 1
+        minecraft:consumable:
+          consume_seconds: 1
+          animation: bow
+          has_consume_particles: false
+          sound: minecraft:intentionally_empty
+      lore:
+        - <!i><dark_gray><lang:item.kaleidoscope_chinesefood.mooncake_mold.tooltip>
+    model: kaleidoscope_chinesefood:item/mooncake_mold
+  kaleidoscope_chinesefood:pickle_jar:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.pickle_jar>
+      lore:
+        - <!i><gray>潜行右键开合，开盖时放入或取出材料
+        - <!i><gray>四槽，每槽四件；材料齐全后合盖发酵
+        - <!i><dark_gray>发酵时锁定存取，比较器输出已占槽数
+    model: kaleidoscope_chinesefood:item/pickle_jar
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:pickle_jar
+    settings:
+      trigger_advancement: true
+  kaleidoscope_chinesefood:pork_chili_noodles:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.pork_chili_noodles>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 19.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.pork_chili_noodles.maxim>
+    model: kaleidoscope_chinesefood:item/pork_chili_noodles
+  kaleidoscope_chinesefood:pumpkin_porridge:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.pumpkin_porridge>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.pumpkin_porridge.maxim>
+    model: kaleidoscope_chinesefood:item/pumpkin_porridge
+  kaleidoscope_chinesefood:raw_bamboo_steamed_egg:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.raw_bamboo_steamed_egg>
+    model: kaleidoscope_chinesefood:item/raw_bamboo_steamed_egg
+  kaleidoscope_chinesefood:raw_mooncake:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.raw_mooncake>
+    model: kaleidoscope_chinesefood:item/raw_mooncake
+  kaleidoscope_chinesefood:raw_steamed_rice_rolls:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.raw_steamed_rice_rolls>
+    model: kaleidoscope_chinesefood:item/raw_steamed_rice_rolls
+  kaleidoscope_chinesefood:red_rice_roll:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.red_rice_roll>
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.red_rice_roll.maxim>
+    model: kaleidoscope_chinesefood:item/red_rice_roll
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:red_rice_roll
+  kaleidoscope_chinesefood:salt:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.salt>
+      lore:
+        - <dark_gray><i><lang:item.kaleidoscope_chinesefood.salt.tooltip>
+    model: kaleidoscope_chinesefood:item/salt
+    behavior:
+      type: kaleidoscope_chinesefood:salt
+  kaleidoscope_chinesefood:salt_bucket:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.salt_bucket>
+      components:
+        minecraft:max_stack_size: 1
+    model: kaleidoscope_chinesefood:item/salt_bucket
+    settings:
+      craft_remainder: minecraft:bucket
+  kaleidoscope_chinesefood:salted_egg:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.salted_egg>
+      components:
+        minecraft:food:
+          nutrition: 4
+          saturation: 4.0
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.salted_egg.maxim>
+    model: kaleidoscope_chinesefood:item/salted_egg
+  kaleidoscope_chinesefood:sauerkraut_beef_noodles:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.sauerkraut_beef_noodles>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sauerkraut_beef_noodles.maxim>
+    model: kaleidoscope_chinesefood:item/sauerkraut_beef_noodles
+  kaleidoscope_chinesefood:seaweed_egg_drop_soup:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.seaweed_egg_drop_soup>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.seaweed_egg_drop_soup.maxim>
+    model: kaleidoscope_chinesefood:item/seaweed_egg_drop_soup
+  kaleidoscope_chinesefood:sichuan_boiled_fish:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.sichuan_boiled_fish>
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_boiled_fish.maxim>
+    model: kaleidoscope_chinesefood:item/sichuan_boiled_fish
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:sichuan_boiled_fish
+  kaleidoscope_chinesefood:sichuan_boiled_pork_slices:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.sichuan_boiled_pork_slices>
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_boiled_pork_slices.maxim>
+    model: kaleidoscope_chinesefood:item/sichuan_boiled_pork_slices
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:sichuan_boiled_pork_slices
+  kaleidoscope_chinesefood:sichuan_wonton:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.sichuan_wonton>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_wonton.maxim>
+    model: kaleidoscope_chinesefood:item/sichuan_wonton
+  kaleidoscope_chinesefood:steamed_rice_rolls:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.steamed_rice_rolls>
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.steamed_rice_rolls.maxim>
+    model: kaleidoscope_chinesefood:item/steamed_rice_rolls
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:steamed_rice_rolls
+  kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 9
+          saturation: 10.98
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables.maxim>
+    model: kaleidoscope_chinesefood:item/stir_fried_three_fresh_vegetables
+  kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables_rice:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables_rice>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 19.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables_rice.maxim>
+    model: kaleidoscope_chinesefood:item/stir_fried_three_fresh_vegetables_rice
+  kaleidoscope_chinesefood:stir_fried_yellow_beef:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.stir_fried_yellow_beef>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 9
+          saturation: 10.98
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_yellow_beef.maxim>
+    model: kaleidoscope_chinesefood:item/stir_fried_yellow_beef
+  kaleidoscope_chinesefood:stir_fried_yellow_beef_rice:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.stir_fried_yellow_beef_rice>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_yellow_beef_rice.maxim>
+    model: kaleidoscope_chinesefood:item/stir_fried_yellow_beef_rice
+  kaleidoscope_chinesefood:straw_bed:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.straw_bed>
+      components:
+        minecraft:max_stack_size: 16
+        minecraft:compostable:
+          layers: minecraft:compostable/medium
+      lore:
+        - <i><dark_gray><lang:item.kaleidoscope_chinesefood.straw_bed.tooltip>
+    model: kaleidoscope_chinesefood:item/straw_bed
+    behavior:
+      type: kaleidoscope_chinesefood:straw_bed
+    settings:
+      compost_probability: 0.65
+  kaleidoscope_chinesefood:stripped_bamboo_bench:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
+    model: kaleidoscope_chinesefood:item/stripped_bamboo_bench
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:stripped_bamboo_bench
+  kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_eight_immortals_table>
+    model: kaleidoscope_chinesefood:item/stripped_bamboo_eight_immortals_table
+    behavior:
+      type: kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table
+  kaleidoscope_chinesefood:stuffed_eggplant:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.stuffed_eggplant>
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stuffed_eggplant.maxim>
+    model: kaleidoscope_chinesefood:item/stuffed_eggplant
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:stuffed_eggplant
+  kaleidoscope_chinesefood:tomato_egg_drop_soup:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.tomato_egg_drop_soup>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.68
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.tomato_egg_drop_soup.maxim>
+    model: kaleidoscope_chinesefood:item/tomato_egg_drop_soup
+  kaleidoscope_chinesefood:tomato_egg_noodles:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.tomato_egg_noodles>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 19.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.tomato_egg_noodles.maxim>
+    model: kaleidoscope_chinesefood:item/tomato_egg_noodles
+  kaleidoscope_chinesefood:twice_cooked_pork:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.twice_cooked_pork>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 9
+          saturation: 10.98
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.twice_cooked_pork.maxim>
+    model: kaleidoscope_chinesefood:item/twice_cooked_pork
+  kaleidoscope_chinesefood:twice_cooked_pork_rice:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.twice_cooked_pork_rice>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.twice_cooked_pork_rice.maxim>
+    model: kaleidoscope_chinesefood:item/twice_cooked_pork_rice
+  kaleidoscope_chinesefood:wonton_noodles:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.wonton_noodles>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 18.48
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.wonton_noodles.maxim>
+    model: kaleidoscope_chinesefood:item/wonton_noodles
+  kaleidoscope_chinesefood:yangrou_paomo:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.yangrou_paomo>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.92
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yangrou_paomo.maxim>
+    model: kaleidoscope_chinesefood:item/yangrou_paomo
+  kaleidoscope_chinesefood:yangzhou_fried_rice:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.yangzhou_fried_rice>
+      use_remainder:
+        id: minecraft:bowl
+      components:
+        minecraft:food:
+          nutrition: 12
+          saturation: 15.84
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yangzhou_fried_rice.maxim>
+    model: kaleidoscope_chinesefood:item/yangzhou_fried_rice
+  kaleidoscope_chinesefood:yellow_croaker:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.yellow_croaker>
+      components:
+        minecraft:food:
+          nutrition: 2
+          saturation: 1.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      remove_components:
+        - minecraft:compostable
+    model: kaleidoscope_chinesefood:item/yellow_croaker
+  kaleidoscope_chinesefood:yellow_croaker_bucket:
+    material: minecraft:cod_bucket
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.yellow_croaker_bucket>
+      components:
+        minecraft:entity_data:
+          id: minecraft:cod
+          BukkitValues:
+            kaleidoscope_chinesefood:yellow_croaker: 1
+        minecraft:max_stack_size: 1
+      remove_components:
+        - minecraft:food
+    model: kaleidoscope_chinesefood:item/yellow_croaker_bucket
+  kaleidoscope_chinesefood:yellow_croaker_soup:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.yellow_croaker_soup>
+      components:
+        minecraft:food:
+          nutrition: 13
+          saturation: 15.86
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:flower_pot
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yellow_croaker_soup.maxim>
+    model: kaleidoscope_chinesefood:item/yellow_croaker_soup
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:yellow_croaker_soup
+  kaleidoscope_chinesefood:yellow_croaker_spawn_egg:
+    material: minecraft:cod_spawn_egg
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.yellow_croaker_spawn_egg>
+      components:
+        minecraft:entity_data:
+          id: minecraft:cod
+          BukkitValues:
+            kaleidoscope_chinesefood:yellow_croaker: 1
+    model:
+      type: minecraft:model
+      path: kaleidoscope_chinesefood:item/yellow_croaker_spawn_egg
+      tints:
+        - type: minecraft:constant
+          value: 15181583
+        - type: minecraft:constant
+          value: 9274720
+  kaleidoscope_chinesefood:yellow_croaker_tofu_soup:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.yellow_croaker_tofu_soup>
+      components:
+        minecraft:food:
+          nutrition: 14
+          saturation: 17.08
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 16
+      remove_components:
+        - minecraft:compostable
+      use_remainder:
+        id: minecraft:bowl
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yellow_croaker_tofu_soup.maxim>
+    model: kaleidoscope_chinesefood:item/yellow_croaker_tofu_soup
+    behavior:
+      type: kaleidoscopecookery:source_dish_item
+      block: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+  kaleidoscope_twilight:frozen_bun:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_twilight.frozen_bun>
+      components:
+        minecraft:food:
+          nutrition: 6
+          saturation: 7.2
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+        minecraft:max_stack_size: 64
+      remove_components:
+        - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:item.kaleidoscope_twilight.frozen_bun.tooltip>
+    model: kaleidoscope_twilight:item/frozen_bun
+    events:
+      - on: consume
+        functions:
+          - type: potion_effect
+            potion_effect: minecraft:fire_resistance
+            duration: 3600
+            amplifier: 0
+  kaleidoscope_chinesefood:doll_0:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_0>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_0
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_0
+  kaleidoscope_chinesefood:entity_doll_0:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_0>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_0
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event
+  kaleidoscope_chinesefood:doll_1:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_1>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_1
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_1
+  kaleidoscope_chinesefood:entity_doll_1:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_1>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_1
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event
+  kaleidoscope_chinesefood:doll_2:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_2>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_2
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_2
+  kaleidoscope_chinesefood:entity_doll_2:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_2>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_2
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event
+  kaleidoscope_chinesefood:doll_3:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_3>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_3
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_3
+  kaleidoscope_chinesefood:entity_doll_3:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_3>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_3
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event
+  kaleidoscope_chinesefood:doll_4:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_4>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_4
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_4
+  kaleidoscope_chinesefood:entity_doll_4:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_4>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_4
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event
+  kaleidoscope_chinesefood:doll_5:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_5>
+      components:
+        minecraft:equippable:
+          slot: head
+          equip_sound: minecraft:intentionally_empty
+          swappable: false
+          dispensable: false
+          damage_on_hurt: false
+    model: kaleidoscope_chinesefood:item/doll_5
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+      block: kaleidoscope_chinesefood:doll_5
+  kaleidoscope_chinesefood:entity_doll_5:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.entity_doll>
+      lore:
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_5>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
+      components:
+        minecraft:consumable:
+          consume_seconds: 3600
+          animation: bow
+          has_consume_particles: false
+    model: kaleidoscope_chinesefood:item/doll_5
+    behavior:
+      type: kaleidoscope_chinesefood:entity_doll
+    events:
+      - on: consume
+        functions:
+          - type: cancel_event

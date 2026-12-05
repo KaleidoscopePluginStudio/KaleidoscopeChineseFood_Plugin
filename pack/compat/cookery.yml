@@ -1,0 +1,979 @@
+tea_cup:
+  kaleidoscope_chinesefood:dianhong_tea:
+    item: kaleidoscope_chinesefood:dianhong_tea
+    display_model:
+      - show:kaleidoscope_chinesefood/teacup/dianhong_tea
+  kaleidoscope_chinesefood:hk_milk_tea:
+    item: kaleidoscope_chinesefood:hk_milk_tea
+    display_model:
+      - show:kaleidoscope_chinesefood/teacup/hk_milk_tea
+chopping_board_raws:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/chopping_board/bone_from_cod/0:
+    require: kaleidoscope_chinesefood:yellow_croaker
+    stage: 5
+    mode: single
+    result:
+      - kaleidoscopecookery:sashimi 2 100
+    values: show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker
+accurate_foods:
+  kaleidoscope_chinesefood:millstone_eggplant_seed_oil:
+    require: kaleidoscope_chinesefood:eggplant_seed
+    cook: millstone
+    rotations: 1
+    result: kaleidoscopecookery:oil
+    result_count: 1
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/millstone/salt/0:
+    require: minecraft:calcite
+    cook: millstone
+    rotations: 1
+    result: kaleidoscope_chinesefood:salt
+    result_count: 2
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/steamer/bamboo_steamed_egg/0:
+    require: kaleidoscope_chinesefood:raw_bamboo_steamed_egg
+    cook: steamer
+    result: kaleidoscope_chinesefood:bamboo_steamed_egg
+    result_count: 1
+    cooking_time: 1200
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/steamer/steamed_rice_rolls/0:
+    require: kaleidoscope_chinesefood:raw_steamed_rice_rolls
+    cook: steamer
+    result: kaleidoscope_chinesefood:steamed_rice_rolls
+    result_count: 1
+    cooking_time: 1200
+pot_exact_foods:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/dry_pot_potatoes:
+    result: kaleidoscope_chinesefood:dry_pot_potatoes
+    count: 1
+    ingredients:
+      - minecraft:potato
+      - minecraft:potato
+      - minecraft:potato
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:red_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/dry_pot_spare_ribs:
+    result: kaleidoscope_chinesefood:dry_pot_spare_ribs
+    count: 1
+    ingredients:
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - minecraft:bone
+      - minecraft:bone
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:red_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/pork_chili_noodles:
+    result: kaleidoscope_chinesefood:pork_chili_noodles
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscopecookery:raw_noodles
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/stir_fried_three_fresh_vegetables:
+    result: kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables
+    count: 1
+    ingredients:
+      - minecraft:potato
+      - minecraft:potato
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+      - kaleidoscope_chinesefood:eggplant
+      - kaleidoscope_chinesefood:eggplant
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/stuffed_eggplant:
+    result: kaleidoscope_chinesefood:stuffed_eggplant
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:eggplant
+      - kaleidoscope_chinesefood:eggplant
+      - kaleidoscope_chinesefood:eggplant
+      - kaleidoscope_chinesefood:eggplant
+      - kaleidoscopecookery:raw_cut_small_meats
+      - kaleidoscopecookery:raw_cut_small_meats
+      - kaleidoscopecookery:raw_cut_small_meats
+      - kaleidoscopecookery:raw_cut_small_meats
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/tomato_egg_noodles:
+    result: kaleidoscope_chinesefood:tomato_egg_noodles
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:raw_noodles
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/twice_cooked_pork:
+    result: kaleidoscope_chinesefood:twice_cooked_pork
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:cooked_pork_belly|minecraft:cooked_porkchop
+      - kaleidoscopecookery:cooked_pork_belly|minecraft:cooked_porkchop
+      - kaleidoscopecookery:cooked_pork_belly|minecraft:cooked_porkchop
+      - kaleidoscopecookery:green_chili|kaleidoscopecookery:red_chili
+      - kaleidoscopecookery:green_chili|kaleidoscopecookery:red_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/yangzhou_fried_rice:
+    result: kaleidoscope_chinesefood:yangzhou_fried_rice
+    count: 1
+    ingredients:
+      - minecraft:carrot
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice
+      - kaleidoscopecookery:cooked_rice
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:chef_record/scramble_egg_with_tomatoes:
+    result: kaleidoscopecookery:scramble_egg_with_tomatoes
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:fried_egg
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:chef_record/braised_beef:
+    result: kaleidoscopecookery:braised_beef
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:raw_cow_offal
+      - kaleidoscopecookery:raw_cow_offal
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:chef_record/sweet_and_sour_pork:
+    result: kaleidoscopecookery:sweet_and_sour_pork
+    count: 1
+    ingredients:
+      - minecraft:sugar
+      - minecraft:sugar
+      - minecraft:sugar
+      - minecraft:porkchop
+      - minecraft:porkchop
+      - minecraft:porkchop
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:chef_record/fish_flavored_shredded_pork:
+    result: kaleidoscopecookery:fish_flavored_shredded_pork
+    count: 1
+    ingredients:
+      - minecraft:brown_mushroom
+      - minecraft:brown_mushroom
+      - minecraft:porkchop
+      - minecraft:porkchop
+      - minecraft:porkchop
+      - kaleidoscopecookery:green_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+  kaleidoscope_chinesefood:chef_record/nether_style_sashimi:
+    result: kaleidoscopecookery:nether_style_sashimi
+    count: 1
+    ingredients:
+      - minecraft:crimson_fungus
+      - minecraft:crimson_fungus
+      - minecraft:warped_fungus
+      - minecraft:warped_fungus
+      - minecraft:tropical_fish
+      - minecraft:tropical_fish
+      - minecraft:tropical_fish
+      - minecraft:tropical_fish
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+stock_exact_foods:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/century_egg_congee:
+    result: kaleidoscope_chinesefood:century_egg_congee
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:century_egg
+      - kaleidoscope_chinesefood:century_egg
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+      - kaleidoscopecookery:rice
+      - kaleidoscopecookery:rice
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/douzhi:
+    result: kaleidoscope_chinesefood:douzhi
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/four_joy_meatballs:
+    result: kaleidoscope_chinesefood:four_joy_meatballs
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:raw_meatball
+      - kaleidoscopecookery:raw_meatball
+      - kaleidoscopecookery:raw_meatball
+      - kaleidoscopecookery:raw_meatball
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/lamb_pilaf:
+    result: kaleidoscope_chinesefood:lamb_pilaf
+    count: 1
+    ingredients:
+      - minecraft:carrot
+      - minecraft:golden_carrot
+      - kaleidoscopecookery:rice
+      - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/pumpkin_porridge:
+    result: kaleidoscope_chinesefood:pumpkin_porridge
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:rice
+      - kaleidoscopecookery:rice
+      - kaleidoscopecookery:rice
+      - minecraft:pumpkin
+      - minecraft:pumpkin
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/seaweed_egg_drop_soup:
+    result: kaleidoscope_chinesefood:seaweed_egg_drop_soup
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - minecraft:dried_kelp
+      - minecraft:dried_kelp
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/sichuan_boiled_fish:
+    result: kaleidoscope_chinesefood:sichuan_boiled_fish
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:sashimi|minecraft:cod|minecraft:salmon|minecraft:tropical_fish
+      - kaleidoscopecookery:sashimi|minecraft:cod|minecraft:salmon|minecraft:tropical_fish
+      - kaleidoscopecookery:sashimi|minecraft:cod|minecraft:salmon|minecraft:tropical_fish
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:lava_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/sichuan_wonton:
+    result: kaleidoscope_chinesefood:sichuan_wonton
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:lava_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/tomato_egg_drop_soup:
+    result: kaleidoscope_chinesefood:tomato_egg_drop_soup
+    count: 3
+    ingredients:
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/wonton_noodles:
+    result: kaleidoscope_chinesefood:wonton_noodles
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:stuffed_dough_food
+      - kaleidoscopecookery:raw_noodles
+      - kaleidoscopecookery:raw_noodles
+      - kaleidoscopecookery:raw_noodles
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/yangrou_paomo:
+    result: kaleidoscope_chinesefood:yangrou_paomo
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+      - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+      - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+      - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+      - kaleidoscopecookery:mantou
+      - kaleidoscopecookery:mantou
+      - kaleidoscopecookery:mantou
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/yellow_croaker_soup:
+    result: kaleidoscope_chinesefood:yellow_croaker_soup
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:yellow_croaker
+      - kaleidoscope_chinesefood:yellow_croaker
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:flower_pot
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/yellow_croaker_soup_entity:
+    result: kaleidoscope_chinesefood:yellow_croaker_soup
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:flower_pot
+    cooking_time: 300
+    liquid:
+      - kaleidoscope_chinesefood:yellow_croaker_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/yellow_croaker_tofu_soup:
+    result: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:yellow_croaker
+      - kaleidoscope_chinesefood:yellow_croaker
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:flour
+      - kaleidoscopecookery:flour
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/yellow_croaker_tofu_soup_entity:
+    result: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:flour
+      - kaleidoscopecookery:flour
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - kaleidoscope_chinesefood:yellow_croaker_bucket
+  kaleidoscope_chinesefood:chef_record/pufferfish_soup:
+    result: kaleidoscopecookery:pufferfish_soup
+    count: 1
+    ingredients:
+      - minecraft:pufferfish
+      - minecraft:pufferfish
+      - minecraft:pufferfish
+      - minecraft:seagrass
+      - minecraft:seagrass
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+  kaleidoscope_chinesefood:chef_record/borscht:
+    result: kaleidoscopecookery:borscht
+    count: 1
+    ingredients:
+      - minecraft:beef
+      - minecraft:beef
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:tomato
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+teapot_result:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/teapot/dianhong_tea:
+    fluid: minecraft:water
+    require: kaleidoscope_chinesefood:dianhong_tea_bag 1
+    result: kaleidoscope_chinesefood:dianhong_tea 1
+    time: 240
+    fixed_servings: 12
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/teapot/hk_milk_tea:
+    fluid: minecraft:milk
+    require: kaleidoscope_chinesefood:dianhong_tea_bag 1
+    result: kaleidoscope_chinesefood:hk_milk_tea 1
+    time: 240
+    fixed_servings: 12
+stock_food_raw:
+  liquid:
+    - item: kaleidoscope_chinesefood:yellow_croaker_bucket
+      show: show:stove_water
+source_fuzzy_foods:
+  kaleidoscope_chinesefood:fuzzy_cooking_recipes:
+    enabled: true
+    recipes:
+      kaleidoscope_chinesefood:flex_pot/beef_with_scrambled_eggs:
+        cook: pot
+        result: kaleidoscope_chinesefood:beef_with_scrambled_eggs
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:raw_cow_offal|minecraft:beef
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - c:foods/raw_beef
+          - ''
+      kaleidoscope_chinesefood:flex_pot/big_plate_chicken:
+        cook: pot
+        result: kaleidoscope_chinesefood:big_plate_chicken
+        count: 1
+        ingredients:
+          - minecraft:potato
+          - kaleidoscopecookery:green_chili
+          - minecraft:chicken
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - ''
+          - ''
+          - c:foods/raw_chicken
+      kaleidoscope_chinesefood:flex_pot/big_plate_chicken_noodles:
+        cook: pot
+        result: kaleidoscope_chinesefood:big_plate_chicken_noodles
+        count: 1
+        ingredients:
+          - minecraft:potato
+          - kaleidoscopecookery:green_chili
+          - minecraft:chicken
+          - kaleidoscopecookery:raw_noodles
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - ''
+          - ''
+          - c:foods/raw_chicken
+          - ''
+      kaleidoscope_chinesefood:flex_pot/dry_pot_chicken:
+        cook: pot
+        result: kaleidoscope_chinesefood:dry_pot_chicken
+        count: 1
+        ingredients:
+          - minecraft:chicken
+          - kaleidoscopecookery:green_chili
+          - kaleidoscopecookery:red_chili
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - c:foods/raw_chicken
+          - ''
+          - ''
+      kaleidoscope_chinesefood:flex_pot/dry_pot_potatoes:
+        cook: pot
+        result: kaleidoscope_chinesefood:dry_pot_potatoes
+        count: 1
+        ingredients:
+          - minecraft:potato
+          - kaleidoscopecookery:green_chili
+          - kaleidoscopecookery:red_chili
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/dry_pot_spare_ribs:
+        cook: pot
+        result: kaleidoscope_chinesefood:dry_pot_spare_ribs
+        count: 1
+        ingredients:
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+          - minecraft:bone
+          - kaleidoscopecookery:green_chili
+          - kaleidoscopecookery:red_chili
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/pork_chili_noodles:
+        cook: pot
+        result: kaleidoscope_chinesefood:pork_chili_noodles
+        count: 1
+        ingredients:
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+          - kaleidoscopecookery:green_chili
+          - kaleidoscopecookery:raw_noodles
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/red_rice_roll:
+        cook: pot
+        result: kaleidoscope_chinesefood:red_rice_roll
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:rice
+          - minecraft:carrot
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscope_nether:raw_strider_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_cut_small_meats|kaleidoscopecookery:raw_lamb_chops|kaleidoscopecookery:raw_pork_belly|kaleidoscopecookery:sashimi|minecraft:beef|minecraft:chicken|minecraft:cod|minecraft:mutton|minecraft:porkchop|minecraft:salmon|minecraft:tropical_fish
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - ''
+          - ''
+          - c:raw_meats
+          - ''
+      kaleidoscope_chinesefood:flex_pot/stir_fried_three_fresh_vegetables:
+        cook: pot
+        result: kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables
+        count: 1
+        ingredients:
+          - minecraft:potato
+          - kaleidoscopecookery:green_chili
+          - kaleidoscope_chinesefood:eggplant
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/stir_fried_yellow_beef:
+        cook: pot
+        result: kaleidoscope_chinesefood:stir_fried_yellow_beef
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:raw_cow_offal|minecraft:beef
+          - kaleidoscopecookery:green_chili
+          - kaleidoscopecookery:red_chili
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+        ingredient_tags:
+          - c:foods/raw_beef
+          - ''
+          - ''
+      kaleidoscope_chinesefood:flex_pot/stuffed_eggplant:
+        cook: pot
+        result: kaleidoscope_chinesefood:stuffed_eggplant
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:eggplant
+          - kaleidoscopecookery:raw_cut_small_meats
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/tomato_egg_noodles:
+        cook: pot
+        result: kaleidoscope_chinesefood:tomato_egg_noodles
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+          - kaleidoscopecookery:tomato
+          - kaleidoscopecookery:raw_noodles
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/twice_cooked_pork:
+        cook: pot
+        result: kaleidoscope_chinesefood:twice_cooked_pork
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:cooked_pork_belly|minecraft:cooked_porkchop
+          - kaleidoscopecookery:green_chili|kaleidoscopecookery:red_chili
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_pot/yangzhou_fried_rice:
+        cook: pot
+        result: kaleidoscope_chinesefood:yangzhou_fried_rice
+        count: 1
+        ingredients:
+          - minecraft:carrot
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice
+          - kaleidoscopecookery:cooked_rice
+        carrier: minecraft:bowl
+        cooking_time: 200
+        stir_fry_count: 3
+      kaleidoscope_chinesefood:flex_stockpot/century_egg_congee:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:century_egg_congee
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:century_egg
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop
+          - kaleidoscopecookery:rice
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/douzhi:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:douzhi
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/lamb_pilaf:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:lamb_pilaf
+        count: 1
+        ingredients:
+          - minecraft:carrot
+          - minecraft:golden_carrot
+          - kaleidoscopecookery:rice
+          - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/maocai:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:maocai
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:lettuce
+          - minecraft:potato
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+          - kaleidoscopecookery:raw_meatball
+          - kaleidoscopecookery:raw_cow_offal|minecraft:beef
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:lava_bucket
+        ingredient_tags:
+          - ''
+          - ''
+          - ''
+          - ''
+          - c:foods/raw_beef
+      kaleidoscope_chinesefood:flex_stockpot/pumpkin_porridge:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:pumpkin_porridge
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:rice
+          - minecraft:pumpkin
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/sauerkraut_beef_noodles:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:sauerkraut_beef_noodles
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:chinese_sauerkraut
+          - kaleidoscopecookery:raw_cow_offal|minecraft:beef
+          - kaleidoscopecookery:raw_noodles
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+        ingredient_tags:
+          - ''
+          - c:foods/raw_beef
+          - ''
+      kaleidoscope_chinesefood:flex_stockpot/seaweed_egg_drop_soup:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:seaweed_egg_drop_soup
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+          - minecraft:dried_kelp
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/sichuan_boiled_fish:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:sichuan_boiled_fish
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:sashimi|minecraft:cod|minecraft:salmon|minecraft:tropical_fish
+          - kaleidoscopecookery:lettuce
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:lava_bucket
+      kaleidoscope_chinesefood:flex_stockpot/sichuan_boiled_pork_slices:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:sichuan_boiled_pork_slices
+        count: 1
+        ingredients:
+          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop
+          - kaleidoscopecookery:lettuce
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:lava_bucket
+        ingredient_tags:
+          - c:foods/raw_pork|c:foods/raw_beef
+          - ''
+      kaleidoscope_chinesefood:flex_stockpot/sichuan_wonton:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:sichuan_wonton
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:stuffed_dough_food
+          - kaleidoscopecookery:lettuce
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:lava_bucket
+      kaleidoscope_chinesefood:flex_stockpot/tomato_egg_drop_soup:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:tomato_egg_drop_soup
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+          - kaleidoscopecookery:tomato
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/wonton_noodles:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:wonton_noodles
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:stuffed_dough_food
+          - kaleidoscopecookery:raw_noodles
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/yangrou_paomo:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:yangrou_paomo
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:raw_lamb_chops|minecraft:mutton
+          - kaleidoscopecookery:mantou
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_soup:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:yellow_croaker_soup
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:yellow_croaker
+          - kaleidoscopecookery:lettuce
+        carrier: minecraft:flower_pot
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_soup_entity:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:yellow_croaker_soup
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:lettuce
+        carrier: minecraft:flower_pot
+        cooking_time: 300
+        liquid:
+          - kaleidoscope_chinesefood:yellow_croaker_bucket
+      kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_tofu_soup:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+        count: 1
+        ingredients:
+          - kaleidoscope_chinesefood:yellow_croaker
+          - kaleidoscopecookery:lettuce
+          - kaleidoscopecookery:flour
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - minecraft:water_bucket
+      kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_tofu_soup_entity:
+        cook: stockpot
+        result: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+        count: 1
+        ingredients:
+          - kaleidoscopecookery:lettuce
+          - kaleidoscopecookery:flour
+        carrier: minecraft:bowl
+        cooking_time: 300
+        liquid:
+          - kaleidoscope_chinesefood:yellow_croaker_bucket
+conditional_exact_foods:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/beef_with_scrambled_eggs:
+    result: kaleidoscope_chinesefood:beef_with_scrambled_eggs
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/big_plate_chicken:
+    result: kaleidoscope_chinesefood:big_plate_chicken
+    count: 1
+    ingredients:
+      - minecraft:potato
+      - minecraft:potato
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/big_plate_chicken_noodles:
+    result: kaleidoscope_chinesefood:big_plate_chicken_noodles
+    count: 1
+    ingredients:
+      - minecraft:potato
+      - minecraft:potato
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:green_chili
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - kaleidoscopecookery:raw_noodles
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/dry_pot_chicken:
+    result: kaleidoscope_chinesefood:dry_pot_chicken
+    count: 1
+    ingredients:
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:red_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/red_rice_roll:
+    result: kaleidoscope_chinesefood:red_rice_roll
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:rice
+      - minecraft:carrot
+      - '#c:raw_meats|kaleidoscope_grilling:beef_chunks|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscope_nether:raw_strider_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_cut_small_meats|kaleidoscopecookery:raw_lamb_chops|kaleidoscopecookery:raw_pork_belly|kaleidoscopecookery:sashimi|minecraft:beef|minecraft:chicken|minecraft:cod|minecraft:mutton|minecraft:porkchop|minecraft:salmon|minecraft:tropical_fish'
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pot/stir_fried_yellow_beef:
+    result: kaleidoscope_chinesefood:stir_fried_yellow_beef
+    count: 1
+    ingredients:
+      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - kaleidoscopecookery:green_chili
+      - kaleidoscopecookery:red_chili
+    carrier: minecraft:bowl
+    cooking_time: 200
+    stir_fry_count: 3
+    cook: pot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/maocai:
+    result: kaleidoscope_chinesefood:maocai
+    count: 1
+    ingredients:
+      - kaleidoscopecookery:lettuce
+      - minecraft:potato
+      - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
+      - kaleidoscopecookery:raw_meatball
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:lava_bucket
+    cook: stockpot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/sauerkraut_beef_noodles:
+    result: kaleidoscope_chinesefood:sauerkraut_beef_noodles
+    count: 1
+    ingredients:
+      - kaleidoscope_chinesefood:chinese_sauerkraut
+      - kaleidoscope_chinesefood:chinese_sauerkraut
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
+      - kaleidoscopecookery:raw_noodles
+      - kaleidoscopecookery:raw_noodles
+      - kaleidoscopecookery:raw_noodles
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:water_bucket
+    cook: stockpot
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/sichuan_boiled_pork_slices:
+    result: kaleidoscope_chinesefood:sichuan_boiled_pork_slices
+    count: 1
+    ingredients:
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
+      - kaleidoscopecookery:lettuce
+      - kaleidoscopecookery:lettuce
+    carrier: minecraft:bowl
+    cooking_time: 300
+    liquid:
+      - minecraft:lava_bucket
+    cook: stockpot
+item_tags:
+  c:foods/raw_beef:
+    - craftengine:kaleidoscope_grilling:beef_chunks
+  c:foods/raw_chicken:
+    - craftengine:kaleidoscope_grilling:chicken_skin
+    - craftengine:kaleidoscope_grilling:chicken_wing
+  c:raw_meats:
+    - craftengine:kaleidoscope_grilling:beef_chunks
+    - craftengine:kaleidoscope_grilling:chicken_skin
+    - craftengine:kaleidoscope_grilling:chicken_wing
+  c:seeds:
+    - craftengine:kaleidoscope_chinesefood:eggplant_seed
+  kaleidoscopecookery:tea_bags:
+    - craftengine:kaleidoscope_chinesefood:dianhong_tea_bag

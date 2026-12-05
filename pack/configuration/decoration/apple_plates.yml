@@ -1,0 +1,529 @@
+items:
+  show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_0
+  show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_1
+  show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_2
+  show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_3
+  show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_4
+  show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_0
+    data:
+      components:
+        minecraft:enchantment_glint_override: true
+  show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_1
+    data:
+      components:
+        minecraft:enchantment_glint_override: true
+  show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_2
+    data:
+      components:
+        minecraft:enchantment_glint_override: true
+  show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_3
+    data:
+      components:
+        minecraft:enchantment_glint_override: true
+  show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_4
+    data:
+      components:
+        minecraft:enchantment_glint_override: true
+blocks:
+  kaleidoscope_chinesefood:golden_apple_platter:
+    settings:
+      item: kaleidoscope_chinesefood:golden_apple_platter
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscope_chinesefood:golden_apple_platter
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        servings:
+          type: int
+          min: 0
+          max: 4
+          default: 4
+      appearances:
+        facing=east,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
+            yaw: 270
+        facing=east,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
+            yaw: 270
+        facing=east,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
+            yaw: 270
+        facing=east,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
+            yaw: 270
+        facing=east,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
+            yaw: 270
+        facing=north,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
+            yaw: 180
+        facing=north,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
+            yaw: 180
+        facing=north,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
+            yaw: 180
+        facing=north,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
+            yaw: 180
+        facing=north,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
+            yaw: 180
+        facing=south,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
+            yaw: 0
+        facing=south,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
+            yaw: 0
+        facing=south,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
+            yaw: 0
+        facing=south,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
+            yaw: 0
+        facing=south,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
+            yaw: 0
+        facing=west,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
+            yaw: 90
+        facing=west,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
+            yaw: 90
+        facing=west,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
+            yaw: 90
+        facing=west,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
+            yaw: 90
+        facing=west,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
+            yaw: 90
+      variants:
+        facing=east,servings=0:
+          appearance: facing=east,servings=0
+        facing=east,servings=1:
+          appearance: facing=east,servings=1
+        facing=east,servings=2:
+          appearance: facing=east,servings=2
+        facing=east,servings=3:
+          appearance: facing=east,servings=3
+        facing=east,servings=4:
+          appearance: facing=east,servings=4
+        facing=north,servings=0:
+          appearance: facing=north,servings=0
+        facing=north,servings=1:
+          appearance: facing=north,servings=1
+        facing=north,servings=2:
+          appearance: facing=north,servings=2
+        facing=north,servings=3:
+          appearance: facing=north,servings=3
+        facing=north,servings=4:
+          appearance: facing=north,servings=4
+        facing=south,servings=0:
+          appearance: facing=south,servings=0
+        facing=south,servings=1:
+          appearance: facing=south,servings=1
+        facing=south,servings=2:
+          appearance: facing=south,servings=2
+        facing=south,servings=3:
+          appearance: facing=south,servings=3
+        facing=south,servings=4:
+          appearance: facing=south,servings=4
+        facing=west,servings=0:
+          appearance: facing=west,servings=0
+        facing=west,servings=1:
+          appearance: facing=west,servings=1
+        facing=west,servings=2:
+          appearance: facing=west,servings=2
+        facing=west,servings=3:
+          appearance: facing=west,servings=3
+        facing=west,servings=4:
+          appearance: facing=west,servings=4
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: minecraft:bowl
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '1'
+          entries:
+            - type: item
+              item: minecraft:golden_apple
+              functions:
+                - type: set_count
+                  count: 1
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '2'
+          entries:
+            - type: item
+              item: minecraft:golden_apple
+              functions:
+                - type: set_count
+                  count: 2
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '3'
+          entries:
+            - type: item
+              item: minecraft:golden_apple
+              functions:
+                - type: set_count
+                  count: 3
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '4'
+          entries:
+            - type: item
+              item: minecraft:golden_apple
+              functions:
+                - type: set_count
+                  count: 4
+  kaleidoscope_chinesefood:enchanted_golden_apple_platter:
+    settings:
+      item: kaleidoscope_chinesefood:enchanted_golden_apple_platter
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscope_chinesefood:enchanted_golden_apple_platter
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        servings:
+          type: int
+          min: 0
+          max: 4
+          default: 4
+      appearances:
+        facing=east,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
+            yaw: 270
+        facing=east,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
+            yaw: 270
+        facing=east,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
+            yaw: 270
+        facing=east,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
+            yaw: 270
+        facing=east,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
+            yaw: 270
+        facing=north,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
+            yaw: 180
+        facing=north,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
+            yaw: 180
+        facing=north,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
+            yaw: 180
+        facing=north,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
+            yaw: 180
+        facing=north,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
+            yaw: 180
+        facing=south,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
+            yaw: 0
+        facing=south,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
+            yaw: 0
+        facing=south,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
+            yaw: 0
+        facing=south,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
+            yaw: 0
+        facing=south,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
+            yaw: 0
+        facing=west,servings=0:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
+            yaw: 90
+        facing=west,servings=1:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
+            yaw: 90
+        facing=west,servings=2:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
+            yaw: 90
+        facing=west,servings=3:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
+            yaw: 90
+        facing=west,servings=4:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
+            yaw: 90
+      variants:
+        facing=east,servings=0:
+          appearance: facing=east,servings=0
+        facing=east,servings=1:
+          appearance: facing=east,servings=1
+        facing=east,servings=2:
+          appearance: facing=east,servings=2
+        facing=east,servings=3:
+          appearance: facing=east,servings=3
+        facing=east,servings=4:
+          appearance: facing=east,servings=4
+        facing=north,servings=0:
+          appearance: facing=north,servings=0
+        facing=north,servings=1:
+          appearance: facing=north,servings=1
+        facing=north,servings=2:
+          appearance: facing=north,servings=2
+        facing=north,servings=3:
+          appearance: facing=north,servings=3
+        facing=north,servings=4:
+          appearance: facing=north,servings=4
+        facing=south,servings=0:
+          appearance: facing=south,servings=0
+        facing=south,servings=1:
+          appearance: facing=south,servings=1
+        facing=south,servings=2:
+          appearance: facing=south,servings=2
+        facing=south,servings=3:
+          appearance: facing=south,servings=3
+        facing=south,servings=4:
+          appearance: facing=south,servings=4
+        facing=west,servings=0:
+          appearance: facing=west,servings=0
+        facing=west,servings=1:
+          appearance: facing=west,servings=1
+        facing=west,servings=2:
+          appearance: facing=west,servings=2
+        facing=west,servings=3:
+          appearance: facing=west,servings=3
+        facing=west,servings=4:
+          appearance: facing=west,servings=4
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: minecraft:bowl
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '1'
+          entries:
+            - type: item
+              item: minecraft:enchanted_golden_apple
+              functions:
+                - type: set_count
+                  count: 1
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '2'
+          entries:
+            - type: item
+              item: minecraft:enchanted_golden_apple
+              functions:
+                - type: set_count
+                  count: 2
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '3'
+          entries:
+            - type: item
+              item: minecraft:enchanted_golden_apple
+              functions:
+                - type: set_count
+                  count: 3
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                servings: '4'
+          entries:
+            - type: item
+              item: minecraft:enchanted_golden_apple
+              functions:
+                - type: set_count
+                  count: 4

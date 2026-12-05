@@ -1,0 +1,346 @@
+kaleidoscope_chinesefood:food_effects:
+  kaleidoscope_chinesefood:beef_with_scrambled_eggs:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:beef_with_scrambled_eggs_rice:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:big_plate_chicken:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:big_plate_chicken_noodles:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:century_egg_congee:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:dianhong_tea:
+    effects:
+      - id: kaleidoscopecookery:tundra_strider
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscopecookery:tundra_strider
+  kaleidoscope_chinesefood:douzhi:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+      - id: minecraft:nausea
+        duration: 100
+        probability: 1.0
+        amplifier: 0
+      - id: minecraft:weakness
+        duration: 100
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+      - minecraft:nausea
+      - minecraft:weakness
+    source_quality: true
+  kaleidoscope_chinesefood:dry_pot_chicken:
+    effects:
+      - id: minecraft:resistance
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+    declared_effects:
+      - minecraft:resistance
+    source_quality: true
+  kaleidoscope_chinesefood:dry_pot_potatoes:
+    effects:
+      - id: minecraft:haste
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+    declared_effects:
+      - minecraft:haste
+    source_quality: true
+  kaleidoscope_chinesefood:dry_pot_spare_ribs:
+    effects:
+      - id: minecraft:strength
+        duration: 6000
+        probability: 1.0
+        amplifier: 1
+    declared_effects:
+      - minecraft:strength
+    source_quality: true
+  kaleidoscope_chinesefood:four_joy_meatballs:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:hk_milk_tea:
+    effects:
+      - id: kaleidoscopecookery:hinder
+        duration: 9600
+        amplifier: 0
+        probability: 1.0
+    declared_effects:
+      - kaleidoscopecookery:hinder
+  kaleidoscope_chinesefood:lamb_pilaf:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:maocai:
+    effects:
+      - id: kaleidoscope_chinesefood:lava_swim
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_chinesefood:lava_swim
+    source_quality: true
+  kaleidoscope_chinesefood:pork_chili_noodles:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:pumpkin_porridge:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:red_rice_roll:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:sauerkraut_beef_noodles:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:seaweed_egg_drop_soup:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:sichuan_boiled_fish:
+    effects:
+      - id: kaleidoscope_chinesefood:lava_swim
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_chinesefood:lava_swim
+    source_quality: true
+  kaleidoscope_chinesefood:sichuan_boiled_pork_slices:
+    effects:
+      - id: kaleidoscope_chinesefood:lava_swim
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_chinesefood:lava_swim
+    source_quality: true
+  kaleidoscope_chinesefood:sichuan_wonton:
+    effects:
+      - id: kaleidoscope_chinesefood:lava_swim
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscope_chinesefood:lava_swim
+    source_quality: true
+  kaleidoscope_chinesefood:steamed_rice_rolls:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables_rice:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:stir_fried_yellow_beef:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:stir_fried_yellow_beef_rice:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:stuffed_eggplant:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:tomato_egg_drop_soup:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:tomato_egg_noodles:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:twice_cooked_pork:
+    effects:
+      - id: kaleidoscopecookery:vigor
+        duration: 1800
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:vigor
+    source_quality: true
+  kaleidoscope_chinesefood:twice_cooked_pork_rice:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 3600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:wonton_noodles:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:yangrou_paomo:
+    effects:
+      - id: kaleidoscopecookery:warmth
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:warmth
+    source_quality: true
+  kaleidoscope_chinesefood:yangzhou_fried_rice:
+    effects:
+      - id: kaleidoscopecookery:satiated_shield
+        duration: 1600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - kaleidoscopecookery:satiated_shield
+    source_quality: true
+  kaleidoscope_chinesefood:yellow_croaker_soup:
+    effects:
+      - id: minecraft:water_breathing
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:water_breathing
+    source_quality: true
+  kaleidoscope_chinesefood:yellow_croaker_tofu_soup:
+    effects:
+      - id: minecraft:water_breathing
+        duration: 9600
+        probability: 1.0
+        amplifier: 0
+    declared_effects:
+      - minecraft:water_breathing
+    source_quality: true
+  kaleidoscope_twilight:frozen_bun:
+    effects: []
+    declared_effects:
+      - minecraft:fire_resistance

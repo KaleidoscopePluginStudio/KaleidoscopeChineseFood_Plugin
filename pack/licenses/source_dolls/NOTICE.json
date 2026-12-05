@@ -1,0 +1,69 @@
+{
+  "reference_repository": "https://github.com/KaleidoscopeMods/KaleidoscopeDoll",
+  "reference_commit": "438bc9c048a813359b93edda5d4280fba904c90f",
+  "reference_source_sha256": {
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/block/DollBlock.java": "15ea5269f1d242bdf32fae2c6fa863ddfde746e382ab0177899003ffcf153bc8",
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/item/DollItem.java": "a761d4fcb9cc20841867ef53557d5235700cbc606eff3992d05f725ab93ba4ce",
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/entity/DollEntity.java": "4db73c2f9cf4794e72f316d60adb0612544e7e4d1cfadaf6b06ac67cc4bb6d64",
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/item/DollEntityItem.java": "47187015c80f298630694d3c13f0c820abf2518241bd4bf6474f3c15727a613c",
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/item/crafting/DollEntityCraftingRecipe.java": "a778887d62263941d8c665185827b4904defcc06366846df4ecae7de3c9a7beb",
+    "java/com/github/ysbbbbbb/kaleidoscopedoll/datagen/TagItem.java": "d65a92be77687064c8050e6dce413c8055ebc3ac36b6b4a4fec6144f013d7b65",
+    "resources/assets/kaleidoscope_doll/sounds/block/duck_toy.ogg": "6658737433835569cc339eca4a2d81954350ce8a3bc0048982a9bde27dee37c6"
+  },
+  "addon_integration_sha256": "60575d2ceb30685a8e5c52dc02446b4560b52d55a0240d08bf6bd44f8c226d87",
+  "source_data_sha256": {
+    "assets/kaleidoscope_chinesefood/blockstates/doll_0.json": "a0670e75ac7ae36d84707196dcbc11bc415c1d86a81b0ea0777ece72e24023bd",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_0.json": "7a37ad2eceb325a6058cda8a9a9598a1049c68fb2878ba4c5dd54bab4cad0eb3",
+    "assets/kaleidoscope_chinesefood/blockstates/doll_1.json": "7c81476f46d9b2d6370c0cb64706c4e7c67791aa71038ac1a553dbb772a34b38",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_1.json": "9fd32ef9540864628466260264855ce9a52f4d8872aac7c769abde1bbff7a931",
+    "assets/kaleidoscope_chinesefood/blockstates/doll_2.json": "fedc0a8bbc77ca82adc7cda948e1e7d1a4fa39ca8df9e48d2840e30090459830",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_2.json": "8ff640624385c27f47b97054067f8d4f3716fa0a2ae5bbd776316b3432e1a42c",
+    "assets/kaleidoscope_chinesefood/blockstates/doll_3.json": "107b94a9221501edd4e9533dab85f31fd10b03eead9464bff3c0be3502e726a3",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_3.json": "b6e19f3c9549a80a57adf7e44464c8e5fd2c37944e298cb362544158269e5bf3",
+    "assets/kaleidoscope_chinesefood/blockstates/doll_4.json": "5c356a4be309cdc2e9cf69c720192b5c421acff13690b63d4b0ea87f659a5131",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_4.json": "180e899ad5a67b4dd9987313fed69d95a7d906c8d568e5cb9031659c718e33fb",
+    "assets/kaleidoscope_chinesefood/blockstates/doll_5.json": "70229aa04b5318e95c0d01b57bd8481c823188b219729223fc864503d8f3d910",
+    "data/kaleidoscope_chinesefood/loot_table/blocks/doll_5.json": "104eaea53a539ab1d484a736aa83962453211b1c01601cf81ad7cdc2257424aa"
+  },
+  "block_ids": [
+    "kaleidoscope_chinesefood:doll_0",
+    "kaleidoscope_chinesefood:doll_1",
+    "kaleidoscope_chinesefood:doll_2",
+    "kaleidoscope_chinesefood:doll_3",
+    "kaleidoscope_chinesefood:doll_4",
+    "kaleidoscope_chinesefood:doll_5"
+  ],
+  "states": 48,
+  "entity_item_ids": [
+    "kaleidoscope_chinesefood:entity_doll_0",
+    "kaleidoscope_chinesefood:entity_doll_1",
+    "kaleidoscope_chinesefood:entity_doll_2",
+    "kaleidoscope_chinesefood:entity_doll_3",
+    "kaleidoscope_chinesefood:entity_doll_4",
+    "kaleidoscope_chinesefood:entity_doll_5"
+  ],
+  "missing_source_loot_repaired": [],
+  "repair_reason": "Missing doll loot uses the same one-item self-drop as the other source dolls, preventing loss of an already placed item.",
+  "texture_alias_repaired": [
+    "kaleidoscope_chinesefood:doll_0",
+    "kaleidoscope_chinesefood:doll_1",
+    "kaleidoscope_chinesefood:doll_3",
+    "kaleidoscope_chinesefood:doll_4",
+    "kaleidoscope_chinesefood:doll_5"
+  ],
+  "texture_alias_repair": "Source custom/doll_N aliases point to absent textures; use each original model's existing texture slot 0, preserving geometry and UVs.",
+  "implemented": [
+    "CE placed dolls, source four facings and waterlogging",
+    "source collision and instant break/resistance/wool sounds",
+    "manual head equipment and original item/head model transforms",
+    "source note particle and duck squeak with original random ranges",
+    "source author/sponsor attribution in isolated translation keys"
+  ],
+  "entity_backend": "one native Interaction with source physics; two CE packet-display slots; only owned doll ticks enter the callback",
+  "pending": [
+    "connected client model/throw/bounce/held-item presentation",
+    "source Doll base-mod lottery/stonecutter acquisition",
+    "custom Doll-base tweak-tool GUI and phantom acquisition",
+    "live placement/protection/persistence and representative load acceptance"
+  ]
+}

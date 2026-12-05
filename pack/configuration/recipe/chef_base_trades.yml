@@ -1,0 +1,444 @@
+kaleidoscope_chinesefood:chef_trades:
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/tomato:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:tomato
+    input-count: 12
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 2
+    price-multiplier: 0.05
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/lettuce:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:lettuce
+    input-count: 16
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 2
+    price-multiplier: 0.05
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/rice:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:rice
+    input-count: 20
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 2
+    price-multiplier: 0.05
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/red_chili:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:red_chili
+    input-count: 12
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 2
+    price-multiplier: 0.05
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/green_chili:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:green_chili
+    input-count: 8
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 12
+    villager-xp: 2
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/1/buy/caterpillar:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscopecookery:caterpillar
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 12
+    villager-xp: 2
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/2/sell/kitchen_shovel_no_oil:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 4
+    result: kaleidoscopecookery:kitchen_shovel_no_oil
+    result-count: 1
+    max-uses: 12
+    villager-xp: 4
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/2/sell/iron_kitchen_knife:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 8
+    result: kaleidoscopecookery:iron_kitchen_knife
+    result-count: 1
+    max-uses: 12
+    villager-xp: 4
+    price-multiplier: 0.2
+  kaleidoscope_chinesefood:chef/kitchen/2/sell/stockpot_lid:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:stockpot_lid
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/2/recipe/scramble_egg_with_tomatoes:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:scramble_egg_with_tomatoes
+      ingredients:
+        - kaleidoscopecookery:fried_egg
+        - kaleidoscopecookery:fried_egg
+        - kaleidoscopecookery:fried_egg
+        - kaleidoscopecookery:tomato
+        - kaleidoscopecookery:tomato
+        - kaleidoscopecookery:tomato
+  kaleidoscope_chinesefood:chef/kitchen/2/recipe/braised_beef:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:braised_beef
+      ingredients:
+        - kaleidoscopecookery:raw_cow_offal
+        - kaleidoscopecookery:raw_cow_offal
+        - kaleidoscopecookery:green_chili
+        - kaleidoscopecookery:green_chili
+  kaleidoscope_chinesefood:chef/kitchen/2/recipe/sweet_and_sour_pork:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:sweet_and_sour_pork
+      ingredients:
+        - minecraft:sugar
+        - minecraft:sugar
+        - minecraft:sugar
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+  kaleidoscope_chinesefood:chef/kitchen/2/recipe/fish_flavored_shredded_pork:
+    profession: kaleidoscope_cookery:chef
+    level: 2
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:fish_flavored_shredded_pork
+      ingredients:
+        - minecraft:brown_mushroom
+        - minecraft:brown_mushroom
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - kaleidoscopecookery:green_chili
+  kaleidoscope_chinesefood:chef/kitchen/3/buy/dark_cuisine:
+    profession: kaleidoscope_cookery:chef
+    level: 3
+    input: kaleidoscopecookery:dark_cuisine
+    input-count: 5
+    result: minecraft:emerald
+    result-count: 2
+    max-uses: 16
+    villager-xp: 5
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/3/recipe/pufferfish_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 3
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: stockpot
+      result: kaleidoscopecookery:pufferfish_soup
+      ingredients:
+        - minecraft:pufferfish
+        - minecraft:pufferfish
+        - minecraft:pufferfish
+        - minecraft:seagrass
+        - minecraft:seagrass
+  kaleidoscope_chinesefood:chef/kitchen/3/recipe/borscht:
+    profession: kaleidoscope_cookery:chef
+    level: 3
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: stockpot
+      result: kaleidoscopecookery:borscht
+      ingredients:
+        - minecraft:beef
+        - minecraft:beef
+        - kaleidoscopecookery:tomato
+        - kaleidoscopecookery:tomato
+        - kaleidoscopecookery:lettuce
+  kaleidoscope_chinesefood:chef/kitchen/3/recipe/braised_beef_with_potatoes:
+    profession: kaleidoscope_cookery:chef
+    level: 3
+    input: minecraft:emerald
+    input-count: 3
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: stockpot
+      result: kaleidoscopecookery:braised_beef_with_potatoes
+      ingredients:
+        - minecraft:beef
+        - minecraft:beef
+        - minecraft:beef
+        - minecraft:potato
+        - minecraft:potato
+        - minecraft:potato
+        - minecraft:potato
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/pork_bone_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:pork_bone_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/pufferfish_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:pufferfish_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 4
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/seafood_miso_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:seafood_miso_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/lamb_and_radish_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:lamb_and_radish_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 2
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/braised_beef_with_potatoes:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:braised_beef_with_potatoes
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 2
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/wild_mushroom_rabbit_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:wild_mushroom_rabbit_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 3
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/borscht:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:borscht
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 2
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/beef_meatball_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:beef_meatball_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 3
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/buy/fearsome_thick_soup:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: kaleidoscopecookery:fearsome_thick_soup
+    input-count: 1
+    result: minecraft:emerald
+    result-count: 5
+    max-uses: 16
+    villager-xp: 10
+    price-multiplier: 0.1
+  kaleidoscope_chinesefood:chef/kitchen/4/recipe/dongpo_pork:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: minecraft:emerald
+    input-count: 5
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:dongpo_pork
+      ingredients:
+        - minecraft:bamboo
+        - minecraft:bamboo
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+        - minecraft:porkchop
+  kaleidoscope_chinesefood:chef/kitchen/4/recipe/stargazy_pie:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: minecraft:emerald
+    input-count: 5
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:stargazy_pie
+      ingredients:
+        - minecraft:cod
+        - minecraft:cod
+        - minecraft:cod
+        - minecraft:cod
+        - minecraft:cod
+        - minecraft:pumpkin_pie
+  kaleidoscope_chinesefood:chef/kitchen/4/recipe/nether_style_sashimi:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: minecraft:emerald
+    input-count: 5
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:nether_style_sashimi
+      ingredients:
+        - minecraft:crimson_fungus
+        - minecraft:crimson_fungus
+        - minecraft:warped_fungus
+        - minecraft:warped_fungus
+        - minecraft:tropical_fish
+        - minecraft:tropical_fish
+        - minecraft:tropical_fish
+        - minecraft:tropical_fish
+  kaleidoscope_chinesefood:chef/kitchen/4/recipe/slime_ball_meal:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: minecraft:emerald
+    input-count: 5
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:slime_ball_meal
+      ingredients:
+        - minecraft:slime_ball
+        - minecraft:slime_ball
+        - minecraft:slime_ball
+        - minecraft:slime_ball
+  kaleidoscope_chinesefood:chef/kitchen/4/recipe/spicy_chicken:
+    profession: kaleidoscope_cookery:chef
+    level: 4
+    input: minecraft:emerald
+    input-count: 5
+    result: kaleidoscopecookery:recipe_item_has_recipe
+    result-count: 1
+    max-uses: 16
+    villager-xp: 4
+    price-multiplier: 0.1
+    source-recipe:
+      appliance: pot
+      result: kaleidoscopecookery:spicy_chicken
+      ingredients:
+        - kaleidoscopecookery:red_chili
+        - kaleidoscopecookery:red_chili
+        - kaleidoscopecookery:red_chili
+        - kaleidoscopecookery:red_chili
+        - kaleidoscopecookery:red_chili
+        - minecraft:chicken
+        - minecraft:chicken
+        - minecraft:chicken
+        - minecraft:chicken
+  kaleidoscope_chinesefood:chef/kitchen/5/sell/enchanted_diamond_kitchen_knife:
+    profession: kaleidoscope_cookery:chef
+    level: 5
+    input: minecraft:emerald
+    input-count: 8
+    result: kaleidoscopecookery:diamond_kitchen_knife
+    result-count: 1
+    max-uses: 3
+    villager-xp: 30
+    price-multiplier: 0.2
+    source-enchanted-equipment: true

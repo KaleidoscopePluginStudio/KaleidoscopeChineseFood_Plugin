@@ -1,0 +1,6 @@
+{
+  "parent": "kaleidoscope_chinesefood:block/source_crop/cross",
+  "textures": {
+    "cross": "kaleidoscope_chinesefood:block/eggplant_crop_stage_5"
+  }
+}

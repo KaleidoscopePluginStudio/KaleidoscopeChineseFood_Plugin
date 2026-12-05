@@ -1,0 +1,1 @@
+Spawn egg base and overlay textures are from the Minecraft Java 1.21.1 client archive, SHA-1 30c73b1c5da787909b2f73340419fdf13b9def88. Minecraft assets belong to Mojang/Microsoft. They are used here for the requested local adaptation; the two tint colors are read from the original addon registration.

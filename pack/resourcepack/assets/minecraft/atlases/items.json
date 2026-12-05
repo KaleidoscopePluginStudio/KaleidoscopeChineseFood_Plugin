@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "kaleidoscope_chinesefood:chopping_board/yelloe_croaker"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "kaleidoscope_chinesefood:entity/yellow_croaker"
+    }
+  ]
+}

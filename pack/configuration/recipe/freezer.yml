@@ -1,0 +1,26 @@
+kaleidoscope_chinesefood:freezer_recipes:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer/freezing/blue_ice:
+    mode: freezing
+    ingredients:
+      - minecraft:packed_ice
+    result: minecraft:blue_ice
+    base_time: 1800
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer/freezing/packed_ice:
+    mode: freezing
+    ingredients:
+      - minecraft:ice
+    result: minecraft:packed_ice
+    base_time: 1800
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer/refrigerating/frozen_bun:
+    mode: refrigerating
+    ingredients:
+      - kaleidoscopecookery:mantou
+    result: kaleidoscope_twilight:frozen_bun
+    base_time: 1200
+    requires_kitchen: true
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer/refrigerating/powder_snow_bucket:
+    mode: refrigerating
+    ingredients:
+      - minecraft:water_bucket
+    result: minecraft:powder_snow_bucket
+    base_time: 1200

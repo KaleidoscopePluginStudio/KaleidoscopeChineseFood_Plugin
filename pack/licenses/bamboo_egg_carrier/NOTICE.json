@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/KaleidoscopeMods/KaleidoscopeCookery",
+  "commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "files": {
+    "LICENSE-ASSETS": "9779f7520aa9bb4888d8216933e482722d6b2c839e96ca338322e11c9fd3c286",
+    "assets/kaleidoscope_cookery/textures/block/bamboo_tube_rice.png": "5e8aa70e520ab5df5f42b104478ed6dadd182e67f347b393e945090a882b6a77"
+  },
+  "changes": "Original bamboo-tube particle texture copied unchanged; four model particle references moved to the addon namespace."
+}

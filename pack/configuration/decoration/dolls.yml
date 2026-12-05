@@ -1,0 +1,596 @@
+blocks:
+  kaleidoscope_chinesefood:doll_0:
+    settings:
+      item: kaleidoscope_chinesefood:doll_0
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_0
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_0
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_0
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_0
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_0
+          conditions:
+            - type: survives_explosion
+  kaleidoscope_chinesefood:doll_1:
+    settings:
+      item: kaleidoscope_chinesefood:doll_1
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_1
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_1
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_1
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_1
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_1
+          conditions:
+            - type: survives_explosion
+  kaleidoscope_chinesefood:doll_2:
+    settings:
+      item: kaleidoscope_chinesefood:doll_2
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_2
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_2
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_2
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_2
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_2
+          conditions:
+            - type: survives_explosion
+  kaleidoscope_chinesefood:doll_3:
+    settings:
+      item: kaleidoscope_chinesefood:doll_3
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_3
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_3
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_3
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_3
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_3
+          conditions:
+            - type: survives_explosion
+  kaleidoscope_chinesefood:doll_4:
+    settings:
+      item: kaleidoscope_chinesefood:doll_4
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_4
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_4
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_4
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_4
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_4
+          conditions:
+            - type: survives_explosion
+  kaleidoscope_chinesefood:doll_5:
+    settings:
+      item: kaleidoscope_chinesefood:doll_5
+      hardness: 0
+      resistance: 10
+      instrument: basedrum
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:doll
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: south
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_5
+            display_transform: none
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_5
+            display_transform: none
+            yaw: 90
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_5
+            display_transform: none
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/doll/doll_5
+            display_transform: none
+            yaw: 270
+      variants:
+        facing=north,waterlogged=false:
+          appearance: '0'
+          settings:
+            fluid_state: empty
+        facing=north,waterlogged=true:
+          appearance: '0'
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false:
+          appearance: '1'
+          settings:
+            fluid_state: empty
+        facing=east,waterlogged=true:
+          appearance: '1'
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false:
+          appearance: '2'
+          settings:
+            fluid_state: empty
+        facing=south,waterlogged=true:
+          appearance: '2'
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false:
+          appearance: '3'
+          settings:
+            fluid_state: empty
+        facing=west,waterlogged=true:
+          appearance: '3'
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:doll_5
+          conditions:
+            - type: survives_explosion
+items:
+  show:kaleidoscope_chinesefood/doll/doll_0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_0
+  show:kaleidoscope_chinesefood/doll/doll_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_1
+  show:kaleidoscope_chinesefood/doll/doll_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_2
+  show:kaleidoscope_chinesefood/doll/doll_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_3
+  show:kaleidoscope_chinesefood/doll/doll_4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_4
+  show:kaleidoscope_chinesefood/doll/doll_5:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/doll_5

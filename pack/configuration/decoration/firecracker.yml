@@ -1,0 +1,69 @@
+items:
+  show:kaleidoscope_chinesefood/firecracker:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/firecracker
+blocks:
+  kaleidoscope_chinesefood:firecracker:
+    settings:
+      item: kaleidoscope_chinesefood:firecracker
+      hardness: 0.1
+      resistance: 0.1
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      push_reaction: immoveable
+      sounds:
+        break: minecraft:block.candle.break
+        step: minecraft:block.candle.step
+        place: minecraft:block.candle.place
+        hit: minecraft:block.candle.hit
+        fall: minecraft:block.candle.fall
+    behavior:
+      type: kaleidoscope_chinesefood:firecracker
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+      appearances:
+        facing=north:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/firecracker
+            yaw: 180
+        facing=south:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/firecracker
+            yaw: 0
+        facing=east:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/firecracker
+            yaw: 270
+        facing=west:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/firecracker
+            yaw: 90
+      variants:
+        facing=north:
+          appearance: facing=north
+        facing=south:
+          appearance: facing=south
+        facing=east:
+          appearance: facing=east
+        facing=west:
+          appearance: facing=west
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:firecracker

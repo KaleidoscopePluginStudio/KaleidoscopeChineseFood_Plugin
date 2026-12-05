@@ -1,0 +1,1825 @@
+blocks:
+  kaleidoscope_chinesefood:freezer:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/white/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer
+  kaleidoscope_chinesefood:freezer_green:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer_green
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/green/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer_green
+  kaleidoscope_chinesefood:freezer_orange:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer_orange
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/orange/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer_orange
+  kaleidoscope_chinesefood:freezer_pink:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer_pink
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/pink/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer_pink
+  kaleidoscope_chinesefood:freezer_light_blue:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer_light_blue
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/light_blue/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer_light_blue
+  kaleidoscope_chinesefood:freezer_yellow:
+    settings:
+      hardness: 5
+      resistance: 1200
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:freezer_yellow
+      require_correct_tools: true
+      correct_tools:
+        - '#minecraft:pickaxes'
+      tags:
+        - minecraft:mineable/pickaxe
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.metal.break
+        step: minecraft:block.metal.step
+        place: minecraft:block.metal.place
+        hit: minecraft:block.metal.hit
+        fall: minecraft:block.metal.fall
+    behavior:
+      type: kaleidoscope_chinesefood:freezer
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        top:
+          type: boolean
+          default: false
+        upper_open:
+          type: boolean
+          default: false
+        lower_open:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 0
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 0
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 0
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 0
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up
+            yaw: 0
+        '5':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_open
+            yaw: 0
+        '6':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_down_open
+            yaw: 0
+        '7':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_both_open
+            yaw: 0
+        '8':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 180
+        '9':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 180
+        '10':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 180
+        '11':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 180
+        '12':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up
+            yaw: 180
+        '13':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_open
+            yaw: 180
+        '14':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_down_open
+            yaw: 180
+        '15':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_both_open
+            yaw: 180
+        '16':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 270
+        '17':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 270
+        '18':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 270
+        '19':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 270
+        '20':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up
+            yaw: 270
+        '21':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_open
+            yaw: 270
+        '22':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_down_open
+            yaw: 270
+        '23':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_both_open
+            yaw: 270
+        '24':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 90
+        '25':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 90
+        '26':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down
+            yaw: 90
+        '27':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/down_open
+            yaw: 90
+        '28':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up
+            yaw: 90
+        '29':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_open
+            yaw: 90
+        '30':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_down_open
+            yaw: 90
+        '31':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/freezer/yellow/up_both_open
+            yaw: 90
+      variants:
+        facing=north,top=false,upper_open=false,lower_open=false:
+          appearance: '0'
+        facing=north,top=false,upper_open=false,lower_open=true:
+          appearance: '1'
+        facing=north,top=false,upper_open=true,lower_open=false:
+          appearance: '2'
+        facing=north,top=false,upper_open=true,lower_open=true:
+          appearance: '3'
+        facing=north,top=true,upper_open=false,lower_open=false:
+          appearance: '4'
+        facing=north,top=true,upper_open=true,lower_open=false:
+          appearance: '5'
+        facing=north,top=true,upper_open=false,lower_open=true:
+          appearance: '6'
+        facing=north,top=true,upper_open=true,lower_open=true:
+          appearance: '7'
+        facing=south,top=false,upper_open=false,lower_open=false:
+          appearance: '8'
+        facing=south,top=false,upper_open=false,lower_open=true:
+          appearance: '9'
+        facing=south,top=false,upper_open=true,lower_open=false:
+          appearance: '10'
+        facing=south,top=false,upper_open=true,lower_open=true:
+          appearance: '11'
+        facing=south,top=true,upper_open=false,lower_open=false:
+          appearance: '12'
+        facing=south,top=true,upper_open=true,lower_open=false:
+          appearance: '13'
+        facing=south,top=true,upper_open=false,lower_open=true:
+          appearance: '14'
+        facing=south,top=true,upper_open=true,lower_open=true:
+          appearance: '15'
+        facing=west,top=false,upper_open=false,lower_open=false:
+          appearance: '16'
+        facing=west,top=false,upper_open=false,lower_open=true:
+          appearance: '17'
+        facing=west,top=false,upper_open=true,lower_open=false:
+          appearance: '18'
+        facing=west,top=false,upper_open=true,lower_open=true:
+          appearance: '19'
+        facing=west,top=true,upper_open=false,lower_open=false:
+          appearance: '20'
+        facing=west,top=true,upper_open=true,lower_open=false:
+          appearance: '21'
+        facing=west,top=true,upper_open=false,lower_open=true:
+          appearance: '22'
+        facing=west,top=true,upper_open=true,lower_open=true:
+          appearance: '23'
+        facing=east,top=false,upper_open=false,lower_open=false:
+          appearance: '24'
+        facing=east,top=false,upper_open=false,lower_open=true:
+          appearance: '25'
+        facing=east,top=false,upper_open=true,lower_open=false:
+          appearance: '26'
+        facing=east,top=false,upper_open=true,lower_open=true:
+          appearance: '27'
+        facing=east,top=true,upper_open=false,lower_open=false:
+          appearance: '28'
+        facing=east,top=true,upper_open=true,lower_open=false:
+          appearance: '29'
+        facing=east,top=true,upper_open=false,lower_open=true:
+          appearance: '30'
+        facing=east,top=true,upper_open=true,lower_open=true:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                top: 'false'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:freezer_yellow

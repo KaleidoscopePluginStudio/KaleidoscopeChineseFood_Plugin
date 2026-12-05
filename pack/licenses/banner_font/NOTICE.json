@@ -1,0 +1,5 @@
+{
+  "source_sha256": "d58ef628aec655f13a3ee1f7bd0111b05abe2ab4c5ba61173f4326902e086297",
+  "derived_sha256": "d9ed0fb58f77b5c85dff4dc66fdc02b5a006e977e39216a9d43b69dde01d1d20",
+  "change": "hmtx advances fixed to source renderer CHAR_WIDTH=11 at size 13; glyph outlines and original font provider retained; local adaptation only"
+}

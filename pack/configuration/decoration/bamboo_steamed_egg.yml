@@ -1,0 +1,217 @@
+items:
+  show:kaleidoscope_chinesefood/bamboo_egg/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_1
+  show:kaleidoscope_chinesefood/bamboo_egg/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_2
+  show:kaleidoscope_chinesefood/bamboo_egg/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_3
+  show:kaleidoscope_chinesefood/bamboo_egg/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_4
+blocks:
+  kaleidoscope_chinesefood:bamboo_steamed_egg:
+    settings:
+      item: kaleidoscope_chinesefood:bamboo_steamed_egg
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscope_chinesefood:bamboo_steamed_egg
+    states:
+      properties:
+        count:
+          type: int
+          min: 1
+          max: 4
+          default: 1
+        facing:
+          type: 4-direction
+          default: north
+      appearances:
+        count=1,facing=north:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/1
+            yaw: 180
+        count=1,facing=east:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/1
+            yaw: 270
+        count=1,facing=south:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/1
+            yaw: 0
+        count=1,facing=west:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/1
+            yaw: 90
+        count=2,facing=north:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/2
+            yaw: 180
+        count=2,facing=east:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/2
+            yaw: 270
+        count=2,facing=south:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/2
+            yaw: 0
+        count=2,facing=west:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/2
+            yaw: 90
+        count=3,facing=north:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/3
+            yaw: 180
+        count=3,facing=east:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/3
+            yaw: 270
+        count=3,facing=south:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/3
+            yaw: 0
+        count=3,facing=west:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/3
+            yaw: 90
+        count=4,facing=north:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/4
+            yaw: 180
+        count=4,facing=east:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/4
+            yaw: 270
+        count=4,facing=south:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/4
+            yaw: 0
+        count=4,facing=west:
+          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_egg/4
+            yaw: 90
+      variants:
+        count=1,facing=north:
+          appearance: count=1,facing=north
+        count=1,facing=east:
+          appearance: count=1,facing=east
+        count=1,facing=south:
+          appearance: count=1,facing=south
+        count=1,facing=west:
+          appearance: count=1,facing=west
+        count=2,facing=north:
+          appearance: count=2,facing=north
+        count=2,facing=east:
+          appearance: count=2,facing=east
+        count=2,facing=south:
+          appearance: count=2,facing=south
+        count=2,facing=west:
+          appearance: count=2,facing=west
+        count=3,facing=north:
+          appearance: count=3,facing=north
+        count=3,facing=east:
+          appearance: count=3,facing=east
+        count=3,facing=south:
+          appearance: count=3,facing=south
+        count=3,facing=west:
+          appearance: count=3,facing=west
+        count=4,facing=north:
+          appearance: count=4,facing=north
+        count=4,facing=east:
+          appearance: count=4,facing=east
+        count=4,facing=south:
+          appearance: count=4,facing=south
+        count=4,facing=west:
+          appearance: count=4,facing=west
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                count: '1'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:bamboo_steamed_egg
+              functions:
+                - type: set_count
+                  count: 1
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                count: '2'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:bamboo_steamed_egg
+              functions:
+                - type: set_count
+                  count: 2
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                count: '3'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:bamboo_steamed_egg
+              functions:
+                - type: set_count
+                  count: 3
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                count: '4'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:bamboo_steamed_egg
+              functions:
+                - type: set_count
+                  count: 4

@@ -1,0 +1,7 @@
+items:
+  show:kaleidoscope_chinesefood/pickle_jar/open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/pickle_jar/jar_open
+  show:kaleidoscope_chinesefood/pickle_jar/close:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/pickle_jar/jar_close

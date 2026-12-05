@@ -1,0 +1,6 @@
+images:
+  kaleidoscope_chinesefood:status/kaleidoscope_chinesefood/lava_swim:
+    font: kaleidoscope_chinesefood:effects
+    file: kaleidoscope_chinesefood:mob_effect/lava_swim.png
+    height: 12
+    ascent: 10

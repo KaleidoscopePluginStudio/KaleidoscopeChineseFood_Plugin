@@ -1,0 +1,11 @@
+kaleidoscope_chinesefood:chef_trades:
+  kaleidoscope_chinesefood:chef/eggplant:
+    profession: kaleidoscope_cookery:chef
+    level: 1
+    input: kaleidoscope_chinesefood:eggplant
+    input-count: 12
+    result: minecraft:emerald
+    result-count: 1
+    max-uses: 16
+    villager-xp: 2
+    price-multiplier: 0.05

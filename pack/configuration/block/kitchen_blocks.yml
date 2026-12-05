@@ -1,0 +1,63 @@
+blocks:
+  kaleidoscope_chinesefood:corn_ristra:
+    settings:
+      item: kaleidoscope_chinesefood:corn_ristra
+      hardness: 0
+      resistance: 0
+      push_reaction: popped
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.grass.break
+        step: minecraft:block.grass.step
+        place: minecraft:block.grass.place
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
+      is_randomly_ticking: false
+    states:
+      properties:
+        is_head:
+          type: boolean
+          default: true
+        sheared:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/corn_ristra/body
+        '1':
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/corn_ristra/body_sheared
+        '2':
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/corn_ristra/head
+        '3':
+          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/corn_ristra/head_sheared
+      variants:
+        is_head=false,sheared=false:
+          appearance: '0'
+        is_head=false,sheared=true:
+          appearance: '1'
+        is_head=true,sheared=false:
+          appearance: '2'
+        is_head=true,sheared=true:
+          appearance: '3'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:corn_ristra

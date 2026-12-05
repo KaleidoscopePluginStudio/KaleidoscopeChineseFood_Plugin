@@ -1,0 +1,25 @@
+items:
+  show:kaleidoscope_chinesefood/bowl_stack/ceramic_0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/ceramic_0
+  show:kaleidoscope_chinesefood/bowl_stack/wood_0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/wood_0
+  show:kaleidoscope_chinesefood/bowl_stack/ceramic_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/ceramic_1
+  show:kaleidoscope_chinesefood/bowl_stack/wood_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/wood_1
+  show:kaleidoscope_chinesefood/bowl_stack/ceramic_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/ceramic_2
+  show:kaleidoscope_chinesefood/bowl_stack/wood_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/wood_2
+  show:kaleidoscope_chinesefood/bowl_stack/ceramic_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/ceramic_3
+  show:kaleidoscope_chinesefood/bowl_stack/wood_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/bowl_stack/wood_3

@@ -1,0 +1,16 @@
+items:
+  kaleidoscopecookery:stripped_bamboo_bench:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
+    model: kaleidoscope_chinesefood:item/stripped_bamboo_bench
+    behavior:
+      type: block_item
+      block: kaleidoscope_chinesefood:stripped_bamboo_bench
+  kaleidoscopecookery:stripped_bamboo_eight_immortals_table:
+    material: minecraft:paper
+    data:
+      item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_eight_immortals_table>
+    model: kaleidoscope_chinesefood:item/stripped_bamboo_eight_immortals_table
+    behavior:
+      type: kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table

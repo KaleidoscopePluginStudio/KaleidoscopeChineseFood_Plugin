@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "kaleidoscope_chinesefood:item/ported_spawn_egg",
+    "layer1": "kaleidoscope_chinesefood:item/ported_spawn_egg_overlay",
+    "particle": "kaleidoscope_chinesefood:item/ported_spawn_egg"
+  }
+}

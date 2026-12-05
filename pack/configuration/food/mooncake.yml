@@ -1,0 +1,124 @@
+blocks:
+  kaleidoscope_chinesefood:mooncake_block:
+    settings:
+      hardness: 0.1
+      resistance: 0.1
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      push_reaction: normal
+      item: kaleidoscope_chinesefood:mooncake
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behavior:
+      type: kaleidoscope_chinesefood:mooncake_block
+    states:
+      properties:
+        stack_count:
+          type: int
+          min: 0
+          max: 4
+          default: 0
+      appearances:
+        '0':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/mooncake/0
+            yaw: 180
+        '1':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/mooncake/1
+            yaw: 180
+        '2':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/mooncake/2
+            yaw: 180
+        '3':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/mooncake/3
+            yaw: 180
+        '4':
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/mooncake/4
+            yaw: 180
+      variants:
+        stack_count=0:
+          appearance: '0'
+        stack_count=1:
+          appearance: '1'
+        stack_count=2:
+          appearance: '2'
+        stack_count=3:
+          appearance: '3'
+        stack_count=4:
+          appearance: '4'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '0'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:mooncake
+              functions:
+                - type: set_count
+                  count: 1
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '1'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:mooncake
+              functions:
+                - type: set_count
+                  count: 2
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '2'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:mooncake
+              functions:
+                - type: set_count
+                  count: 3
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '3'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:mooncake
+              functions:
+                - type: set_count
+                  count: 4
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                stack_count: '4'
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:mooncake
+              functions:
+                - type: set_count
+                  count: 5

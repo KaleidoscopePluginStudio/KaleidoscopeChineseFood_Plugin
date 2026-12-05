@@ -1,0 +1,108 @@
+blocks:
+  kaleidoscope_chinesefood:pickle_jar:
+    settings:
+      hardness: 1.5
+      resistance: 3
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.decorated_pot.break
+        step: minecraft:block.decorated_pot.step
+        place: minecraft:block.decorated_pot.place
+        hit: minecraft:block.decorated_pot.hit
+        fall: minecraft:block.decorated_pot.fall
+      push_reaction: immoveable
+      item: kaleidoscope_chinesefood:pickle_jar
+    behavior:
+      type: kaleidoscope_chinesefood:pickle_jar
+    states:
+      properties:
+        open:
+          type: boolean
+          default: false
+        fermenting:
+          type: boolean
+          default: false
+        done:
+          type: boolean
+          default: false
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        open_false:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/pickle_jar/open
+        open_true:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/pickle_jar/open
+        close_false:
+          state: minecraft:barrier
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/pickle_jar/close
+        close_true:
+          state: minecraft:pale_oak_slab[type=double,waterlogged=true]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/pickle_jar/close
+      variants:
+        open=false,fermenting=false,done=false,waterlogged=false:
+          appearance: close_false
+        open=false,fermenting=false,done=false,waterlogged=true:
+          appearance: close_true
+          settings:
+            fluid_state: water
+        open=false,fermenting=false,done=true,waterlogged=false:
+          appearance: close_false
+        open=false,fermenting=false,done=true,waterlogged=true:
+          appearance: close_true
+          settings:
+            fluid_state: water
+        open=false,fermenting=true,done=false,waterlogged=false:
+          appearance: close_false
+        open=false,fermenting=true,done=false,waterlogged=true:
+          appearance: close_true
+          settings:
+            fluid_state: water
+        open=false,fermenting=true,done=true,waterlogged=false:
+          appearance: close_false
+        open=false,fermenting=true,done=true,waterlogged=true:
+          appearance: close_true
+          settings:
+            fluid_state: water
+        open=true,fermenting=false,done=false,waterlogged=false:
+          appearance: open_false
+        open=true,fermenting=false,done=false,waterlogged=true:
+          appearance: open_true
+          settings:
+            fluid_state: water
+        open=true,fermenting=false,done=true,waterlogged=false:
+          appearance: open_false
+        open=true,fermenting=false,done=true,waterlogged=true:
+          appearance: open_true
+          settings:
+            fluid_state: water
+        open=true,fermenting=true,done=false,waterlogged=false:
+          appearance: open_false
+        open=true,fermenting=true,done=false,waterlogged=true:
+          appearance: open_true
+          settings:
+            fluid_state: water
+        open=true,fermenting=true,done=true,waterlogged=false:
+          appearance: open_false
+        open=true,fermenting=true,done=true,waterlogged=true:
+          appearance: open_true
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:pickle_jar

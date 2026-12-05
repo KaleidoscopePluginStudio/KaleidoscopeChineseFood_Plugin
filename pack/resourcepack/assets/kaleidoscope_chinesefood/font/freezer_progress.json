@@ -1,0 +1,1450 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\ue000": -180,
+        "\ue001": -179,
+        "\ue002": -178,
+        "\ue003": -177,
+        "\ue004": -176,
+        "\ue005": -175,
+        "\ue006": -174,
+        "\ue007": -173,
+        "\ue008": -172,
+        "\ue009": -171,
+        "\ue00a": -170,
+        "\ue00b": -169,
+        "\ue00c": -168,
+        "\ue00d": -167,
+        "\ue00e": -166,
+        "\ue00f": -165,
+        "\ue010": -164,
+        "\ue011": -163,
+        "\ue012": -162,
+        "\ue013": -161,
+        "\ue014": -160,
+        "\ue015": -159,
+        "\ue016": -158,
+        "\ue017": -157,
+        "\ue018": -156,
+        "\ue019": -155,
+        "\ue01a": -154,
+        "\ue01b": -153,
+        "\ue01c": -152,
+        "\ue01d": -151,
+        "\ue01e": -150,
+        "\ue01f": -149,
+        "\ue020": -148,
+        "\ue021": -147,
+        "\ue022": -146,
+        "\ue023": -145,
+        "\ue024": -144,
+        "\ue025": -143,
+        "\ue026": -142,
+        "\ue027": -141,
+        "\ue028": -140,
+        "\ue029": -139,
+        "\ue02a": -138,
+        "\ue02b": -137,
+        "\ue02c": -136,
+        "\ue02d": -135,
+        "\ue02e": -134,
+        "\ue02f": -133,
+        "\ue030": -132,
+        "\ue031": -131,
+        "\ue032": -130,
+        "\ue033": -129,
+        "\ue034": -128,
+        "\ue035": -127,
+        "\ue036": -126,
+        "\ue037": -125,
+        "\ue038": -124,
+        "\ue039": -123,
+        "\ue03a": -122,
+        "\ue03b": -121,
+        "\ue03c": -120,
+        "\ue03d": -119,
+        "\ue03e": -118,
+        "\ue03f": -117,
+        "\ue040": -116,
+        "\ue041": -115,
+        "\ue042": -114,
+        "\ue043": -113,
+        "\ue044": -112,
+        "\ue045": -111,
+        "\ue046": -110,
+        "\ue047": -109,
+        "\ue048": -108,
+        "\ue049": -107,
+        "\ue04a": -106,
+        "\ue04b": -105,
+        "\ue04c": -104,
+        "\ue04d": -103,
+        "\ue04e": -102,
+        "\ue04f": -101,
+        "\ue050": -100,
+        "\ue051": -99,
+        "\ue052": -98,
+        "\ue053": -97,
+        "\ue054": -96,
+        "\ue055": -95,
+        "\ue056": -94,
+        "\ue057": -93,
+        "\ue058": -92,
+        "\ue059": -91,
+        "\ue05a": -90,
+        "\ue05b": -89,
+        "\ue05c": -88,
+        "\ue05d": -87,
+        "\ue05e": -86,
+        "\ue05f": -85,
+        "\ue060": -84,
+        "\ue061": -83,
+        "\ue062": -82,
+        "\ue063": -81,
+        "\ue064": -80,
+        "\ue065": -79,
+        "\ue066": -78,
+        "\ue067": -77,
+        "\ue068": -76,
+        "\ue069": -75,
+        "\ue06a": -74,
+        "\ue06b": -73,
+        "\ue06c": -72,
+        "\ue06d": -71,
+        "\ue06e": -70,
+        "\ue06f": -69,
+        "\ue070": -68,
+        "\ue071": -67,
+        "\ue072": -66,
+        "\ue073": -65,
+        "\ue074": -64,
+        "\ue075": -63,
+        "\ue076": -62,
+        "\ue077": -61,
+        "\ue078": -60,
+        "\ue079": -59,
+        "\ue07a": -58,
+        "\ue07b": -57,
+        "\ue07c": -56,
+        "\ue07d": -55,
+        "\ue07e": -54,
+        "\ue07f": -53,
+        "\ue080": -52,
+        "\ue081": -51,
+        "\ue082": -50,
+        "\ue083": -49,
+        "\ue084": -48,
+        "\ue085": -47,
+        "\ue086": -46,
+        "\ue087": -45,
+        "\ue088": -44,
+        "\ue089": -43,
+        "\ue08a": -42,
+        "\ue08b": -41,
+        "\ue08c": -40,
+        "\ue08d": -39,
+        "\ue08e": -38,
+        "\ue08f": -37,
+        "\ue090": -36,
+        "\ue091": -35,
+        "\ue092": -34,
+        "\ue093": -33,
+        "\ue094": -32,
+        "\ue095": -31,
+        "\ue096": -30,
+        "\ue097": -29,
+        "\ue098": -28,
+        "\ue099": -27,
+        "\ue09a": -26,
+        "\ue09b": -25,
+        "\ue09c": -24,
+        "\ue09d": -23,
+        "\ue09e": -22,
+        "\ue09f": -21,
+        "\ue0a0": -20,
+        "\ue0a1": -19,
+        "\ue0a2": -18,
+        "\ue0a3": -17,
+        "\ue0a4": -16,
+        "\ue0a5": -15,
+        "\ue0a6": -14,
+        "\ue0a7": -13,
+        "\ue0a8": -12,
+        "\ue0a9": -11,
+        "\ue0aa": -10,
+        "\ue0ab": -9,
+        "\ue0ac": -8,
+        "\ue0ad": -7,
+        "\ue0ae": -6,
+        "\ue0af": -5,
+        "\ue0b0": -4,
+        "\ue0b1": -3,
+        "\ue0b2": -2,
+        "\ue0b3": -1,
+        "\ue0b4": 0,
+        "\ue0b5": 1,
+        "\ue0b6": 2,
+        "\ue0b7": 3,
+        "\ue0b8": 4,
+        "\ue0b9": 5,
+        "\ue0ba": 6,
+        "\ue0bb": 7,
+        "\ue0bc": 8,
+        "\ue0bd": 9,
+        "\ue0be": 10,
+        "\ue0bf": 11,
+        "\ue0c0": 12,
+        "\ue0c1": 13,
+        "\ue0c2": 14,
+        "\ue0c3": 15,
+        "\ue0c4": 16,
+        "\ue0c5": 17,
+        "\ue0c6": 18,
+        "\ue0c7": 19,
+        "\ue0c8": 20,
+        "\ue0c9": 21,
+        "\ue0ca": 22,
+        "\ue0cb": 23,
+        "\ue0cc": 24,
+        "\ue0cd": 25,
+        "\ue0ce": 26,
+        "\ue0cf": 27,
+        "\ue0d0": 28,
+        "\ue0d1": 29,
+        "\ue0d2": 30,
+        "\ue0d3": 31,
+        "\ue0d4": 32,
+        "\ue0d5": 33,
+        "\ue0d6": 34,
+        "\ue0d7": 35,
+        "\ue0d8": 36,
+        "\ue0d9": 37,
+        "\ue0da": 38,
+        "\ue0db": 39,
+        "\ue0dc": 40,
+        "\ue0dd": 41,
+        "\ue0de": 42,
+        "\ue0df": 43,
+        "\ue0e0": 44,
+        "\ue0e1": 45,
+        "\ue0e2": 46,
+        "\ue0e3": 47,
+        "\ue0e4": 48,
+        "\ue0e5": 49,
+        "\ue0e6": 50,
+        "\ue0e7": 51,
+        "\ue0e8": 52,
+        "\ue0e9": 53,
+        "\ue0ea": 54,
+        "\ue0eb": 55,
+        "\ue0ec": 56,
+        "\ue0ed": 57,
+        "\ue0ee": 58,
+        "\ue0ef": 59,
+        "\ue0f0": 60,
+        "\ue0f1": 61,
+        "\ue0f2": 62,
+        "\ue0f3": 63,
+        "\ue0f4": 64,
+        "\ue0f5": 65,
+        "\ue0f6": 66,
+        "\ue0f7": 67,
+        "\ue0f8": 68,
+        "\ue0f9": 69,
+        "\ue0fa": 70,
+        "\ue0fb": 71,
+        "\ue0fc": 72,
+        "\ue0fd": 73,
+        "\ue0fe": 74,
+        "\ue0ff": 75,
+        "\ue100": 76,
+        "\ue101": 77,
+        "\ue102": 78,
+        "\ue103": 79,
+        "\ue104": 80,
+        "\ue105": 81,
+        "\ue106": 82,
+        "\ue107": 83,
+        "\ue108": 84,
+        "\ue109": 85,
+        "\ue10a": 86,
+        "\ue10b": 87,
+        "\ue10c": 88,
+        "\ue10d": 89,
+        "\ue10e": 90,
+        "\ue10f": 91,
+        "\ue110": 92,
+        "\ue111": 93,
+        "\ue112": 94,
+        "\ue113": 95,
+        "\ue114": 96,
+        "\ue115": 97,
+        "\ue116": 98,
+        "\ue117": 99,
+        "\ue118": 100,
+        "\ue119": 101,
+        "\ue11a": 102,
+        "\ue11b": 103,
+        "\ue11c": 104,
+        "\ue11d": 105,
+        "\ue11e": 106,
+        "\ue11f": 107,
+        "\ue120": 108,
+        "\ue121": 109,
+        "\ue122": 110,
+        "\ue123": 111,
+        "\ue124": 112,
+        "\ue125": 113,
+        "\ue126": 114,
+        "\ue127": 115,
+        "\ue128": 116,
+        "\ue129": 117,
+        "\ue12a": 118,
+        "\ue12b": 119,
+        "\ue12c": 120,
+        "\ue12d": 121,
+        "\ue12e": 122,
+        "\ue12f": 123,
+        "\ue130": 124,
+        "\ue131": 125,
+        "\ue132": 126,
+        "\ue133": 127,
+        "\ue134": 128,
+        "\ue135": 129,
+        "\ue136": 130,
+        "\ue137": 131,
+        "\ue138": 132,
+        "\ue139": 133,
+        "\ue13a": 134,
+        "\ue13b": 135,
+        "\ue13c": 136,
+        "\ue13d": 137,
+        "\ue13e": 138,
+        "\ue13f": 139,
+        "\ue140": 140,
+        "\ue141": 141,
+        "\ue142": 142,
+        "\ue143": 143,
+        "\ue144": 144,
+        "\ue145": 145,
+        "\ue146": 146,
+        "\ue147": 147,
+        "\ue148": 148,
+        "\ue149": 149,
+        "\ue14a": 150,
+        "\ue14b": 151,
+        "\ue14c": 152,
+        "\ue14d": 153,
+        "\ue14e": 154,
+        "\ue14f": 155,
+        "\ue150": 156,
+        "\ue151": 157,
+        "\ue152": 158,
+        "\ue153": 159,
+        "\ue154": 160,
+        "\ue155": 161,
+        "\ue156": 162,
+        "\ue157": 163,
+        "\ue158": 164,
+        "\ue159": 165,
+        "\ue15a": 166,
+        "\ue15b": 167,
+        "\ue15c": 168,
+        "\ue15d": 169,
+        "\ue15e": 170,
+        "\ue15f": 171,
+        "\ue160": 172,
+        "\ue161": 173,
+        "\ue162": 174,
+        "\ue163": 175,
+        "\ue164": 176,
+        "\ue165": 177,
+        "\ue166": 178,
+        "\ue167": 179,
+        "\ue168": 180
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_0.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue300"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_1.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue301"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_2.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue302"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_3.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue303"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_4.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue304"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_5.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue305"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_6.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue306"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_7.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue307"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_8.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue308"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_9.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue309"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_10.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue30a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_11.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue30b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_0.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue30c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_1.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue30d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_2.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue30e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_3.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue30f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_4.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue310"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_5.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue311"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_6.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue312"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_7.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue313"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_8.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue314"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_9.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue315"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_10.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue316"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_11.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue317"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_0.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue318"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_1.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue319"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_2.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_3.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_4.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_5.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_6.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_7.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue31f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_8.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue320"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_9.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue321"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_10.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue322"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_11.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue323"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_0.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue324"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_1.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue325"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_2.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue326"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_3.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue327"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_4.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue328"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_5.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue329"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_6.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_7.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_8.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_9.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_10.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/top_11.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue32f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue348"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue349"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue34f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue350"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue351"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue352"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -20,
+      "chars": [
+        "\ue353"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue354"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue355"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue356"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue357"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue358"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue359"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -38,
+      "chars": [
+        "\ue35f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue360"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue361"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue362"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue363"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue364"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue365"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue366"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue367"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue368"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue369"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue36a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -56,
+      "chars": [
+        "\ue36b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue36c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue36d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue36e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue36f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue370"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue371"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue372"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue373"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue374"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue375"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue376"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -74,
+      "chars": [
+        "\ue377"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue378"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue379"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue37f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue380"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue381"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue382"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -92,
+      "chars": [
+        "\ue383"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_0.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue384"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_1.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue385"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_2.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue386"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_3.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue387"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_4.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue388"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_5.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue389"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_6.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_7.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_8.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_9.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_10.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kaleidoscope_chinesefood:gui/freezer_progress/bottom_11.png",
+      "height": 2,
+      "ascent": -110,
+      "chars": [
+        "\ue38f"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+items:
+  show:kaleidoscope_chinesefood/mooncake/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/mooncake/0
+  show:kaleidoscope_chinesefood/mooncake/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/mooncake/1
+  show:kaleidoscope_chinesefood/mooncake/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/mooncake/2
+  show:kaleidoscope_chinesefood/mooncake/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/mooncake/3
+  show:kaleidoscope_chinesefood/mooncake/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/mooncake/4

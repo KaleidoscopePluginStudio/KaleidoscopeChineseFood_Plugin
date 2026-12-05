@@ -1,0 +1,184 @@
+package ict.minesunshineone.chinesefood.block.entity;
+
+import ict.minesunshineone.addons.util.SourceItems;
+import ict.minesunshineone.chinesefood.block.BowlContainers;
+import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
+import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.momirealms.craftengine.bukkit.util.*;
+import net.momirealms.craftengine.bukkit.world.BukkitContainer;
+import net.momirealms.craftengine.core.block.ImmutableBlockState;
+import net.momirealms.craftengine.core.block.entity.*;
+import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.item.Item;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.core.world.*;
+import net.momirealms.craftengine.libraries.nbt.CompoundTag;
+import net.momirealms.craftengine.proxy.bukkit.craftbukkit.inventory.CraftInventoryProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.ContainerProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
+import org.bukkit.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.inventory.InventoryMoveItemEvent;
+import org.bukkit.inventory.*;
+import java.util.*;
+
+public final class BowlStackController extends BlockEntityController implements InventoryHolder {
+    private final KaleidoscopeChineseFoodPlugin plugin;
+    private final BowlPullClock clock = new BowlPullClock();
+    private final Object container;
+    private final Inventory inventory;
+    private Item bowls = Item.empty();
+    private boolean removed, unloaded, suppressDrops, pulling, dirty = true;
+    private int lastSignal = -1;
+    private long dropRevision;
+    public BowlStackController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
+        super(entity); this.plugin = plugin;
+        container = CraftEngine.instance().platform().createContainer(new RackInventory());
+        inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
+    }
+    private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
+    public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
+    private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(location()); }
+    private ItemStack stack() { return (ItemStack) bowls.platformItem(); }
+    private static boolean bowl(ItemStack item) { return !item.isEmpty() && SourceItems.id(item).equals("minecraft:bowl"); }
+    private boolean accepts(ItemStack item) {
+        return bowl(item) && bowls.count() < Math.min(3, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
+    }
+    private void changed() { dirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
+    public Object container() { return owned() ? container : null; }
+    public int signal() { return owned() ? Math.min(bowls.count() * 5, 15) : 0; }
+    @Override public Inventory getInventory() { return inventory; }
+    public void belowChanged() { if (owned()) { clock.belowChanged(); changed(); } }
+    public boolean interact(Player player) {
+        if (!owned()) return false;
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (held.isEmpty() && player.isSneaking()) {
+            var state = blockEntity.blockState; var property = state.<Boolean>getProperty("is_wooden");
+            state(state.with(property, !state.get(property, false)));
+            world().playSound(location(), Sound.ENTITY_ITEM_FRAME_ROTATE_ITEM, 1, 1); return true;
+        }
+        if (accepts(held)) {
+            if (bowls.isEmpty()) bowls = ItemStackUtils.wrap(held.asOne()); else bowls.grow(1);
+            if (player.getGameMode() != GameMode.CREATIVE) held.subtract(1);
+            changed(); sync(); world().playSound(location(), Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 1, 1); return true;
+        }
+        if (held.isEmpty() && !bowls.isEmpty()) {
+            ItemStack give = stack().asOne(); bowls.shrink(1); changed(); sync();
+            player.getInventory().addItem(give).values().forEach(left -> world().dropItem(player.getLocation(), left));
+            world().playSound(location(), Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, .8f, 1); return true;
+        }
+        return false;
+    }
+    private void state(ImmutableBlockState next) {
+        if (next == blockEntity.blockState) return;
+        if (!CraftEngineBlocks.place(location(), next, false)) throw new IllegalStateException("Could not update bowl rack state");
+        blockEntity.setBlockState(next); changed();
+    }
+    private void sync() {
+        if (!dirty) return;
+        var state = blockEntity.blockState;
+        state(state.with(state.<Integer>getProperty("bowl_count"), bowls.count()));
+        dirty = false;
+        int signal = signal();
+        if (signal != lastSignal) {
+            lastSignal = signal;
+            LevelProxy.INSTANCE.updateNeighbourForOutputSignal(blockEntity.world.world().minecraftWorld(), LocationUtils.toBlockPos(blockEntity.pos), BlockStateUtils.getBlockOwner(blockEntity.blockState.customBlockState().minecraftState()));
+        }
+    }
+    public void tick() {
+        if (!owned() || pulling) return;
+        if (clock.due()) {
+            var lookup = plugin.bowlContainers().below(blockEntity.world, blockEntity.pos);
+            if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) clock.noContainer();
+            changed();
+        }
+        sync();
+    }
+    private void pull(BowlContainers.Source source) {
+        if (bowls.count() >= 3) return;
+        var access = plugin.bowlContainers(); Object from = source.container();
+        pulling = true;
+        try {
+            for (int slot : access.slots(from)) {
+                if (slot < 0 || slot >= ContainerProxy.INSTANCE.getContainerSize(from)) continue;
+                Object raw = ContainerProxy.INSTANCE.getItem(from, slot); ItemStack original = ItemStackUtils.asCraftMirror(raw).clone();
+                if (!accepts(original) || !access.canTake(container, from, raw, slot)) continue;
+                ItemStack previous = stack().clone();
+                InventoryMoveItemEvent event = new InventoryMoveItemEvent(access.inventory(from), original.asOne(), inventory, false);
+                if (!event.callEvent()) return;
+                ItemStack give = event.getItem().clone();
+                if (!owned() || give.getAmount() != 1 || !accepts(give) || !previous.equals(stack()) || !access.valid(source)
+                        || !original.equals(ItemStackUtils.asCraftMirror(ContainerProxy.INSTANCE.getItem(from, slot)))) return;
+                if (!access.canTake(container, from, ContainerProxy.INSTANCE.getItem(from, slot), slot)) return;
+                ItemStack taken = ItemStackUtils.asCraftMirror(ContainerProxy.INSTANCE.removeItem(from, slot, 1));
+                if (taken.isEmpty()) return;
+                if (taken.getAmount() != 1 || !taken.isSimilar(original)) {
+                    // A nonconforming source must not destroy the items it returned or create the requested bowl.
+                    world().dropItem(location().add(.5, .5, .5), taken); return;
+                }
+                if (bowls.isEmpty()) bowls = ItemStackUtils.wrap(give); else bowls.grow(1);
+                changed(); ContainerProxy.INSTANCE.setChanged(from); return;
+            }
+        } finally { pulling = false; }
+    }
+    @Override public void onLoad() { unloaded = false; dirty = true; sync(); }
+    @Override public void onUnload() { unloaded = true; }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { dirty = true; }
+    public void drops(boolean allowed) {
+        suppressDrops = !allowed; long revision = ++dropRevision;
+        Bukkit.getRegionScheduler().run(plugin, location(), task -> { if (!removed && revision == dropRevision) suppressDrops = false; });
+    }
+    @Override public void onRemove() {
+        if (removed) return; removed = true;
+        ItemStack contents = stack().clone(); bowls = Item.empty();
+        if (!suppressDrops && !contents.isEmpty() && Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS))) world().dropItem(location().add(.5, .5, .5), contents);
+    }
+    @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
+        return createTickerHelper((BlockEntityTicker<BowlStackController>) (level, pos, block, controller) -> controller.tick());
+    }
+    @Override public void saveCustomData(CompoundTag tag) {
+        var data = new CompoundTag(); data.putInt("version", 1); data.putInt("cooldown", clock.remaining());
+        if (!bowls.isEmpty()) data.putString("bowls", Base64.getEncoder().encodeToString(stack().serializeAsBytes()));
+        tag.put("kaleidoscope_chinesefood:bowl_stack", data);
+    }
+    @Override public void loadCustomData(CompoundTag tag) {
+        var data = tag.getCompound("kaleidoscope_chinesefood:bowl_stack"); if (data == null) return;
+        if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported bowl rack inventory version");
+        String encoded = data.getString("bowls", ""); if (encoded.length() > 2_800_000) throw new IllegalArgumentException("Oversized bowl rack item");
+        ItemStack loaded = encoded.isEmpty() ? ItemStack.empty() : ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded));
+        if (!loaded.isEmpty() && (!bowl(loaded) || loaded.getAmount() > Math.min(3, loaded.getMaxStackSize()))) throw new IllegalArgumentException("Invalid saved bowl rack stack");
+        clock.restore(data.getInt("cooldown", 0)); bowls = ItemStackUtils.wrap(loaded); dirty = true;
+    }
+    private final class RackInventory implements BukkitContainer, WorldlyContainer {
+        private boolean valid(int slot) { return slot == 0 && owned(); }
+        @Override public int containerSize() { return 1; }
+        @Override public boolean isEmpty() { return !owned() || bowls.isEmpty(); }
+        @Override public Item getItem(int slot) { return valid(slot) ? bowls : Item.empty(); }
+        @Override public Item removeItem(int slot, int amount) {
+            if (!valid(slot) || amount <= 0 || bowls.isEmpty()) return Item.empty();
+            int count = Math.min(amount, bowls.count()); Item result = bowls.copyWithCount(count); bowls.shrink(count); changed(); return result;
+        }
+        @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, 3); }
+        @Override public void setItem(int slot, Item item) {
+            if (!valid(slot)) return;
+            if (!item.isEmpty() && (!bowl((ItemStack) item.platformItem()) || item.count() > Math.min(3, item.maxStackSize()))) throw new IllegalArgumentException("Bowl rack only accepts up to three bowls");
+            bowls = item; changed();
+        }
+        @Override public int maxStackSize() { return 3; }
+        @Override public void setChanged() { if (owned()) changed(); }
+        @Override public boolean stillValid(net.momirealms.craftengine.core.entity.player.Player player) { return owned() && blockEntity.isValid(); }
+        @Override public void clearContent() { if (owned()) { bowls = Item.empty(); changed(); } }
+        @Override public List<Item> contents() { return List.of(getItem(0)); }
+        @Override public void setMaxStackSize(int size) { }
+        @Override public WorldPosition position() { return blockEntity.world == null ? null : new WorldPosition(blockEntity.world.world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
+        @Override public int[] getSlotsForFace(Direction direction) { return owned() ? new int[]{0} : new int[0]; }
+        @Override public boolean canPlaceItem(int slot, Item item) { return valid(slot) && accepts((ItemStack) item.platformItem()); }
+        @Override public boolean canPlaceItemThroughFace(int slot, Item item, Direction direction) { return canPlaceItem(slot, item); }
+        @Override public boolean canTakeItemThroughFace(int slot, Item item, Direction direction) { return valid(slot); }
+        @Override public void onOpen(HumanEntity player) { }
+        @Override public void onClose(HumanEntity player) { }
+        @Override public List<HumanEntity> getViewers() { return List.of(); }
+        @Override public InventoryHolder getOwner() { return BowlStackController.this; }
+    }
+}

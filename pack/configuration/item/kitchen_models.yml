@@ -1,0 +1,13 @@
+items:
+  show:kaleidoscope_chinesefood/corn_ristra/body:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/corn_ristra/body
+  show:kaleidoscope_chinesefood/corn_ristra/body_sheared:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/corn_ristra/body_sheared
+  show:kaleidoscope_chinesefood/corn_ristra/head:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/corn_ristra/head
+  show:kaleidoscope_chinesefood/corn_ristra/head_sheared:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/corn_ristra/head_sheared

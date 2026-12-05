@@ -1,0 +1,593 @@
+items:
+  show:kaleidoscope_chinesefood/fu/normal:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character
+  show:kaleidoscope_chinesefood/fu/left_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character_left_open
+  show:kaleidoscope_chinesefood/fu/right_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character_right_open
+  show:kaleidoscope_chinesefood/fu/door_back:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character_door_back
+  show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character_trapdoor_bottom_open
+  show:kaleidoscope_chinesefood/fu/trapdoor_top_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/fu_character/fu_character_trapdoor_top_open
+blocks:
+  kaleidoscope_chinesefood:fu_character:
+    settings:
+      item: kaleidoscope_chinesefood:fu_character
+      hardness: 0
+      resistance: 0
+      push_reaction: normal
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:fu_character
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        waterlogged:
+          type: boolean
+          default: false
+        fu_state:
+          type: string
+          values:
+            - normal
+            - left_open
+            - right_open
+            - door_back
+            - trapdoor_bottom_open
+            - trapdoor_top_open
+          default: normal
+      appearances:
+        facing=north,waterlogged=false,fu_state=normal:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 180
+        facing=north,waterlogged=false,fu_state=left_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 180
+        facing=north,waterlogged=false,fu_state=right_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 180
+        facing=north,waterlogged=false,fu_state=door_back:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 180
+        facing=north,waterlogged=false,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 180
+        facing=north,waterlogged=false,fu_state=trapdoor_top_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=normal:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=left_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=right_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=door_back:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 180
+        facing=north,waterlogged=true,fu_state=trapdoor_top_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 180
+        facing=east,waterlogged=false,fu_state=normal:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 270
+        facing=east,waterlogged=false,fu_state=left_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 270
+        facing=east,waterlogged=false,fu_state=right_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 270
+        facing=east,waterlogged=false,fu_state=door_back:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 270
+        facing=east,waterlogged=false,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 270
+        facing=east,waterlogged=false,fu_state=trapdoor_top_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=normal:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=left_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=right_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=door_back:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 270
+        facing=east,waterlogged=true,fu_state=trapdoor_top_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 270
+        facing=south,waterlogged=false,fu_state=normal:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 0
+        facing=south,waterlogged=false,fu_state=left_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 0
+        facing=south,waterlogged=false,fu_state=right_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 0
+        facing=south,waterlogged=false,fu_state=door_back:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 0
+        facing=south,waterlogged=false,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 0
+        facing=south,waterlogged=false,fu_state=trapdoor_top_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=normal:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=left_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=right_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=door_back:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 0
+        facing=south,waterlogged=true,fu_state=trapdoor_top_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 0
+        facing=west,waterlogged=false,fu_state=normal:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 90
+        facing=west,waterlogged=false,fu_state=left_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 90
+        facing=west,waterlogged=false,fu_state=right_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 90
+        facing=west,waterlogged=false,fu_state=door_back:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 90
+        facing=west,waterlogged=false,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 90
+        facing=west,waterlogged=false,fu_state=trapdoor_top_open:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/fu_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=normal:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/normal
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=left_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/left_open
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=right_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/right_open
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=door_back:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/door_back
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=trapdoor_bottom_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open
+            yaw: 90
+        facing=west,waterlogged=true,fu_state=trapdoor_top_open:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/fu_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/fu/trapdoor_top_open
+            yaw: 90
+      variants:
+        facing=north,waterlogged=false,fu_state=normal:
+          appearance: facing=north,waterlogged=false,fu_state=normal
+        facing=north,waterlogged=false,fu_state=left_open:
+          appearance: facing=north,waterlogged=false,fu_state=left_open
+        facing=north,waterlogged=false,fu_state=right_open:
+          appearance: facing=north,waterlogged=false,fu_state=right_open
+        facing=north,waterlogged=false,fu_state=door_back:
+          appearance: facing=north,waterlogged=false,fu_state=door_back
+        facing=north,waterlogged=false,fu_state=trapdoor_bottom_open:
+          appearance: facing=north,waterlogged=false,fu_state=trapdoor_bottom_open
+        facing=north,waterlogged=false,fu_state=trapdoor_top_open:
+          appearance: facing=north,waterlogged=false,fu_state=trapdoor_top_open
+        facing=north,waterlogged=true,fu_state=normal:
+          appearance: facing=north,waterlogged=true,fu_state=normal
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=true,fu_state=left_open:
+          appearance: facing=north,waterlogged=true,fu_state=left_open
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=true,fu_state=right_open:
+          appearance: facing=north,waterlogged=true,fu_state=right_open
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=true,fu_state=door_back:
+          appearance: facing=north,waterlogged=true,fu_state=door_back
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=true,fu_state=trapdoor_bottom_open:
+          appearance: facing=north,waterlogged=true,fu_state=trapdoor_bottom_open
+          settings:
+            fluid_state: water
+        facing=north,waterlogged=true,fu_state=trapdoor_top_open:
+          appearance: facing=north,waterlogged=true,fu_state=trapdoor_top_open
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=false,fu_state=normal:
+          appearance: facing=east,waterlogged=false,fu_state=normal
+        facing=east,waterlogged=false,fu_state=left_open:
+          appearance: facing=east,waterlogged=false,fu_state=left_open
+        facing=east,waterlogged=false,fu_state=right_open:
+          appearance: facing=east,waterlogged=false,fu_state=right_open
+        facing=east,waterlogged=false,fu_state=door_back:
+          appearance: facing=east,waterlogged=false,fu_state=door_back
+        facing=east,waterlogged=false,fu_state=trapdoor_bottom_open:
+          appearance: facing=east,waterlogged=false,fu_state=trapdoor_bottom_open
+        facing=east,waterlogged=false,fu_state=trapdoor_top_open:
+          appearance: facing=east,waterlogged=false,fu_state=trapdoor_top_open
+        facing=east,waterlogged=true,fu_state=normal:
+          appearance: facing=east,waterlogged=true,fu_state=normal
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=true,fu_state=left_open:
+          appearance: facing=east,waterlogged=true,fu_state=left_open
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=true,fu_state=right_open:
+          appearance: facing=east,waterlogged=true,fu_state=right_open
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=true,fu_state=door_back:
+          appearance: facing=east,waterlogged=true,fu_state=door_back
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=true,fu_state=trapdoor_bottom_open:
+          appearance: facing=east,waterlogged=true,fu_state=trapdoor_bottom_open
+          settings:
+            fluid_state: water
+        facing=east,waterlogged=true,fu_state=trapdoor_top_open:
+          appearance: facing=east,waterlogged=true,fu_state=trapdoor_top_open
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=false,fu_state=normal:
+          appearance: facing=south,waterlogged=false,fu_state=normal
+        facing=south,waterlogged=false,fu_state=left_open:
+          appearance: facing=south,waterlogged=false,fu_state=left_open
+        facing=south,waterlogged=false,fu_state=right_open:
+          appearance: facing=south,waterlogged=false,fu_state=right_open
+        facing=south,waterlogged=false,fu_state=door_back:
+          appearance: facing=south,waterlogged=false,fu_state=door_back
+        facing=south,waterlogged=false,fu_state=trapdoor_bottom_open:
+          appearance: facing=south,waterlogged=false,fu_state=trapdoor_bottom_open
+        facing=south,waterlogged=false,fu_state=trapdoor_top_open:
+          appearance: facing=south,waterlogged=false,fu_state=trapdoor_top_open
+        facing=south,waterlogged=true,fu_state=normal:
+          appearance: facing=south,waterlogged=true,fu_state=normal
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=true,fu_state=left_open:
+          appearance: facing=south,waterlogged=true,fu_state=left_open
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=true,fu_state=right_open:
+          appearance: facing=south,waterlogged=true,fu_state=right_open
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=true,fu_state=door_back:
+          appearance: facing=south,waterlogged=true,fu_state=door_back
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=true,fu_state=trapdoor_bottom_open:
+          appearance: facing=south,waterlogged=true,fu_state=trapdoor_bottom_open
+          settings:
+            fluid_state: water
+        facing=south,waterlogged=true,fu_state=trapdoor_top_open:
+          appearance: facing=south,waterlogged=true,fu_state=trapdoor_top_open
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=false,fu_state=normal:
+          appearance: facing=west,waterlogged=false,fu_state=normal
+        facing=west,waterlogged=false,fu_state=left_open:
+          appearance: facing=west,waterlogged=false,fu_state=left_open
+        facing=west,waterlogged=false,fu_state=right_open:
+          appearance: facing=west,waterlogged=false,fu_state=right_open
+        facing=west,waterlogged=false,fu_state=door_back:
+          appearance: facing=west,waterlogged=false,fu_state=door_back
+        facing=west,waterlogged=false,fu_state=trapdoor_bottom_open:
+          appearance: facing=west,waterlogged=false,fu_state=trapdoor_bottom_open
+        facing=west,waterlogged=false,fu_state=trapdoor_top_open:
+          appearance: facing=west,waterlogged=false,fu_state=trapdoor_top_open
+        facing=west,waterlogged=true,fu_state=normal:
+          appearance: facing=west,waterlogged=true,fu_state=normal
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=true,fu_state=left_open:
+          appearance: facing=west,waterlogged=true,fu_state=left_open
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=true,fu_state=right_open:
+          appearance: facing=west,waterlogged=true,fu_state=right_open
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=true,fu_state=door_back:
+          appearance: facing=west,waterlogged=true,fu_state=door_back
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=true,fu_state=trapdoor_bottom_open:
+          appearance: facing=west,waterlogged=true,fu_state=trapdoor_bottom_open
+          settings:
+            fluid_state: water
+        facing=west,waterlogged=true,fu_state=trapdoor_top_open:
+          appearance: facing=west,waterlogged=true,fu_state=trapdoor_top_open
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:fu_character

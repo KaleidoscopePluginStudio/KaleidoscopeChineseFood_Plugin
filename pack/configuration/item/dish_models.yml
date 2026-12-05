@@ -1,0 +1,109 @@
+items:
+  show:kaleidoscope_chinesefood/dish/four_joy_meatballs/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/four_joy_meatballs/0
+  show:kaleidoscope_chinesefood/dish/four_joy_meatballs/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/four_joy_meatballs/1
+  show:kaleidoscope_chinesefood/dish/four_joy_meatballs/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/four_joy_meatballs/2
+  show:kaleidoscope_chinesefood/dish/four_joy_meatballs/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/four_joy_meatballs/3
+  show:kaleidoscope_chinesefood/dish/four_joy_meatballs/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/four_joy_meatballs/4
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/0
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/1
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/2
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/3
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/4
+  show:kaleidoscope_chinesefood/dish/stuffed_eggplant/5:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/stuffed_eggplant/5
+  show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/steamed_rice_rolls/0
+  show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/steamed_rice_rolls/1
+  show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/steamed_rice_rolls/2
+  show:kaleidoscope_chinesefood/dish/red_rice_roll/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/red_rice_roll/0
+  show:kaleidoscope_chinesefood/dish/red_rice_roll/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/red_rice_roll/1
+  show:kaleidoscope_chinesefood/dish/red_rice_roll/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/red_rice_roll/2
+  show:kaleidoscope_chinesefood/dish/red_rice_roll/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/red_rice_roll/3
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_tofu_soup/0
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_tofu_soup/1
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_tofu_soup/2
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_tofu_soup/3
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_fish/0
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_fish/1
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_fish/2
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_fish/3
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_fish/4
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_pork_slices/0
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_pork_slices/1
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_pork_slices/2
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_pork_slices/3
+  show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/sichuan_boiled_pork_slices/4
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/0:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_soup/0
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_soup/1
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_soup/2
+  show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/food/yellow_croaker_soup/3

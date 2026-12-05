@@ -1,0 +1,131 @@
+block_state_mappings:
+  minecraft:straw_bed[facing=north,part=foot,occupied=true]: minecraft:straw_bed[facing=north,part=foot,occupied=false]
+  minecraft:straw_bed[facing=south,part=foot,occupied=true]: minecraft:straw_bed[facing=south,part=foot,occupied=false]
+  minecraft:straw_bed[facing=west,part=foot,occupied=true]: minecraft:straw_bed[facing=west,part=foot,occupied=false]
+  minecraft:straw_bed[facing=east,part=foot,occupied=true]: minecraft:straw_bed[facing=east,part=foot,occupied=false]
+  minecraft:straw_bed[facing=north,part=head,occupied=true]: minecraft:straw_bed[facing=north,part=head,occupied=false]
+  minecraft:straw_bed[facing=south,part=head,occupied=true]: minecraft:straw_bed[facing=south,part=head,occupied=false]
+  minecraft:straw_bed[facing=west,part=head,occupied=true]: minecraft:straw_bed[facing=west,part=head,occupied=false]
+  minecraft:straw_bed[facing=east,part=head,occupied=true]: minecraft:straw_bed[facing=east,part=head,occupied=false]
+blocks:
+  kaleidoscope_chinesefood:straw_bed:
+    settings:
+      item: kaleidoscope_chinesefood:straw_bed
+      hardness: 0.2
+      resistance: 0.2
+      bounce_restitution: 0.66
+      tags:
+        - minecraft:beds
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      burnable: true
+      burn_chance: 0
+      fire_spread_chance: 0
+      sounds:
+        break: minecraft:block.grass.break
+        step: minecraft:block.grass.step
+        place: minecraft:block.grass.place
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
+    behavior:
+      type: kaleidoscope_chinesefood:straw_bed
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        part:
+          type: string
+          values:
+            - foot
+            - head
+          default: foot
+        occupied:
+          type: boolean
+          default: false
+      appearances:
+        facing=north,part=foot:
+          state: minecraft:straw_bed[facing=north,part=foot,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed
+            y: 180
+        facing=south,part=foot:
+          state: minecraft:straw_bed[facing=south,part=foot,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed
+            y: 0
+        facing=west,part=foot:
+          state: minecraft:straw_bed[facing=west,part=foot,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed
+            y: 90
+        facing=east,part=foot:
+          state: minecraft:straw_bed[facing=east,part=foot,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed
+            y: 270
+        facing=north,part=head:
+          state: minecraft:straw_bed[facing=north,part=head,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed_head
+            y: 180
+        facing=south,part=head:
+          state: minecraft:straw_bed[facing=south,part=head,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed_head
+            y: 0
+        facing=west,part=head:
+          state: minecraft:straw_bed[facing=west,part=head,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed_head
+            y: 90
+        facing=east,part=head:
+          state: minecraft:straw_bed[facing=east,part=head,occupied=true]
+          model:
+            path: kaleidoscope_chinesefood:block/straw_bed_head
+            y: 270
+      variants:
+        facing=north,occupied=false,part=foot:
+          appearance: facing=north,part=foot
+        facing=south,occupied=false,part=foot:
+          appearance: facing=south,part=foot
+        facing=west,occupied=false,part=foot:
+          appearance: facing=west,part=foot
+        facing=east,occupied=false,part=foot:
+          appearance: facing=east,part=foot
+        facing=north,occupied=true,part=foot:
+          appearance: facing=north,part=foot
+        facing=south,occupied=true,part=foot:
+          appearance: facing=south,part=foot
+        facing=west,occupied=true,part=foot:
+          appearance: facing=west,part=foot
+        facing=east,occupied=true,part=foot:
+          appearance: facing=east,part=foot
+        facing=north,occupied=false,part=head:
+          appearance: facing=north,part=head
+        facing=south,occupied=false,part=head:
+          appearance: facing=south,part=head
+        facing=west,occupied=false,part=head:
+          appearance: facing=west,part=head
+        facing=east,occupied=false,part=head:
+          appearance: facing=east,part=head
+        facing=north,occupied=true,part=head:
+          appearance: facing=north,part=head
+        facing=south,occupied=true,part=head:
+          appearance: facing=south,part=head
+        facing=west,occupied=true,part=head:
+          appearance: facing=west,part=head
+        facing=east,occupied=true,part=head:
+          appearance: facing=east,part=head
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: match_block_property
+              properties:
+                part: foot
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:straw_bed

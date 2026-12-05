@@ -1,0 +1,109 @@
+items:
+  show:kaleidoscope_chinesefood/freezer/white/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/down
+  show:kaleidoscope_chinesefood/freezer/white/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/down_open
+  show:kaleidoscope_chinesefood/freezer/white/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/up
+  show:kaleidoscope_chinesefood/freezer/white/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/up_open
+  show:kaleidoscope_chinesefood/freezer/white/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/up_down_open
+  show:kaleidoscope_chinesefood/freezer/white/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/white/up_both_open
+  show:kaleidoscope_chinesefood/freezer/green/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/down
+  show:kaleidoscope_chinesefood/freezer/green/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/down_open
+  show:kaleidoscope_chinesefood/freezer/green/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/up
+  show:kaleidoscope_chinesefood/freezer/green/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/up_open
+  show:kaleidoscope_chinesefood/freezer/green/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/up_down_open
+  show:kaleidoscope_chinesefood/freezer/green/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/green/up_both_open
+  show:kaleidoscope_chinesefood/freezer/orange/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/down
+  show:kaleidoscope_chinesefood/freezer/orange/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/down_open
+  show:kaleidoscope_chinesefood/freezer/orange/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/up
+  show:kaleidoscope_chinesefood/freezer/orange/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/up_open
+  show:kaleidoscope_chinesefood/freezer/orange/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/up_down_open
+  show:kaleidoscope_chinesefood/freezer/orange/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/orange/up_both_open
+  show:kaleidoscope_chinesefood/freezer/pink/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/down
+  show:kaleidoscope_chinesefood/freezer/pink/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/down_open
+  show:kaleidoscope_chinesefood/freezer/pink/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/up
+  show:kaleidoscope_chinesefood/freezer/pink/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/up_open
+  show:kaleidoscope_chinesefood/freezer/pink/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/up_down_open
+  show:kaleidoscope_chinesefood/freezer/pink/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/pink/up_both_open
+  show:kaleidoscope_chinesefood/freezer/light_blue/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/down
+  show:kaleidoscope_chinesefood/freezer/light_blue/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/down_open
+  show:kaleidoscope_chinesefood/freezer/light_blue/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/up
+  show:kaleidoscope_chinesefood/freezer/light_blue/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/up_open
+  show:kaleidoscope_chinesefood/freezer/light_blue/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/up_down_open
+  show:kaleidoscope_chinesefood/freezer/light_blue/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/light_blue/up_both_open
+  show:kaleidoscope_chinesefood/freezer/yellow/down:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/down
+  show:kaleidoscope_chinesefood/freezer/yellow/down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/down_open
+  show:kaleidoscope_chinesefood/freezer/yellow/up:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/up
+  show:kaleidoscope_chinesefood/freezer/yellow/up_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/up_open
+  show:kaleidoscope_chinesefood/freezer/yellow/up_down_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/up_down_open
+  show:kaleidoscope_chinesefood/freezer/yellow/up_both_open:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/freezer/yellow/up_both_open

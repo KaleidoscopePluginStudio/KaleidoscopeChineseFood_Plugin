@@ -1,0 +1,197 @@
+{
+  "rules": [
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/dianhong_tea_bag",
+      "criterion": "has_dried_tea_leaves",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/dianhong_tea_bag",
+      "item": "kaleidoscopecookery:dried_tea_leaves"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/eggplant_seed",
+      "criterion": "has_eggplant",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/eggplant_seed",
+      "item": "kaleidoscope_chinesefood:eggplant"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/enchanted_golden_apple_platter",
+      "criterion": "has_enchanted_golden_apple",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/enchanted_golden_apple_platter",
+      "item": "minecraft:enchanted_golden_apple"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/golden_apple_platter",
+      "criterion": "has_golden_apple",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/golden_apple_platter",
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/mooncake_from_campfire",
+      "criterion": "has_raw_mooncake",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/campfire/mooncake",
+      "item": "kaleidoscope_chinesefood:raw_mooncake"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/mooncake_from_smelting",
+      "criterion": "has_raw_mooncake",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smelting/mooncake",
+      "item": "kaleidoscope_chinesefood:raw_mooncake"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/mooncake_from_smoking",
+      "criterion": "has_raw_mooncake",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smoking/mooncake",
+      "item": "kaleidoscope_chinesefood:raw_mooncake"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/raw_bamboo_steamed_egg",
+      "criterion": "has_bamboo",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/raw_bamboo_steamed_egg",
+      "item": "minecraft:bamboo"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/raw_steamed_rice_rolls",
+      "criterion": "has_raw_meats",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/raw_steamed_rice_rolls",
+      "tag": "c:raw_meats",
+      "fallback_items": [
+        "kaleidoscope_nether:ham",
+        "kaleidoscope_nether:ham_slice",
+        "kaleidoscope_nether:raw_piglin_meat",
+        "kaleidoscope_nether:raw_strider_meat",
+        "kaleidoscopecookery:raw_cow_offal",
+        "kaleidoscopecookery:raw_cut_small_meats",
+        "kaleidoscopecookery:raw_lamb_chops",
+        "kaleidoscopecookery:raw_pork_belly",
+        "kaleidoscopecookery:sashimi",
+        "minecraft:beef",
+        "minecraft:chicken",
+        "minecraft:cod",
+        "minecraft:mutton",
+        "minecraft:porkchop",
+        "minecraft:salmon",
+        "minecraft:tropical_fish"
+      ]
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/salt",
+      "criterion": "has_salt_bucket",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/salt",
+      "item": "kaleidoscope_chinesefood:salt_bucket"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/salt_from_smelting",
+      "criterion": "has_water_bucket",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/smelting/salt",
+      "item": "minecraft:water_bucket"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/bowl_stack",
+      "criterion": "has_planks",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/bowl_stack",
+      "tag": "minecraft:planks",
+      "fallback_items": [
+        "minecraft:acacia_planks",
+        "minecraft:bamboo_planks",
+        "minecraft:birch_planks",
+        "minecraft:cherry_planks",
+        "minecraft:crimson_planks",
+        "minecraft:dark_oak_planks",
+        "minecraft:jungle_planks",
+        "minecraft:mangrove_planks",
+        "minecraft:oak_planks",
+        "minecraft:pale_oak_planks",
+        "minecraft:poplar_planks",
+        "minecraft:spruce_planks",
+        "minecraft:warped_planks"
+      ]
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/corn_ristra",
+      "criterion": "has_corn",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/corn_ristra",
+      "tag": "c:crops/corn",
+      "fallback_items": []
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/couplet",
+      "criterion": "has_paper",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/couplet",
+      "item": "minecraft:paper"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/firecracker",
+      "criterion": "has_gunpowder",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/firecracker",
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/freezer",
+      "criterion": "has_iron_ingot",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/freezer",
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/fu_character",
+      "criterion": "has_paper",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/fu_character",
+      "item": "minecraft:paper"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/horizontal_scroll",
+      "criterion": "has_paper",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/horizontal_banner",
+      "item": "minecraft:paper"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/kongming_lantern",
+      "criterion": "has_paper",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/kongming_lantern",
+      "item": "minecraft:paper"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/pickle_jar",
+      "criterion": "has_brick",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar",
+      "item": "minecraft:brick"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/straw_bed",
+      "criterion": "has_straw_block",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/straw_bed",
+      "item": "kaleidoscopecookery:straw_block"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/stripped_bamboo_bench",
+      "criterion": "has_planks",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stripped_bamboo_bench",
+      "item": "minecraft:bamboo_planks"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/misc/stripped_bamboo_eight_immortals_table",
+      "criterion": "has_planks",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stripped_bamboo_eight_immortals_table",
+      "item": "minecraft:bamboo_planks"
+    },
+    {
+      "advancement": "kaleidoscope_chinesefood:recipes/tools/mooncake_mold",
+      "criterion": "has_planks",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/mooncake_mold",
+      "tag": "minecraft:planks",
+      "fallback_items": [
+        "minecraft:acacia_planks",
+        "minecraft:bamboo_planks",
+        "minecraft:birch_planks",
+        "minecraft:cherry_planks",
+        "minecraft:crimson_planks",
+        "minecraft:dark_oak_planks",
+        "minecraft:jungle_planks",
+        "minecraft:mangrove_planks",
+        "minecraft:oak_planks",
+        "minecraft:pale_oak_planks",
+        "minecraft:poplar_planks",
+        "minecraft:spruce_planks",
+        "minecraft:warped_planks"
+      ]
+    }
+  ]
+}

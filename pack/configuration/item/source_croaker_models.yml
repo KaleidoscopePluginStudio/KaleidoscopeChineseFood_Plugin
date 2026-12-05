@@ -1,0 +1,7 @@
+items:
+  show:kaleidoscope_chinesefood/yellow_croaker/body:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:entity/yellow_croaker/body
+  show:kaleidoscope_chinesefood/yellow_croaker/tail:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:entity/yellow_croaker/tail

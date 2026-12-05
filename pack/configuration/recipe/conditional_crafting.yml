@@ -1,0 +1,18 @@
+kaleidoscope_chinesefood:conditional_crafting:
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/corn_ristra:
+    required-tags:
+      - c:crops/corn
+    recipe:
+      type: shapeless
+      ingredients:
+        - '#c:crops/corn'
+        - '#c:crops/corn'
+        - '#c:crops/corn'
+        - '#c:crops/corn'
+        - '#c:crops/corn'
+        - '#c:crops/corn'
+      result:
+        id: kaleidoscope_chinesefood:corn_ristra
+        count: 1
+  kaleidoscope_chinesefood:corn_ristra_uncrafting:
+    factory: corn_ristra_uncrafting

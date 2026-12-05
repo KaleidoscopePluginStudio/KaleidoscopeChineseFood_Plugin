@@ -1,0 +1,27 @@
+name: KaleidoscopeChineseFoodPlugin
+version: '${version}'
+main: ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin
+bootstrapper: ict.minesunshineone.chinesefood.bootstrap.ChineseFoodBootstrap
+api-version: '26.3'
+folia-supported: true
+authors: [MineSunshineOne]
+dependencies:
+  bootstrap:
+    CraftEngine:
+      load: BEFORE
+      required: true
+      join-classpath: false
+  server:
+    CraftEngine:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    KaleidoscopeCookeryPlugin:
+      load: BEFORE
+      required: false
+      join-classpath: true
+permissions:
+  kaleidoscope_chinesefood.recipe.browse:
+    default: true
+  kaleidoscope_chinesefood.admin:
+    default: op

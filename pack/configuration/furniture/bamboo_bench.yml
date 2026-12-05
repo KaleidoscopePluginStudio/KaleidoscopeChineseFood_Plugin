@@ -1,0 +1,306 @@
+blocks:
+  kaleidoscope_chinesefood:stripped_bamboo_bench:
+    settings:
+      item: kaleidoscopecookery:stripped_bamboo_bench
+      hardness: 2
+      resistance: 3
+      burnable: true
+      instrument: bass
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      tags:
+        - minecraft:mineable/axe
+      sounds:
+        break: minecraft:block.wood.break
+        step: minecraft:block.wood.step
+        place: minecraft:block.wood.place
+        hit: minecraft:block.wood.hit
+        fall: minecraft:block.wood.fall
+    behaviors:
+      - type: kaleidoscope_chinesefood:stripped_bamboo_bench
+      - type: seat_block
+        seats:
+          - position: 0,-0.0625,0
+            yaw: 180
+            limit_player_rotation: false
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        position:
+          type: int
+          min: 0
+          max: 3
+          default: 0
+        locked:
+          type: boolean
+          default: false
+      appearances:
+        '0':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 180
+        '1':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/left
+            yaw: 180
+        '2':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/middle
+            yaw: 180
+        '3':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/right
+            yaw: 180
+        '4':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 270
+        '5':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/right
+            yaw: 270
+        '6':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/middle
+            yaw: 270
+        '7':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/left
+            yaw: 270
+        '8':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 0
+        '9':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/right
+            yaw: 0
+        '10':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/middle
+            yaw: 0
+        '11':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/left
+            yaw: 0
+        '12':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 90
+        '13':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/left
+            yaw: 90
+        '14':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/middle
+            yaw: 90
+        '15':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/right
+            yaw: 90
+        '16':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 180
+        '17':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 180
+        '18':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 180
+        '19':
+          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 180
+        '20':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 270
+        '21':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 270
+        '22':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 270
+        '23':
+          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 270
+        '24':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 0
+        '25':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 0
+        '26':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 0
+        '27':
+          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 0
+        '28':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 90
+        '29':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 90
+        '30':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 90
+        '31':
+          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bench/single
+            yaw: 90
+      variants:
+        facing=east,locked=false,position=0:
+          appearance: '0'
+        facing=east,locked=false,position=1:
+          appearance: '1'
+        facing=east,locked=false,position=2:
+          appearance: '2'
+        facing=east,locked=false,position=3:
+          appearance: '3'
+        facing=south,locked=false,position=0:
+          appearance: '4'
+        facing=south,locked=false,position=1:
+          appearance: '5'
+        facing=south,locked=false,position=2:
+          appearance: '6'
+        facing=south,locked=false,position=3:
+          appearance: '7'
+        facing=west,locked=false,position=0:
+          appearance: '8'
+        facing=west,locked=false,position=1:
+          appearance: '9'
+        facing=west,locked=false,position=2:
+          appearance: '10'
+        facing=west,locked=false,position=3:
+          appearance: '11'
+        facing=north,locked=false,position=0:
+          appearance: '12'
+        facing=north,locked=false,position=1:
+          appearance: '13'
+        facing=north,locked=false,position=2:
+          appearance: '14'
+        facing=north,locked=false,position=3:
+          appearance: '15'
+        facing=east,locked=true,position=0:
+          appearance: '16'
+        facing=east,locked=true,position=1:
+          appearance: '17'
+        facing=east,locked=true,position=2:
+          appearance: '18'
+        facing=east,locked=true,position=3:
+          appearance: '19'
+        facing=south,locked=true,position=0:
+          appearance: '20'
+        facing=south,locked=true,position=1:
+          appearance: '21'
+        facing=south,locked=true,position=2:
+          appearance: '22'
+        facing=south,locked=true,position=3:
+          appearance: '23'
+        facing=west,locked=true,position=0:
+          appearance: '24'
+        facing=west,locked=true,position=1:
+          appearance: '25'
+        facing=west,locked=true,position=2:
+          appearance: '26'
+        facing=west,locked=true,position=3:
+          appearance: '27'
+        facing=north,locked=true,position=0:
+          appearance: '28'
+        facing=north,locked=true,position=1:
+          appearance: '29'
+        facing=north,locked=true,position=2:
+          appearance: '30'
+        facing=north,locked=true,position=3:
+          appearance: '31'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscopecookery:stripped_bamboo_bench

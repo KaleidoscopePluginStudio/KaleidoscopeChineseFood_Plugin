@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/KaleidoscopeMods/KaleidoscopeCookery",
+  "commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "files": {
+    "LICENSE-ASSETS": "35086b729669facd0217a0176af2f33a8186522924aa3d483645d24e8c08e41e",
+    "assets/kaleidoscope_cookery/models/block/cross.json": "fa05dce1a9d4349e16a0761038a72f20a24f4e66e3607d8fd2d2d6829e025c27"
+  },
+  "changes": "Original cross model copied without geometry/UV edits; eight eggplant parent references moved to the addon namespace."
+}

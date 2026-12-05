@@ -1,0 +1,174 @@
+blocks:
+  kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table:
+    settings:
+      item: kaleidoscopecookery:stripped_bamboo_eight_immortals_table
+      hardness: 2
+      resistance: 3
+      burnable: true
+      instrument: bass
+      push_reaction: immoveable
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      is_redstone_conductor: false
+      tags:
+        - minecraft:mineable/axe
+      sounds:
+        break: minecraft:block.bamboo_wood.break
+        step: minecraft:block.bamboo_wood.step
+        place: minecraft:block.bamboo_wood.place
+        hit: minecraft:block.bamboo_wood.hit
+        fall: minecraft:block.bamboo_wood.fall
+    behavior:
+      type: kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        part:
+          type: string
+          values:
+            - right_bottom
+            - left_bottom
+            - right_top
+            - left_top
+          default: right_bottom
+      appearances:
+        '0':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_bottom
+            yaw: 90
+        '1':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_top
+            yaw: 90
+        '2':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_bottom
+            yaw: 90
+        '3':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_top
+            yaw: 90
+        '4':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_bottom
+            yaw: 0
+        '5':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_top
+            yaw: 0
+        '6':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_bottom
+            yaw: 0
+        '7':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_top
+            yaw: 0
+        '8':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_bottom
+            yaw: 180
+        '9':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_top
+            yaw: 180
+        '10':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_bottom
+            yaw: 180
+        '11':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_top
+            yaw: 180
+        '12':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_bottom
+            yaw: 270
+        '13':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/left_top
+            yaw: 270
+        '14':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_bottom
+            yaw: 270
+        '15':
+          state: minecraft:iron_trapdoor[facing=north,half=top,open=false,powered=true,waterlogged=false]
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/bamboo_table/right_top
+            yaw: 270
+      variants:
+        facing=east,part=left_bottom:
+          appearance: '0'
+        facing=east,part=left_top:
+          appearance: '1'
+        facing=east,part=right_bottom:
+          appearance: '2'
+        facing=east,part=right_top:
+          appearance: '3'
+        facing=north,part=left_bottom:
+          appearance: '4'
+        facing=north,part=left_top:
+          appearance: '5'
+        facing=north,part=right_bottom:
+          appearance: '6'
+        facing=north,part=right_top:
+          appearance: '7'
+        facing=south,part=left_bottom:
+          appearance: '8'
+        facing=south,part=left_top:
+          appearance: '9'
+        facing=south,part=right_bottom:
+          appearance: '10'
+        facing=south,part=right_top:
+          appearance: '11'
+        facing=west,part=left_bottom:
+          appearance: '12'
+        facing=west,part=left_top:
+          appearance: '13'
+        facing=west,part=right_bottom:
+          appearance: '14'
+        facing=west,part=right_top:
+          appearance: '15'
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscopecookery:stripped_bamboo_eight_immortals_table

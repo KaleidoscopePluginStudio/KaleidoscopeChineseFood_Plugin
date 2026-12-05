@@ -1,0 +1,541 @@
+{
+  "source_commit": "4d39e36cfa749939ba5f9d6d3b715ef9a984cb9c",
+  "archive_files_sha256": {
+    "decompiled/com/bmt/kaleidoscope_chinesefood/ModBuiltInResourcePacks.java": "504dc7084d4c1892f56b5cfd15bf4dfcb23efefe02ecee6ca3af672a25352584",
+    "decompiled/com/bmt/kaleidoscope_chinesefood/config/ModConfig.java": "1d87fdb7414cddf68c8f6743dd78f1340f35977686e3f95544fb87fdb88fb316",
+    "raw/datapacks/fuzzy_cooking_recipes/pack.mcmeta": "97065691da8c6d22aa20dd6be06727bf8cb8b87457c7deb2e111ff6968580c7d",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/beef_with_scrambled_eggs.json": "98f17cdefdc42380aad6d8a723b7b35dc8a9f876534279526e64412504107305",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/big_plate_chicken.json": "d84397854d2dff18cb701fd2099919740337348d7302e47ff662caa5d5916dba",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/big_plate_chicken_noodles.json": "8b505a90f69fc778b85e03129fbc000757d28ab3e2abbaa4b28ffe79e6fc3088",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/dry_pot_chicken.json": "2940acf42725ebdfefdcb6afe286d46af49c45e1c93216795c4f2da414723235",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/dry_pot_potatoes.json": "a5053f98d41c734ce6b32fe8be77f1e8c92c6b6c5c6337bfa932bc7e96f64fcb",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/dry_pot_spare_ribs.json": "e759461da398c753302d2a79f991d105b4b2773a6990b9063162ce16d10442d5",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/pork_chili_noodles.json": "1a142491c30ae0a8a7e27b9ebecb10692b001f5fc92b01eeda0652e7a4e3c385",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/red_rice_roll.json": "0b7fb92225a996e5037d9a8524a6b31cd17958dbbcab81f144594a909db4e4c6",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/stir_fried_three_fresh_vegetables.json": "fb235ae9840bdb95af652e500d9107ce4972f08dfca9cd6f78244dcc27359e43",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/stir_fried_yellow_beef.json": "f0d8eca4d338b75fc5aa52d053070da0dfcc821ac49d27c248e38e224ecacaef",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/stuffed_eggplant.json": "c3ec061dd31ccf9dfa18f46b21fe0f6091d53d2e7705fe9c62c8ae79ce9953d7",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/tomato_egg_noodles.json": "1c61c6f9fb2f6a210120dde51656ac4737b7f25fc3a294412a25685d885f4a2d",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/twice_cooked_pork.json": "7c73a76a89addc27f6ba9f3f27bf50c208a576556921a9e6ed140610b3a1a914",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_pot/yangzhou_fried_rice.json": "d8f8f7a644f992a495cc3d15a3461ec1ef727faeb312c44609365420f9e4b02d",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/century_egg_congee.json": "90ddd814d3cd3aa3a47af19b64f353003dbfd68eab01eaa90bc79109d1ffa764",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/douzhi.json": "484c1abafd986377ec83f395e45cc960b722d0a778d001ffa7b8b86b48405d39",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/lamb_pilaf.json": "9c68f6a3c93b0c14879cc41e0ca39273becb97037f01381099824e9ff907e6d1",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/maocai.json": "96f1df12c4b3d5e3c08ef6675daa91ec49133b7666e309fab1d68520d558b9a4",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/pumpkin_porridge.json": "1a00981ec012ed91d4367cd6bc82c2fab60e96375817321c1ca0c2ea2a435a32",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/sauerkraut_beef_noodles.json": "3e5777d27f2a7ccb6ccca320c0c79586e6c510bf42d968cbbc00b84e34b1c383",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/seaweed_egg_drop_soup.json": "33f12cc184e986fb0083ab29fc3a328d8ac191b084fe2bce3b958798b73b7c7e",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/sichuan_boiled_fish.json": "fa74ee6bb5f3921bf50e963d86653692d9e720a838a84d6ce5877eb030db3e56",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/sichuan_boiled_pork_slices.json": "81f270d628469b246fe60a744b06b084cbd8d309906a46bd21546a910cba7da7",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/sichuan_wonton.json": "0b9f7fe46af045ecf7bc1ba2878c1a1830c53a43bbbdb21f84be203c37cea4cc",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/tomato_egg_drop_soup.json": "44e60f45af60725665fd6fa563c56e5b311d4cebf63bc9657667d7219def3d08",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/wonton_noodles.json": "4875a471b68568f59200fbc6dd3098763f1b09ddcd8e035b395e966b6edd879d",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/yangrou_paomo.json": "d7898718299fd991d8c7d3258ac3a93ccb72b8cf031f607baa347e00063b0a52",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/yellow_croaker_soup.json": "33319a112740328af7f4a8f350c56937ee70a1785e4b55dca5db2a82ce0b5d9a",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/yellow_croaker_soup_entity.json": "b929c5623163acbe0ebb015c0417939d16bfe05a37a33e3a5ef4974ed145ca34",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/yellow_croaker_tofu_soup.json": "6ad17cd4d318767fdc10fae2cb2939e0662e0b140e80e86051e61711230cf6bb",
+    "raw/datapacks/fuzzy_cooking_recipes/data/kaleidoscope_chinesefood/recipe/flex_stockpot/yellow_croaker_tofu_soup_entity.json": "8ddd7da8b7172010597b2dc04818100e5ac3148fa4e45bcad4077b095b1678a5"
+  },
+  "kitchen_files_sha256": {
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/crafting/recipe/FlexPotRecipe.java": "f97bccc2f3a1a13030fccfba33f4050b475a6e79cafe634673e6b2563667af30",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/crafting/recipe/FlexStockpotRecipe.java": "06ff12c43ff176a147524538723d151cc6a8c642574dc0ce2a46bf973da67886",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/crafting/recipe/BaseRecipe.java": "eb44cfe7f1f1cdccb224914ee8a1bbb29521c7d36a4ec8fe3a1ef9c35a525a69",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/QualityEvaluator.java": "d7d8b53950b3c3ae6dc405dbd1e7b67b6adaba9a7b8e0ece7c6586c51c969d7b",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/item/quality/Quality.java": "c7c36f8e541c45c264180c7c1eacb7cf89331244c85742fa20f16648e0044e01",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/blockentity/kitchen/PotBlockEntity.java": "5554897681cac7806f6941f6285c4936f334b565305c6dd8e50fc575d0aa1977",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/blockentity/kitchen/StockpotBlockEntity.java": "81b21b5d0ef69d75a0638b103ca3234196411d82b987cbce735056306708aa2b",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/crafting/serializer/FlexPotRecipeSerializer.java": "018f51dec04ad9108e415cddf245e1815f504a73f14cdee7c8fffb1deb9a4019",
+    "src/main/java/com/github/ysbbbbbb/kaleidoscopecookery/crafting/serializer/FlexStockpotRecipeSerializer.java": "05f9dc213dc275704c76801a76c306c7bcf6be80fae3b6e88c068d17fad20f4e",
+    "LICENSE-CODE": "e4b0341c2f974280d80bbd56d6d12e2f3e4d755f3a5cfeed9725771415e0d3ed"
+  },
+  "counts": {
+    "pot": 14,
+    "stockpot": 17
+  },
+  "configuration": {
+    "kaleidoscope_chinesefood:fuzzy_cooking_recipes": {
+      "enabled": true,
+      "recipes": {
+        "kaleidoscope_chinesefood:flex_pot/beef_with_scrambled_eggs": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:beef_with_scrambled_eggs",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:raw_cow_offal|minecraft:beef",
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "c:foods/raw_beef",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/big_plate_chicken": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:big_plate_chicken",
+          "count": 1,
+          "ingredients": [
+            "minecraft:potato",
+            "kaleidoscopecookery:green_chili",
+            "minecraft:chicken"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "",
+            "",
+            "c:foods/raw_chicken"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/big_plate_chicken_noodles": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:big_plate_chicken_noodles",
+          "count": 1,
+          "ingredients": [
+            "minecraft:potato",
+            "kaleidoscopecookery:green_chili",
+            "minecraft:chicken",
+            "kaleidoscopecookery:raw_noodles"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "",
+            "",
+            "c:foods/raw_chicken",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/dry_pot_chicken": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:dry_pot_chicken",
+          "count": 1,
+          "ingredients": [
+            "minecraft:chicken",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscopecookery:red_chili"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "c:foods/raw_chicken",
+            "",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/dry_pot_potatoes": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:dry_pot_potatoes",
+          "count": 1,
+          "ingredients": [
+            "minecraft:potato",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscopecookery:red_chili"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/dry_pot_spare_ribs": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:dry_pot_spare_ribs",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop",
+            "minecraft:bone",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscopecookery:red_chili"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/pork_chili_noodles": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:pork_chili_noodles",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscopecookery:raw_noodles"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/red_rice_roll": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:red_rice_roll",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:rice",
+            "minecraft:carrot",
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscope_nether:raw_strider_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_cut_small_meats|kaleidoscopecookery:raw_lamb_chops|kaleidoscopecookery:raw_pork_belly|kaleidoscopecookery:sashimi|minecraft:beef|minecraft:chicken|minecraft:cod|minecraft:mutton|minecraft:porkchop|minecraft:salmon|minecraft:tropical_fish",
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "",
+            "",
+            "c:raw_meats",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/stir_fried_three_fresh_vegetables": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:stir_fried_three_fresh_vegetables",
+          "count": 1,
+          "ingredients": [
+            "minecraft:potato",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscope_chinesefood:eggplant"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/stir_fried_yellow_beef": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:stir_fried_yellow_beef",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:raw_cow_offal|minecraft:beef",
+            "kaleidoscopecookery:green_chili",
+            "kaleidoscopecookery:red_chili"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3,
+          "ingredient_tags": [
+            "c:foods/raw_beef",
+            "",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_pot/stuffed_eggplant": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:stuffed_eggplant",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:eggplant",
+            "kaleidoscopecookery:raw_cut_small_meats"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/tomato_egg_noodles": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:tomato_egg_noodles",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg",
+            "kaleidoscopecookery:tomato",
+            "kaleidoscopecookery:raw_noodles"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/twice_cooked_pork": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:twice_cooked_pork",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:cooked_pork_belly|minecraft:cooked_porkchop",
+            "kaleidoscopecookery:green_chili|kaleidoscopecookery:red_chili"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_pot/yangzhou_fried_rice": {
+          "cook": "pot",
+          "result": "kaleidoscope_chinesefood:yangzhou_fried_rice",
+          "count": 1,
+          "ingredients": [
+            "minecraft:carrot",
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg",
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice",
+            "kaleidoscopecookery:cooked_rice"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 200,
+          "stir_fry_count": 3
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/century_egg_congee": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:century_egg_congee",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:century_egg",
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_pork_belly|minecraft:porkchop",
+            "kaleidoscopecookery:rice"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/douzhi": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:douzhi",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/lamb_pilaf": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:lamb_pilaf",
+          "count": 1,
+          "ingredients": [
+            "minecraft:carrot",
+            "minecraft:golden_carrot",
+            "kaleidoscopecookery:rice",
+            "kaleidoscopecookery:raw_lamb_chops|minecraft:mutton"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/maocai": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:maocai",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:lettuce",
+            "minecraft:potato",
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg",
+            "kaleidoscopecookery:raw_meatball",
+            "kaleidoscopecookery:raw_cow_offal|minecraft:beef"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:lava_bucket"
+          ],
+          "ingredient_tags": [
+            "",
+            "",
+            "",
+            "",
+            "c:foods/raw_beef"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/pumpkin_porridge": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:pumpkin_porridge",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:rice",
+            "minecraft:pumpkin"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/sauerkraut_beef_noodles": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:sauerkraut_beef_noodles",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:chinese_sauerkraut",
+            "kaleidoscopecookery:raw_cow_offal|minecraft:beef",
+            "kaleidoscopecookery:raw_noodles"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ],
+          "ingredient_tags": [
+            "",
+            "c:foods/raw_beef",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/seaweed_egg_drop_soup": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:seaweed_egg_drop_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg",
+            "minecraft:dried_kelp"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/sichuan_boiled_fish": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:sichuan_boiled_fish",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:sashimi|minecraft:cod|minecraft:salmon|minecraft:tropical_fish",
+            "kaleidoscopecookery:lettuce"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:lava_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/sichuan_boiled_pork_slices": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:sichuan_boiled_pork_slices",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop",
+            "kaleidoscopecookery:lettuce"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:lava_bucket"
+          ],
+          "ingredient_tags": [
+            "c:foods/raw_pork|c:foods/raw_beef",
+            ""
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/sichuan_wonton": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:sichuan_wonton",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:stuffed_dough_food",
+            "kaleidoscopecookery:lettuce"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:lava_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/tomato_egg_drop_soup": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:tomato_egg_drop_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg",
+            "kaleidoscopecookery:tomato"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/wonton_noodles": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:wonton_noodles",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:stuffed_dough_food",
+            "kaleidoscopecookery:raw_noodles"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/yangrou_paomo": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:yangrou_paomo",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:raw_lamb_chops|minecraft:mutton",
+            "kaleidoscopecookery:mantou"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_soup": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:yellow_croaker_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:yellow_croaker",
+            "kaleidoscopecookery:lettuce"
+          ],
+          "carrier": "minecraft:flower_pot",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_soup_entity": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:yellow_croaker_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:lettuce"
+          ],
+          "carrier": "minecraft:flower_pot",
+          "cooking_time": 300,
+          "liquid": [
+            "kaleidoscope_chinesefood:yellow_croaker_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_tofu_soup": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:yellow_croaker_tofu_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscope_chinesefood:yellow_croaker",
+            "kaleidoscopecookery:lettuce",
+            "kaleidoscopecookery:flour"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "minecraft:water_bucket"
+          ]
+        },
+        "kaleidoscope_chinesefood:flex_stockpot/yellow_croaker_tofu_soup_entity": {
+          "cook": "stockpot",
+          "result": "kaleidoscope_chinesefood:yellow_croaker_tofu_soup",
+          "count": 1,
+          "ingredients": [
+            "kaleidoscopecookery:lettuce",
+            "kaleidoscopecookery:flour"
+          ],
+          "carrier": "minecraft:bowl",
+          "cooking_time": 300,
+          "liquid": [
+            "kaleidoscope_chinesefood:yellow_croaker_bucket"
+          ]
+        }
+      }
+    }
+  },
+  "source_default_enabled": true,
+  "semantics": "Exact recipes first; source fuzzy recipes deduplicate item IDs before group matching, reject additional distinct ingredients, keep fixed result counts and evaluate quality from original recipe ID plus world seed. Generic Kitchen flex remains a later fallback.",
+  "remaining": [
+    "connected-client recipe menu and full third-party/protection/cross-region/multiplayer acceptance"
+  ]
+}

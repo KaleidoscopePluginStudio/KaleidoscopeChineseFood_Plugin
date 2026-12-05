@@ -1,0 +1,34 @@
+items:
+  show:kaleidoscope_chinesefood/kongming_lantern:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/kongming_lantern
+blocks:
+  kaleidoscope_chinesefood:kongming_lantern:
+    settings:
+      item: kaleidoscope_chinesefood:kongming_lantern
+      hardness: 0.1
+      resistance: 0.8
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:kongming_lantern
+    state:
+      state: minecraft:barrier
+      transparent: true
+      entity_renderer:
+        item: show:kaleidoscope_chinesefood/kongming_lantern
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:kongming_lantern

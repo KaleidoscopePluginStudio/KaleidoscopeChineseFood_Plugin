@@ -1,0 +1,6 @@
+{
+  "source": "Mojang Minecraft Java 26.3 client, vanilla blockstate defaults retained for ordinary straw beds",
+  "client_sha1": "e877b6a07acd633fb3bb475002175cec036e7b87",
+  "file_sha256": "2058d7d0b0366d2c1590a56c6c8271c1c535400f431983484c80eab6f9c409be",
+  "license": "Minecraft assets belong to Mojang/Microsoft; used for the requested local server adaptation."
+}

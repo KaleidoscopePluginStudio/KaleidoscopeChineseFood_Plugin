@@ -1,0 +1,409 @@
+items:
+  show:kaleidoscope_chinesefood/banner/single:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_single
+  show:kaleidoscope_chinesefood/banner/left:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_left
+  show:kaleidoscope_chinesefood/banner/middle:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_middle
+  show:kaleidoscope_chinesefood/banner/right:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_right
+blocks:
+  kaleidoscope_chinesefood:horizontal_banner:
+    settings:
+      item: kaleidoscope_chinesefood:horizontal_banner
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      push_reaction: normal
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:horizontal_banner
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        part:
+          type: string
+          values:
+            - single
+            - left
+            - middle
+            - right
+          default: single
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        facing=north,part=single,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 180
+        facing=north,part=single,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 180
+        facing=north,part=left,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 180
+        facing=north,part=left,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 180
+        facing=north,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 180
+        facing=north,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 180
+        facing=north,part=right,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 180
+        facing=north,part=right,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 180
+        facing=east,part=single,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 270
+        facing=east,part=single,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 270
+        facing=east,part=left,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 270
+        facing=east,part=left,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 270
+        facing=east,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 270
+        facing=east,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 270
+        facing=east,part=right,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 270
+        facing=east,part=right,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 270
+        facing=south,part=single,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 0
+        facing=south,part=single,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 0
+        facing=south,part=left,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 0
+        facing=south,part=left,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 0
+        facing=south,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 0
+        facing=south,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 0
+        facing=south,part=right,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 0
+        facing=south,part=right,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 0
+        facing=west,part=single,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 90
+        facing=west,part=single,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/single
+            yaw: 90
+        facing=west,part=left,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 90
+        facing=west,part=left,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/left
+            yaw: 90
+        facing=west,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 90
+        facing=west,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/middle
+            yaw: 90
+        facing=west,part=right,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/banner_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 90
+        facing=west,part=right,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/banner_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/banner/right
+            yaw: 90
+      variants:
+        facing=north,part=single,waterlogged=false:
+          appearance: facing=north,part=single,waterlogged=false
+        facing=north,part=single,waterlogged=true:
+          appearance: facing=north,part=single,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=north,part=left,waterlogged=false:
+          appearance: facing=north,part=left,waterlogged=false
+        facing=north,part=left,waterlogged=true:
+          appearance: facing=north,part=left,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=north,part=middle,waterlogged=false:
+          appearance: facing=north,part=middle,waterlogged=false
+        facing=north,part=middle,waterlogged=true:
+          appearance: facing=north,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=north,part=right,waterlogged=false:
+          appearance: facing=north,part=right,waterlogged=false
+        facing=north,part=right,waterlogged=true:
+          appearance: facing=north,part=right,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=single,waterlogged=false:
+          appearance: facing=east,part=single,waterlogged=false
+        facing=east,part=single,waterlogged=true:
+          appearance: facing=east,part=single,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=left,waterlogged=false:
+          appearance: facing=east,part=left,waterlogged=false
+        facing=east,part=left,waterlogged=true:
+          appearance: facing=east,part=left,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=middle,waterlogged=false:
+          appearance: facing=east,part=middle,waterlogged=false
+        facing=east,part=middle,waterlogged=true:
+          appearance: facing=east,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=right,waterlogged=false:
+          appearance: facing=east,part=right,waterlogged=false
+        facing=east,part=right,waterlogged=true:
+          appearance: facing=east,part=right,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=single,waterlogged=false:
+          appearance: facing=south,part=single,waterlogged=false
+        facing=south,part=single,waterlogged=true:
+          appearance: facing=south,part=single,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=left,waterlogged=false:
+          appearance: facing=south,part=left,waterlogged=false
+        facing=south,part=left,waterlogged=true:
+          appearance: facing=south,part=left,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=middle,waterlogged=false:
+          appearance: facing=south,part=middle,waterlogged=false
+        facing=south,part=middle,waterlogged=true:
+          appearance: facing=south,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=right,waterlogged=false:
+          appearance: facing=south,part=right,waterlogged=false
+        facing=south,part=right,waterlogged=true:
+          appearance: facing=south,part=right,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=single,waterlogged=false:
+          appearance: facing=west,part=single,waterlogged=false
+        facing=west,part=single,waterlogged=true:
+          appearance: facing=west,part=single,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=left,waterlogged=false:
+          appearance: facing=west,part=left,waterlogged=false
+        facing=west,part=left,waterlogged=true:
+          appearance: facing=west,part=left,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=middle,waterlogged=false:
+          appearance: facing=west,part=middle,waterlogged=false
+        facing=west,part=middle,waterlogged=true:
+          appearance: facing=west,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=right,waterlogged=false:
+          appearance: facing=west,part=right,waterlogged=false
+        facing=west,part=right,waterlogged=true:
+          appearance: facing=west,part=right,waterlogged=true
+          settings:
+            fluid_state: water
+    loot:
+      pools:
+        - rolls: 1
+          conditions:
+            - type: survives_explosion
+          entries:
+            - type: item
+              item: kaleidoscope_chinesefood:horizontal_banner

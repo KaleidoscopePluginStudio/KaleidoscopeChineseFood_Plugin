@@ -1,0 +1,67 @@
+items:
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count1_1
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count2_1
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count2_2
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count3_1
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count3_2
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count3_3
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count4_1
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count4_2
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count4_3
+  show:kaleidoscope_chinesefood/tea_tray/dianhong_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/lapsang/count4_4
+  show:kaleidoscope_chinesefood/teacup/dianhong_tea:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/ported_single/dianhong_tea
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/1_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count1_1
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/2_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count2_1
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/2_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count2_2
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/3_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count3_1
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/3_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count3_2
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/3_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count3_3
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/4_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count4_1
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/4_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count4_2
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/4_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count4_3
+  show:kaleidoscope_chinesefood/tea_tray/hk_milk_tea/4_4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/hk_milk_tea/count4_4
+  show:kaleidoscope_chinesefood/teacup/hk_milk_tea:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/teacup/ported_single/hk_milk_tea

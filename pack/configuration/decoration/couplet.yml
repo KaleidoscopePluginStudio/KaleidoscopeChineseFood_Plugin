@@ -1,0 +1,311 @@
+items:
+  show:kaleidoscope_chinesefood/couplet/lower:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/couplet/couplet_block_lower
+  show:kaleidoscope_chinesefood/couplet/middle:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/couplet/couplet_block_middle
+  show:kaleidoscope_chinesefood/couplet/upper:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/couplet/couplet_block_upper
+blocks:
+  kaleidoscope_chinesefood:couplet:
+    settings:
+      item: kaleidoscope_chinesefood:couplet
+      hardness: 0
+      resistance: 0
+      can_occlude: false
+      is_suffocating: false
+      is_view_blocking: false
+      push_reaction: immoveable
+      sounds:
+        break: minecraft:block.wool.break
+        step: minecraft:block.wool.step
+        place: minecraft:block.wool.place
+        hit: minecraft:block.wool.hit
+        fall: minecraft:block.wool.fall
+    behavior:
+      type: kaleidoscope_chinesefood:couplet
+    states:
+      properties:
+        facing:
+          type: 4-direction
+          default: north
+        part:
+          type: string
+          values:
+            - lower
+            - middle
+            - upper
+          default: lower
+        waterlogged:
+          type: boolean
+          default: false
+      appearances:
+        facing=north,part=lower,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 180
+        facing=north,part=lower,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 180
+        facing=north,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 180
+        facing=north,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 180
+        facing=north,part=upper,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 180
+        facing=north,part=upper,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 180
+        facing=east,part=lower,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 270
+        facing=east,part=lower,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 270
+        facing=east,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 270
+        facing=east,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 270
+        facing=east,part=upper,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 270
+        facing=east,part=upper,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 270
+        facing=south,part=lower,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 0
+        facing=south,part=lower,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 0
+        facing=south,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 0
+        facing=south,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 0
+        facing=south,part=upper,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 0
+        facing=south,part=upper,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 0
+        facing=west,part=lower,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 90
+        facing=west,part=lower,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/lower
+            yaw: 90
+        facing=west,part=middle,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 90
+        facing=west,part=middle,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/middle
+            yaw: 90
+        facing=west,part=upper,waterlogged=false:
+          auto_state:
+            type: sapling
+            id: kaleidoscope_chinesefood/couplet_dry
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 90
+        facing=west,part=upper,waterlogged=true:
+          auto_state:
+            type: kelp
+            id: kaleidoscope_chinesefood/couplet_wet
+          transparent: true
+          entity_renderer:
+            item: show:kaleidoscope_chinesefood/couplet/upper
+            yaw: 90
+      variants:
+        facing=north,part=lower,waterlogged=false:
+          appearance: facing=north,part=lower,waterlogged=false
+        facing=north,part=lower,waterlogged=true:
+          appearance: facing=north,part=lower,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=north,part=middle,waterlogged=false:
+          appearance: facing=north,part=middle,waterlogged=false
+        facing=north,part=middle,waterlogged=true:
+          appearance: facing=north,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=north,part=upper,waterlogged=false:
+          appearance: facing=north,part=upper,waterlogged=false
+        facing=north,part=upper,waterlogged=true:
+          appearance: facing=north,part=upper,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=lower,waterlogged=false:
+          appearance: facing=east,part=lower,waterlogged=false
+        facing=east,part=lower,waterlogged=true:
+          appearance: facing=east,part=lower,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=middle,waterlogged=false:
+          appearance: facing=east,part=middle,waterlogged=false
+        facing=east,part=middle,waterlogged=true:
+          appearance: facing=east,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=east,part=upper,waterlogged=false:
+          appearance: facing=east,part=upper,waterlogged=false
+        facing=east,part=upper,waterlogged=true:
+          appearance: facing=east,part=upper,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=lower,waterlogged=false:
+          appearance: facing=south,part=lower,waterlogged=false
+        facing=south,part=lower,waterlogged=true:
+          appearance: facing=south,part=lower,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=middle,waterlogged=false:
+          appearance: facing=south,part=middle,waterlogged=false
+        facing=south,part=middle,waterlogged=true:
+          appearance: facing=south,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=south,part=upper,waterlogged=false:
+          appearance: facing=south,part=upper,waterlogged=false
+        facing=south,part=upper,waterlogged=true:
+          appearance: facing=south,part=upper,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=lower,waterlogged=false:
+          appearance: facing=west,part=lower,waterlogged=false
+        facing=west,part=lower,waterlogged=true:
+          appearance: facing=west,part=lower,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=middle,waterlogged=false:
+          appearance: facing=west,part=middle,waterlogged=false
+        facing=west,part=middle,waterlogged=true:
+          appearance: facing=west,part=middle,waterlogged=true
+          settings:
+            fluid_state: water
+        facing=west,part=upper,waterlogged=false:
+          appearance: facing=west,part=upper,waterlogged=false
+        facing=west,part=upper,waterlogged=true:
+          appearance: facing=west,part=upper,waterlogged=true
+          settings:
+            fluid_state: water
+    loot:
+      pools: []

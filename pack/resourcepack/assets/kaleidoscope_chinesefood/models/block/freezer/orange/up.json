@@ -1,0 +1,6 @@
+{
+  "parent": "kaleidoscope_chinesefood:block/freezer/base/up",
+  "textures": {
+    "texture": "kaleidoscope_chinesefood:block/fridge_orange"
+  }
+}
