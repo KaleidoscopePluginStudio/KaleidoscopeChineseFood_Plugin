@@ -25,7 +25,6 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.momirealms.craftengine.core.item.Item;
-import net.momirealms.craftengine.proxy.minecraft.core.component.DataComponentExactPredicateProxy;
 
 /**
  * MC 1.21.1-26.2 Chef trade adapter: injects VillagerTrades.ItemListing arrays into
@@ -33,12 +32,16 @@ import net.momirealms.craftengine.proxy.minecraft.core.component.DataComponentEx
  * ResourceKey&lt;VillagerProfession&gt; (1.21.5-26.2).
  */
 final class ChefTradeLegacy {
-    private static final Class<?> TRADES_CLASS = EntityClassResolver.resolve(
-            "net.minecraft.world.entity.npc.villager.VillagerTrades",
-            "net.minecraft.world.entity.npc.VillagerTrades");
-    private static final Class<?> LISTING_CLASS = EntityClassResolver.resolve(
-            "net.minecraft.world.entity.npc.villager.VillagerTrades$ItemListing",
-            "net.minecraft.world.entity.npc.VillagerTrades$ItemListing");
+    private static final class LegacyTypes {
+        static final Class<?> TRADES_CLASS = EntityClassResolver.resolve(
+                "net.minecraft.world.entity.npc.villager.VillagerTrades",
+                "net.minecraft.world.entity.npc.VillagerTrades");
+        static final Class<?> LISTING_CLASS = EntityClassResolver.resolve(
+                "net.minecraft.world.entity.npc.villager.VillagerTrades$ItemListing",
+                "net.minecraft.world.entity.npc.VillagerTrades$ItemListing");
+
+        private LegacyTypes() { }
+    }
 
     private ChefTradeLegacy() { }
 
@@ -92,27 +95,10 @@ final class ChefTradeLegacy {
         return builder.getClass().getMethod("build").invoke(builder);
     }
 
-    static Object allOfComponents(ItemStack canonical) throws ReflectiveOperationException {
-        if (DataComponentExactPredicateProxy.INSTANCE != null) {
-            try {
-                return DataComponentExactPredicateProxy.INSTANCE.allOf(canonical.getComponents());
-            } catch (Throwable ignored) {
-                // Fall back to DataComponentPredicate on 1.21.1-1.21.4
-            }
-        }
-        Class<?> predicateClass = Class.forName("net.minecraft.core.component.DataComponentPredicate");
-        for (Method method : predicateClass.getMethods()) {
-            if ("allOf".equals(method.getName()) && method.getParameterCount() == 1) {
-                return method.invoke(null, canonical.getComponents());
-            }
-        }
-        throw new IllegalStateException("No component predicate allOf method found");
-    }
-
     @SuppressWarnings({"rawtypes", "unchecked"})
     static void syncTrades(List<CompatBridge.ChefTradeSpec> entries, Consumer<Object> onOfferCreated) {
         try {
-            Map tradesMap = (Map) TRADES_CLASS.getField("TRADES").get(null);
+            Map tradesMap = (Map) LegacyTypes.TRADES_CLASS.getField("TRADES").get(null);
             boolean keyIsResourceKey = false;
             for (Object existingKey : tradesMap.keySet()) {
                 if (existingKey != null && existingKey.getClass().getName().endsWith(".ResourceKey")) {
@@ -136,7 +122,7 @@ final class ChefTradeLegacy {
                 Int2ObjectMap<Object> byLevel = new Int2ObjectOpenHashMap<>();
                 for (Map.Entry<Integer, List<Object>> levelEntry : entry.getValue().entrySet()) {
                     List<Object> list = levelEntry.getValue();
-                    Object array = Array.newInstance(LISTING_CLASS, list.size());
+                    Object array = Array.newInstance(LegacyTypes.LISTING_CLASS, list.size());
                     for (int i = 0; i < list.size(); i++) {
                         Array.set(array, i, list.get(i));
                     }
@@ -165,8 +151,8 @@ final class ChefTradeLegacy {
 
     private static Object createListing(CompatBridge.ChefTradeSpec spec, Consumer<Object> onOfferCreated) {
         return Proxy.newProxyInstance(
-                LISTING_CLASS.getClassLoader(),
-                new Class<?>[] {LISTING_CLASS},
+                LegacyTypes.LISTING_CLASS.getClassLoader(),
+                new Class<?>[] {LegacyTypes.LISTING_CLASS},
                 (proxy, method, args) -> {
                     if ("getOffer".equals(method.getName()) && args != null && args.length == 2) {
                         if (spec.enchanted()) {

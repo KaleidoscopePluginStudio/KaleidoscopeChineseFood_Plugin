@@ -1,7 +1,7 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -15,6 +15,8 @@ import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.momirealms.craftengine.core.item.Item;
+import net.momirealms.craftengine.proxy.minecraft.core.component.DataComponentExactPredicateProxy;
+import net.momirealms.craftengine.proxy.minecraft.world.item.trading.ItemCostProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Villager;
 
@@ -23,7 +25,6 @@ final class ChefTradePreviewCompat {
     private final Field tradeInventory;
     private final Field merchant;
     private final Field baseCostA;
-    private final Constructor<?> itemCostCtor;
 
     ChefTradePreviewCompat() {
         try {
@@ -33,18 +34,6 @@ final class ChefTradePreviewCompat {
             this.merchant.setAccessible(true);
             this.baseCostA = MerchantOffer.class.getDeclaredField("baseCostA");
             this.baseCostA.setAccessible(true);
-            Constructor<?> found = null;
-            for (Constructor<?> ctor : ItemCost.class.getConstructors()) {
-                Class<?>[] params = ctor.getParameterTypes();
-                if (params.length == 3 && params[0] == Holder.class && params[1] == int.class) {
-                    found = ctor;
-                    break;
-                }
-            }
-            if (found == null) {
-                throw new NoSuchMethodException("ItemCost(Holder, int, predicate)");
-            }
-            this.itemCostCtor = found;
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native Chef preview bindings changed", error);
         }
@@ -101,10 +90,23 @@ final class ChefTradePreviewCompat {
         if (holder.value() != canonical.getItem()) {
             return offer;
         }
-        Object predicate = ChefTradeLegacy.allOfComponents(canonical);
-        ItemCost cost = (ItemCost) this.itemCostCtor.newInstance(holder, current.count(), predicate);
+        Object predicate = allOfComponents(canonical);
+        ItemCost cost = (ItemCost) ItemCostProxy.INSTANCE.newInstance(holder, current.count(), predicate);
         MerchantOffer detached = offer.copy();
         this.baseCostA.set(detached, cost);
         return offer.getCostA().getCount() == detached.getCostA().getCount() ? detached : offer;
+    }
+
+    private static Object allOfComponents(ItemStack canonical) throws ReflectiveOperationException {
+        if (DataComponentExactPredicateProxy.INSTANCE != null) {
+            return DataComponentExactPredicateProxy.INSTANCE.allOf(canonical.getComponents());
+        }
+        Class<?> predicateClass = Class.forName("net.minecraft.core.component.DataComponentPredicate");
+        for (Method method : predicateClass.getMethods()) {
+            if ("allOf".equals(method.getName()) && method.getParameterCount() == 1) {
+                return method.invoke(null, canonical.getComponents());
+            }
+        }
+        throw new IllegalStateException("No component predicate allOf method found");
     }
 }
