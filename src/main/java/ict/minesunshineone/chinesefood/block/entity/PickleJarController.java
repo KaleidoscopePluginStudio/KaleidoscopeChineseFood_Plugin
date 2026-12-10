@@ -34,21 +34,28 @@ public final class PickleJarController extends BlockEntityController {
     private int progress, maximum, lastSignal = -1;
     private long recipeRevision = -1;
     private boolean dirty = true, recipeDirty = true, removed, unloaded, suppressDrops;
+    private boolean open, fermenting;
     private boolean outputUnavailable;
     public PickleJarController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
         super(entity); this.plugin = plugin; display = new ItemDisplaySlots(plugin, entity.pos, 40);
+        syncStateFlags(entity.blockState);
         container = CraftEngine.instance().platform().createContainer(new JarInventory());
         inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
     }
     private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
     private Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
-    private boolean flag(String name) { return blockEntity.blockState.get(blockEntity.blockState.<Boolean>getProperty(name), false); }
-    private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(location()); }
-    public boolean fermenting() { return flag("fermenting"); }
+    private static boolean flag(ImmutableBlockState state, String name) { return state.get(state.<Boolean>getProperty(name), false); }
+    private void syncStateFlags(ImmutableBlockState state) {
+        if (state == null || state.isEmpty()) return;
+        this.open = flag(state, "open");
+        this.fermenting = flag(state, "fermenting");
+    }
+    private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
+    public boolean fermenting() { return this.fermenting; }
     public int signal() { int count = 0; for (var stack : stacks) if (!stack.isEmpty()) count++; return count; }
-    public Object container() { return owned() && !fermenting() ? container : null; }
+    public Object container() { return owned() && !this.fermenting ? container : null; }
     private void changed() { dirty = recipeDirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
-    private void inventoryChanged() { changed(); if (!flag("open") && !fermenting()) start(); }
+    private void inventoryChanged() { changed(); if (!this.open && !this.fermenting) start(); }
     private void flags(boolean open, boolean fermenting, boolean done) {
         var old = blockEntity.blockState;
         var next = old.with(old.<Boolean>getProperty("open"), open).with(old.<Boolean>getProperty("fermenting"), fermenting).with(old.<Boolean>getProperty("done"), done);
@@ -56,6 +63,8 @@ public final class PickleJarController extends BlockEntityController {
             if (!CraftEngineBlocks.place(location(), next, false)) throw new IllegalStateException("Could not update pickle jar block state");
             blockEntity.setBlockState(next);
         }
+        this.open = open;
+        this.fermenting = fermenting;
         changed();
     }
     private PickleJarRecipe recipe() {
@@ -72,14 +81,14 @@ public final class PickleJarController extends BlockEntityController {
             return true;
         }
         if (player.isSneaking()) {
-            boolean open = flag("open");
-            if (open) {
+            boolean wasOpen = this.open;
+            if (wasOpen) {
                 if (start()) player.sendActionBar(net.kyori.adventure.text.Component.translatable("message.kaleidoscope_chinesefood.start_fermenting"));
                 else { progress = maximum = 0; flags(false, false, false); }
             } else { progress = maximum = 0; flags(true, false, false); }
-            world().playSound(location(), open ? Sound.BLOCK_BARREL_CLOSE : Sound.BLOCK_BARREL_OPEN, 1, 1); return true;
+            world().playSound(location(), wasOpen ? Sound.BLOCK_BARREL_CLOSE : Sound.BLOCK_BARREL_OPEN, 1, 1); return true;
         }
-        if (!flag("open")) return false;
+        if (!this.open) return false;
         ItemStack held = player.getInventory().getItemInMainHand();
         boolean empty = held.isEmpty();
         if (empty) {
@@ -103,13 +112,13 @@ public final class PickleJarController extends BlockEntityController {
     }
     public void tick() {
         if (!owned()) return;
-        if (!flag("open") && fermenting()) {
+        if (!this.open && this.fermenting) {
             progress++;
             if (progress >= maximum) finish();
             else if (progress % 20 == 0) blockEntity.world.blockEntityChanged(blockEntity.pos);
         } else if (recipeDirty || recipeRevision != plugin.pickles().revision()) {
             recipeDirty = false; recipeRevision = plugin.pickles().revision();
-            if (!flag("open")) start();
+            if (!this.open) start();
         }
         render();
     }
@@ -150,9 +159,9 @@ public final class PickleJarController extends BlockEntityController {
     }
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer) { consumer.accept(display); }
-    @Override public void onLoad() { unloaded = false; display.activate(); dirty = recipeDirty = true; render(); }
+    @Override public void onLoad() { unloaded = false; syncStateFlags(blockEntity.blockState); display.activate(); dirty = recipeDirty = true; render(); }
     @Override public void onUnload() { unloaded = true; display.deactivate(); }
-    @Override public void preBlockStateChange(ImmutableBlockState state) { dirty = true; }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { syncStateFlags(state); dirty = true; }
     public void suppressDrops(boolean value) { suppressDrops = value; }
     @Override public void onRemove() {
         if (removed) return; removed = true; display.deactivate();

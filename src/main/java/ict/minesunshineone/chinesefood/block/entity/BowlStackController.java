@@ -39,7 +39,7 @@ public final class BowlStackController extends BlockEntityController implements 
     }
     private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
     public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
-    private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(location()); }
+    private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
     private ItemStack stack() { return (ItemStack) bowls.platformItem(); }
     private static boolean bowl(ItemStack item) { return !item.isEmpty() && Items.id(item).equals("minecraft:bowl"); }
     private boolean accepts(ItemStack item) {

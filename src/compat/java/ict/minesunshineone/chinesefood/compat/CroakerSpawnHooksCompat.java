@@ -1,14 +1,20 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.core.BlockPos;
@@ -32,35 +38,47 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
 /**
- * Multi-version NaturalSpawner hooks supporting both 1.21.1 (6-arg mobsAt, 6-arg spawnCategoryForPosition)
- * and 26.3 (5-arg mobsAt, 8-arg spawnCategoryForPosition) via NativeHookRegistry.
+ * Multi-version NaturalSpawner hooks supporting both 1.21.1 and 26.3 via NativeHookRegistry
+ * dynamic slot + activeMask + zero-alloc MethodHandles and Class pointer checks.
  */
 final class CroakerSpawnHooksCompat implements AutoCloseable {
-    static final String KEY_POOL = "chinesefood:croaker_spawn_pool";
-    static final String KEY_SCOPE = "chinesefood:croaker_spawn_scope";
-    static final String KEY_SELECT = "chinesefood:croaker_spawn_select";
-    static final String KEY_CREATE = "chinesefood:croaker_spawn_create";
-    static final String KEY_MEMBERSHIP = "chinesefood:croaker_spawn_membership";
+    static final String KEY_SPAWNS = "chinesefood:croaker_spawns";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface TargetClass { }
+
+    @FunctionalInterface
+    interface PoolFn {
+        Object apply(Object level, Object pos, Object original);
+    }
+
+    @FunctionalInterface
+    interface MembershipFn {
+        boolean test(Object entry, Object level, Object pos);
+    }
 
     private final Instrumentation agent;
     private final ResettableClassFileTransformer transformer;
     private final ClassLoader serverLoader;
-
-    private final Function<Object[], Object> boundPool;
-    private final Supplier<AutoCloseable> boundScope;
-    private final Consumer<Object> boundSelect;
-    private final Consumer<Object> boundCreate;
-    private final Predicate<Object[]> boundMembership;
+    private final int slot;
+    private final Object[] bundle;
+    private boolean closed;
 
     CroakerSpawnHooksCompat(
             BooleanSupplier active,
-            Function<Object[], Object> poolCallback,
+            PoolFn poolCallback,
             Supplier<AutoCloseable> scopeCallback,
             Consumer<Object> selectCallback,
             Consumer<Object> createCallback,
-            Predicate<Object[]> membershipCallback) {
+            MembershipFn membershipCallback) {
         int mobsAtArity = findArity(NaturalSpawner.class, "mobsAt", ServerLevel.class, MobCategory.class, 3);
         int spawnPosArity = findArity(NaturalSpawner.class, "spawnCategoryForPosition", MobCategory.class, ServerLevel.class, 1);
+        Class<?> codClass = EntityClassResolver.cod();
         try {
             NaturalSpawner.class.getDeclaredMethod("isValidSpawnPostitionForType",
                     ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
@@ -73,26 +91,36 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
             throw new IllegalStateException("Native croaker spawn signatures changed", error);
         }
 
+        MethodHandle poolHandle;
+        MethodHandle membershipHandle;
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            poolHandle = lookup.findStatic(CroakerSpawnHooksCompat.class, "invokePool",
+                    MethodType.methodType(Object.class, BooleanSupplier.class, PoolFn.class, Object.class, Object.class, Object.class))
+                    .bindTo(active).bindTo(poolCallback);
+            membershipHandle = lookup.findStatic(CroakerSpawnHooksCompat.class, "invokeMembership",
+                    MethodType.methodType(boolean.class, BooleanSupplier.class, MembershipFn.class, Object.class, Object.class, Object.class))
+                    .bindTo(active).bindTo(membershipCallback);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot bind CroakerSpawnHooksCompat handles", error);
+        }
+
         this.serverLoader = NaturalSpawner.class.getClassLoader();
-        this.boundPool = args -> active.getAsBoolean() ? poolCallback.apply(args) : args[2];
-        this.boundScope = () -> active.getAsBoolean() ? scopeCallback.get() : null;
-        this.boundSelect = entry -> {
+        this.slot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_SPAWNS);
+        Supplier<AutoCloseable> boundScope = () -> active.getAsBoolean() ? scopeCallback.get() : null;
+        Consumer<Object> boundSelect = entry -> {
             if (active.getAsBoolean()) {
                 selectCallback.accept(entry);
             }
         };
-        this.boundCreate = mob -> {
+        Consumer<Object> boundCreate = mob -> {
             if (active.getAsBoolean()) {
                 createCallback.accept(mob);
             }
         };
-        this.boundMembership = args -> !active.getAsBoolean() || membershipCallback.test(args);
-
-        NativeHookInstaller.bind(this.serverLoader, KEY_POOL, this.boundPool);
-        NativeHookInstaller.bind(this.serverLoader, KEY_SCOPE, this.boundScope);
-        NativeHookInstaller.bind(this.serverLoader, KEY_SELECT, this.boundSelect);
-        NativeHookInstaller.bind(this.serverLoader, KEY_CREATE, this.boundCreate);
-        NativeHookInstaller.bind(this.serverLoader, KEY_MEMBERSHIP, this.boundMembership);
+        this.bundle = new Object[] {poolHandle, boundScope, boundSelect, boundCreate, membershipHandle};
+        NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.bundle);
+        int boundSlot = this.slot;
 
         this.agent = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -114,18 +142,33 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                 })
                 .type(named("net.minecraft.world.level.NaturalSpawner"))
                 .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(Pool.class).on(named("mobsAt").and(takesArguments(mobsAtArity))))
-                        .visit(Advice.to(Scope.class).on(named("spawnCategoryForPosition")
-                                .and(takesArguments(spawnPosArity)).and(takesArgument(0, MobCategory.class))))
-                        .visit(Advice.to(Select.class).on(named("isValidSpawnPostitionForType").and(takesArguments(7))))
-                        .visit(Advice.to(Membership.class).on(named("canSpawnMobAt").and(takesArguments(6))))
-                        .visit(Advice.to(Create.class).on(named("getMobForSpawn").and(takesArguments(2)))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
+                                .on(named("mobsAt").and(takesArguments(mobsAtArity))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Scope.class)
+                                .on(named("spawnCategoryForPosition").and(takesArguments(spawnPosArity))
+                                        .and(takesArgument(0, MobCategory.class))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Select.class)
+                                .on(named("isValidSpawnPostitionForType").and(takesArguments(7))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Membership.class)
+                                .on(named("canSpawnMobAt").and(takesArguments(6))))
+                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).bind(TargetClass.class, codClass)
+                                .to(Create.class).on(named("getMobForSpawn").and(takesArguments(2)))))
                 .installOn(this.agent);
         if (failure.get() != null || !applied.get()) {
-            unbind();
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
             this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             throw new IllegalStateException("Native croaker spawn hooks not installed", failure.get());
         }
+    }
+
+    @SuppressWarnings("unused")
+    private static Object invokePool(BooleanSupplier active, PoolFn fn, Object level, Object pos, Object original) {
+        return active.getAsBoolean() ? fn.apply(level, pos, original) : original;
+    }
+
+    @SuppressWarnings("unused")
+    private static boolean invokeMembership(BooleanSupplier active, MembershipFn fn, Object entry, Object level, Object pos) {
+        return !active.getAsBoolean() || fn.test(entry, level, pos);
     }
 
     private static int findArity(Class<?> owner, String name, Class<?> arg0, Class<?> argAt, int index) {
@@ -147,17 +190,19 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         return best;
     }
 
-    private void unbind() {
-        NativeHookInstaller.unbind(this.serverLoader, KEY_POOL, this.boundPool);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_SCOPE, this.boundScope);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_SELECT, this.boundSelect);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_CREATE, this.boundCreate);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_MEMBERSHIP, this.boundMembership);
+    synchronized void setActive(boolean active) {
+        if (!this.closed) {
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.slot, active);
+        }
     }
 
     @Override
-    public void close() {
-        unbind();
+    public synchronized void close() {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
         if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
             throw new IllegalStateException("Croaker spawn hook reset rejected");
         }
@@ -165,16 +210,17 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
 
     public static final class Pool {
         @Advice.OnMethodExit
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.Argument(0) Object level, @Advice.Argument(3) MobCategory category,
+        public static void exit(@Advice.Argument(0) Object level,
+                                @Advice.Argument(3) MobCategory category,
                                 @Advice.Argument(4) Object pos,
-                                @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result) {
-            if (category != MobCategory.WATER_AMBIENT) {
+                                @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
+                                @HookSlot int slot) throws Throwable {
+            if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_spawn_pool");
-            if (callback instanceof Function pool) {
-                result = pool.apply(new Object[] {level, pos, result});
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[0] instanceof MethodHandle handle) {
+                result = handle.invokeExact(level, pos, result);
             }
         }
     }
@@ -182,12 +228,12 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
     public static final class Scope {
         @Advice.OnMethodEnter
         @SuppressWarnings("rawtypes")
-        public static AutoCloseable enter(@Advice.Argument(0) MobCategory category) {
-            if (category != MobCategory.WATER_AMBIENT) {
+        public static AutoCloseable enter(@Advice.Argument(0) MobCategory category, @HookSlot int slot) {
+            if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_spawn_scope");
-            return callback instanceof Supplier scope ? (AutoCloseable) scope.get() : null;
+            Object raw = NativeHookRegistry.getSlot(slot);
+            return raw instanceof Object[] hooks && hooks[1] instanceof Supplier scope ? (AutoCloseable) scope.get() : null;
         }
 
         @Advice.OnMethodExit(onThrowable = Throwable.class)
@@ -201,12 +247,14 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
     public static final class Select {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.Argument(1) MobCategory category, @Advice.Argument(4) Object entry) {
-            if (category != MobCategory.WATER_AMBIENT) {
+        public static void enter(@Advice.Argument(1) MobCategory category,
+                                 @Advice.Argument(4) Object entry,
+                                 @HookSlot int slot) {
+            if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_spawn_select");
-            if (callback instanceof Consumer select) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[2] instanceof Consumer select) {
                 select.accept(entry);
             }
         }
@@ -215,12 +263,16 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
     public static final class Create {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.Return Object mob) {
-            if (mob == null || !mob.getClass().getName().endsWith(".Cod")) {
+        public static void exit(@Advice.Return Object mob,
+                                @HookSlot int slot,
+                                @TargetClass Class<?> codClass) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || mob == null
+                    || mob.getClass() != codClass) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_spawn_create");
-            if (callback instanceof Consumer create) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[3] instanceof Consumer create) {
                 create.accept(mob);
             }
         }
@@ -228,16 +280,18 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
 
     public static final class Membership {
         @Advice.OnMethodExit
-        @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.Argument(0) Object level, @Advice.Argument(3) MobCategory category,
-                                @Advice.Argument(4) Object entry, @Advice.Argument(5) Object pos,
-                                @Advice.Return(readOnly = false) boolean result) {
-            if (!result || category != MobCategory.WATER_AMBIENT) {
+        public static void exit(@Advice.Argument(0) Object level,
+                                @Advice.Argument(3) MobCategory category,
+                                @Advice.Argument(4) Object entry,
+                                @Advice.Argument(5) Object pos,
+                                @Advice.Return(readOnly = false) boolean result,
+                                @HookSlot int slot) throws Throwable {
+            if (!result || category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_spawn_membership");
-            if (callback instanceof Predicate check) {
-                result = check.test(new Object[] {entry, level, pos});
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[4] instanceof MethodHandle handle) {
+                result = (boolean) handle.invokeExact(entry, level, pos);
             }
         }
     }

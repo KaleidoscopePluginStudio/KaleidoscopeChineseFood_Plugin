@@ -52,6 +52,7 @@ public final class ChefWorkplaces implements Listener, AutoCloseable {
             }
         }
         this.states = Collections.unmodifiableSet(next);
+        this.hooks.setActive(!this.states.isEmpty());
         this.plugin.getLogger().info("Chef stove native states=" + this.states.size()
                 + "; missing POIs repaired on loaded chunks and chunk load");
         if (!this.states.isEmpty()) {

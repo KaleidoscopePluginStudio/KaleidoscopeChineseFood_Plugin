@@ -52,10 +52,11 @@ public final class FreezerListener implements Listener {
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void move(PlayerMoveEvent event) {
+        if (FreezerController.openFreezerCount() == 0 || !event.hasChangedBlock()) return;
         var controller = viewed(event.getPlayer()); if (controller != null && !controller.reachable(event.getTo())) event.getPlayer().closeInventory();
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void teleport(PlayerTeleportEvent event) { if (viewed(event.getPlayer()) != null) event.getPlayer().closeInventory(); }
+    public void teleport(PlayerTeleportEvent event) { if (FreezerController.openFreezerCount() == 0) return; if (viewed(event.getPlayer()) != null) event.getPlayer().closeInventory(); }
     @EventHandler(priority = EventPriority.MONITOR)
-    public void quit(PlayerQuitEvent event) { if (viewed(event.getPlayer()) != null) event.getPlayer().closeInventory(); }
+    public void quit(PlayerQuitEvent event) { if (FreezerController.openFreezerCount() == 0) return; if (viewed(event.getPlayer()) != null) event.getPlayer().closeInventory(); }
 }

@@ -191,13 +191,12 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         return holders == null ? original : this.nativeTrades.holderSet(holders);
     }
 
-    private Object offer(Object trade, Object[] arguments) {
-        Object offer = arguments[0];
+    private Object offer(Object trade, Object offer, Object context) {
         for (ChefTradeSpec entry : this.entries) {
             if (entry.trade() == trade) {
                 if (entry.enchanted()) {
                     return this.nativeTrades.createEnchantedEquipmentOffer(
-                            arguments[1], entry.resultStack(), entry.inputCount(), entry.maxUses(), entry.xp(), entry.multiplier());
+                            context, entry.resultStack(), entry.inputCount(), entry.maxUses(), entry.xp(), entry.multiplier());
                 }
                 this.costs.put(offer, entry);
                 break;
@@ -206,9 +205,9 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         return offer;
     }
 
-    private Boolean match(Object offer, Object[] offered) {
+    private Boolean match(Object offer, Object rawFirst, Object rawSecond) {
         ChefTradeSpec source = this.costs.get(offer);
-        Item first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(offered[0]));
+        Item first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
         if (source == null) {
             for (ChefTradeSpec entry : this.entries) {
                 if (first.id().equals(entry.input()) && profile(offer, entry)) {
@@ -221,14 +220,14 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         if (source == null || !profile(offer, source)) {
             return null;
         }
-        Item second = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(offered[1]));
+        Item second = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawSecond));
         return first.id().equals(source.input()) && first.count() >= this.nativeTrades.costCount(offer) && second.isEmpty();
     }
 
-    private Object projectOffers(Object player, Object[] send) {
+    private Object projectOffers(Object player, int menuId, Object offers) {
         List<ChefTradeSpec> snapshot = this.entries;
         try {
-            return this.nativeTrades.projectOffers(player, (int) send[0], send[1], (chef, offer) -> {
+            return this.nativeTrades.projectOffers(player, menuId, offers, (chef, offer) -> {
                 ChefTradeSpec own = this.costs.get(offer);
                 if (own != null && (!profession(own, chef) || !profile(offer, own))) {
                     return null;
@@ -251,7 +250,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
                 this.plugin.getLogger().log(Level.WARNING,
                         "Chef preview unchanged after an unsupported packet projection", failure);
             }
-            return send[1];
+            return offers;
         }
     }
 

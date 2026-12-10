@@ -1,5 +1,9 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -35,10 +39,17 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.namedOneOf;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
-/** Direct native reads and NativeHookRegistry projection hooks for Yellow Croakers. */
+/** Direct native reads and NativeHookRegistry activeMask-gated projection hooks for Yellow Croakers. */
 final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
-    static final String KEY_TICK = "chinesefood:croaker_tick";
-    static final String KEY_METADATA = "chinesefood:croaker_metadata";
+    static final String KEY_PROJECTION = "chinesefood:croaker_projection";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface TargetClass { }
 
     private static final EntityDataAccessor<Byte> FLAGS;
     private static final MethodHandle PACK;
@@ -57,6 +68,12 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
             throw new ExceptionInInitializerError(error);
         }
     }
+
+    private final Object lock = new Object();
+    private ClassLoader serverLoader;
+    private int projectionSlot = -1;
+    private Object[] boundBundle;
+    private boolean projectionActive;
 
     @Override
     public byte flags(Object raw) {
@@ -134,12 +151,26 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
     }
 
     @Override
+    public void setProjectionActive(boolean active) {
+        synchronized (this.lock) {
+            if (this.boundBundle == null || this.serverLoader == null || this.projectionSlot < 0) {
+                return;
+            }
+            if (this.projectionActive == active) {
+                return;
+            }
+            this.projectionActive = active;
+            NativeHookInstaller.setSlotActive(this.serverLoader, this.projectionSlot, active);
+        }
+    }
+
+    @Override
     public AutoCloseable installHooks(
             BooleanSupplier available,
             BooleanSupplier hasStates,
             Consumer<Object> tick,
             BiPredicate<Object, Object> metadata) {
-        EntityClassResolver.cod();
+        Class<?> codClass = EntityClassResolver.cod();
         try {
             LivingEntity.class.getDeclaredMethod("tick");
             LivingEntity.class.getDeclaredMethod("inactiveTick");
@@ -147,7 +178,8 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native croaker display signatures changed", error);
         }
-        ClassLoader serverLoader = LivingEntity.class.getClassLoader();
+        ClassLoader loader = LivingEntity.class.getClassLoader();
+        int slot = NativeHookInstaller.allocateSlot(loader, KEY_PROJECTION);
         Consumer<Object> boundTick = actor -> {
             if (available.getAsBoolean()) {
                 tick.accept(actor);
@@ -155,8 +187,15 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
         };
         BiPredicate<Object, Object> boundMetadata = (packet, buf) ->
                 hasStates.getAsBoolean() && metadata.test(packet, buf);
-        NativeHookInstaller.bind(serverLoader, KEY_TICK, boundTick);
-        NativeHookInstaller.bind(serverLoader, KEY_METADATA, boundMetadata);
+        Object[] bundle = new Object[] {boundTick, boundMetadata};
+        synchronized (this.lock) {
+            this.serverLoader = loader;
+            this.projectionSlot = slot;
+            this.boundBundle = bundle;
+            this.projectionActive = false;
+            NativeHookInstaller.bindSlot(loader, slot, bundle);
+            NativeHookInstaller.setSlotActive(loader, slot, false);
+        }
 
         Instrumentation agent = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -169,45 +208,64 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
                 .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
                 .with(new AgentBuilder.Listener.Adapter() {
                     @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
+                    public void onError(String name, ClassLoader loaderArg, JavaModule module, boolean loaded, Throwable error) {
                         failure.compareAndSet(null, error);
                     }
 
                     @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
+                    public void onTransformation(TypeDescription type, ClassLoader loaderArg, JavaModule module,
                                                  boolean loaded, DynamicType dynamic) {
                         applied.add(type.getName());
                     }
                 })
                 .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> type.getName().endsWith("Packet")
-                        ? builder.visit(Advice.to(Metadata.class).on(named("write").and(takesArguments(1))))
-                        : builder.visit(Advice.to(Tick.class).on(namedOneOf("tick", "inactiveTick").and(takesArguments(0)))))
+                .transform((builder, type, loaderArg, module, domain) -> type.getName().endsWith("Packet")
+                        ? builder.visit(Advice.withCustomMapping()
+                                .bind(HookSlot.class, slot)
+                                .to(Metadata.class)
+                                .on(named("write").and(takesArguments(1))))
+                        : builder.visit(Advice.withCustomMapping()
+                                .bind(HookSlot.class, slot)
+                                .bind(TargetClass.class, codClass)
+                                .to(Tick.class)
+                                .on(namedOneOf("tick", "inactiveTick").and(takesArguments(0)))))
                 .installOn(agent);
         if (failure.get() != null || !applied.containsAll(targets)) {
-            NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
-            NativeHookInstaller.unbind(serverLoader, KEY_METADATA, boundMetadata);
+            deactivate(loader, slot, bundle);
             transformer.reset(agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             throw new IllegalStateException("Native croaker display hooks not installed", failure.get());
         }
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
-            NativeHookInstaller.unbind(serverLoader, KEY_METADATA, boundMetadata);
+            deactivate(loader, slot, bundle);
             if (!transformer.reset(agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
                 throw new IllegalStateException("Croaker hook reset rejected");
             }
         };
     }
 
+    private void deactivate(ClassLoader loader, int slot, Object[] bundle) {
+        synchronized (this.lock) {
+            if (this.boundBundle == bundle) {
+                this.projectionActive = false;
+                this.boundBundle = null;
+            }
+            NativeHookInstaller.unbindSlot(loader, slot, bundle);
+        }
+    }
+
     public static final class Tick {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.This Object actor) {
-            if (actor == null || !actor.getClass().getName().endsWith(".Cod")) {
+        public static void exit(@Advice.This Object actor,
+                                @HookSlot int slot,
+                                @TargetClass Class<?> codClass) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || actor == null
+                    || actor.getClass() != codClass) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_tick");
-            if (callback instanceof Consumer tick) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[0] instanceof Consumer tick) {
                 tick.accept(actor);
             }
         }
@@ -216,9 +274,16 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
     public static final class Metadata {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object packet, @Advice.Argument(0) Object buffer) {
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_metadata");
-            return callback instanceof BiPredicate transform && transform.test(packet, buffer);
+        public static boolean enter(@Advice.This Object packet,
+                                    @Advice.Argument(0) Object buffer,
+                                    @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object raw = NativeHookRegistry.getSlot(slot);
+            return raw instanceof Object[] hooks
+                    && hooks[1] instanceof BiPredicate transform
+                    && transform.test(packet, buffer);
         }
     }
 }

@@ -78,9 +78,9 @@ final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
             BooleanSupplier active,
             BooleanSupplier hasCosts,
             BiFunction<Object, Object, Object> poolCallback,
-            BiFunction<Object, Object[], Object> offerCallback,
-            BiFunction<Object, Object[], Boolean> costCallback,
-            BiFunction<Object, Object[], Object> previewCallback) {
+            CompatBridge.ChefOfferCallback offerCallback,
+            CompatBridge.ChefCostCallback costCallback,
+            CompatBridge.ChefPreviewCallback previewCallback) {
         return new ChefTradeHooksCompat(active, hasCosts, poolCallback, offerCallback, costCallback, previewCallback);
     }
 }

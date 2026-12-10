@@ -23,9 +23,15 @@ import org.bukkit.entity.*;
 import org.bukkit.inventory.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /** One actual container per half, with native vanilla inventory transactions and independent slot progress. */
 public final class FreezerController extends BlockEntityController implements InventoryHolder {
+    private static final AtomicInteger OPEN_FREEZERS = new AtomicInteger();
+
+    public static int openFreezerCount() {
+        return OPEN_FREEZERS.get();
+    }
     private final KaleidoscopeChineseFoodPlugin plugin;
     private final boolean top;
     private final Item[] stacks;
@@ -45,7 +51,7 @@ public final class FreezerController extends BlockEntityController implements In
     }
     private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
     public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
-    public boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(location()); }
+    public boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
     public boolean accessible(Player player) {
         if (!owned() || !Bukkit.isOwnedByCurrentRegion(player) || !blockEntity.isValid() || player.getWorld() != world()) return false;
         return reachable(player.getLocation());
@@ -73,18 +79,25 @@ public final class FreezerController extends BlockEntityController implements In
     }
     private void viewerOpen(HumanEntity player) {
         if (!owned()) return;
-        viewers.put(player.getUniqueId(), new Viewer(player, player.getGameMode() != GameMode.SPECTATOR, null));
+        if (viewers.put(player.getUniqueId(), new Viewer(player, player.getGameMode() != GameMode.SPECTATOR, null)) == null) {
+            OPEN_FREEZERS.incrementAndGet();
+        }
         if (player.getGameMode() != GameMode.SPECTATOR) door(true);
     }
     private void viewerClose(HumanEntity player) {
-        viewers.remove(player.getUniqueId());
+        if (viewers.remove(player.getUniqueId()) != null) {
+            OPEN_FREEZERS.decrementAndGet();
+        }
         Runnable close = () -> { if (owned() && viewers.values().stream().noneMatch(Viewer::active)) door(false); };
         if (owned()) close.run();
         else if (blockEntity.world != null && plugin.isEnabled()) Bukkit.getRegionScheduler().execute(plugin, world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4, close);
     }
     public void closeViews() {
-        for (var viewer : List.copyOf(viewers.values())) {
-            if (!(viewer.player instanceof Player player)) continue;
+        for (var entry : List.copyOf(viewers.entrySet())) {
+            if (viewers.remove(entry.getKey()) != null) {
+                OPEN_FREEZERS.decrementAndGet();
+            }
+            if (!(entry.getValue().player instanceof Player player)) continue;
             Runnable close = () -> {
                 if (player.getOpenInventory().getTopInventory().getHolder(false) == this) player.closeInventory();
             };
@@ -94,7 +107,6 @@ public final class FreezerController extends BlockEntityController implements In
                 if (scheduler != null && scheduler.isEnabled()) player.getScheduler().run(scheduler, task -> close.run(), null);
             }
         }
-        viewers.clear();
     }
     public void tick() {
         if (!owned()) return;

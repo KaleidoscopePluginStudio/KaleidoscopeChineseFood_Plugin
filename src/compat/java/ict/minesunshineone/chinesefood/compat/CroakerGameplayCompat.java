@@ -1,6 +1,10 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import ict.minesunshineone.chinesefood.entity.YellowCroakers;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -35,10 +39,15 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 
 /** Reuses native pick transactions and the original bounded flock query across MC 1.21.1-26.3. */
 final class CroakerGameplayCompat implements AutoCloseable {
-    static final String KEY_PICK = "chinesefood:croaker_pick";
-    static final String KEY_SCOPE = "chinesefood:croaker_school_scope";
-    static final String KEY_CANDIDATE = "chinesefood:croaker_school_candidate";
-    static final String KEY_LEADER = "chinesefood:croaker_school_leader";
+    static final String KEY_GAMEPLAY = "chinesefood:croaker_gameplay";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface TargetClass { }
 
     private static final Class<?> COD_CLASS = EntityClassResolver.cod();
     private static final MethodHandle OWNED;
@@ -66,17 +75,47 @@ final class CroakerGameplayCompat implements AutoCloseable {
         }
     }
 
+    /** Per-thread reusable schooling scope state: zero lambda/Boolean/ThreadLocalMap$Entry churn. */
+    private static final class SchoolState implements AutoCloseable {
+        int depth;
+        int markMask;
+
+        void enter(boolean mark) {
+            if (this.depth < 32) {
+                int bit = 1 << this.depth;
+                if (mark) {
+                    this.markMask |= bit;
+                } else {
+                    this.markMask &= ~bit;
+                }
+            }
+            this.depth++;
+        }
+
+        boolean active() {
+            return this.depth > 0 && this.depth <= 32;
+        }
+
+        boolean currentMark() {
+            return (this.markMask & (1 << (this.depth - 1))) != 0;
+        }
+
+        @Override
+        public void close() {
+            if (this.depth > 0) {
+                this.depth--;
+            }
+        }
+    }
+
     private final JavaPlugin plugin;
-    private final ThreadLocal<Boolean> school = new ThreadLocal<>();
+    private final ThreadLocal<SchoolState> school = ThreadLocal.withInitial(SchoolState::new);
     private final Instrumentation agent;
     private final ResettableClassFileTransformer transformer;
     private final ClassLoader serverLoader;
+    private final int slot;
+    private final Object[] bundle;
     private volatile boolean closed;
-
-    private final Function<Object, Object> boundPick;
-    private final Function<Object, AutoCloseable> boundScope;
-    private final Predicate<Object> boundCandidate;
-    private final Predicate<Object> boundLeader;
 
     CroakerGameplayCompat(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -95,15 +134,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
         }
 
         this.serverLoader = goalClass.getClassLoader();
-        this.boundPick = this::pick;
-        this.boundScope = this::scope;
-        this.boundCandidate = this::candidate;
-        this.boundLeader = this::sameLeader;
-
-        NativeHookInstaller.bind(this.serverLoader, KEY_PICK, this.boundPick);
-        NativeHookInstaller.bind(this.serverLoader, KEY_SCOPE, this.boundScope);
-        NativeHookInstaller.bind(this.serverLoader, KEY_CANDIDATE, this.boundCandidate);
-        NativeHookInstaller.bind(this.serverLoader, KEY_LEADER, this.boundLeader);
+        this.slot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_GAMEPLAY);
+        Function<Object, Object> boundPick = this::pick;
+        Function<Object, AutoCloseable> boundScope = this::scope;
+        Predicate<Object> boundCandidate = this::candidate;
+        Predicate<Object> boundLeader = this::sameLeader;
+        this.bundle = new Object[] {boundPick, boundScope, boundCandidate, boundLeader};
+        NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.bundle);
+        int boundSlot = this.slot;
 
         this.agent = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -128,13 +166,21 @@ final class CroakerGameplayCompat implements AutoCloseable {
                 })
                 .type(namedOneOf(targets.toArray(String[]::new)))
                 .transform((builder, type, loader, module, domain) -> type.getName().endsWith("Mob")
-                        ? builder.visit(Advice.to(Pick.class).on(named("getPickResult").and(takesArguments(0))))
-                        : builder.visit(Advice.to(Scope.class).on(named("canUse").and(takesArguments(0))))
-                                .visit(Advice.to(Candidate.class).on(named(lambdaName).and(takesArguments(1))))
-                                .visit(Advice.to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))))
+                        ? builder.visit(Advice.withCustomMapping()
+                                .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                .to(Pick.class).on(named("getPickResult").and(takesArguments(0))))
+                        : builder.visit(Advice.withCustomMapping()
+                                        .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                        .to(Scope.class).on(named("canUse").and(takesArguments(0))))
+                                .visit(Advice.withCustomMapping()
+                                        .bind(HookSlot.class, boundSlot)
+                                        .to(Candidate.class).on(named(lambdaName).and(takesArguments(1))))
+                                .visit(Advice.withCustomMapping()
+                                        .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                        .to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))))
                 .installOn(this.agent);
         if (failure.get() != null || !applied.containsAll(targets)) {
-            unbind();
+            NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
             this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             throw new IllegalStateException("Native croaker gameplay hooks not installed", failure.get());
         }
@@ -153,7 +199,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
     }
 
     private static boolean cod(Object raw) {
-        return raw != null && COD_CLASS.isInstance(raw);
+        return raw != null && raw.getClass() == COD_CLASS;
     }
 
     private static boolean owned(Object raw) {
@@ -197,20 +243,17 @@ final class CroakerGameplayCompat implements AutoCloseable {
                 throw new IllegalStateException("Cannot detach a mixed fish school", error);
             }
         }
-        Boolean previous = this.school.get();
-        this.school.set(mark);
-        return () -> {
-            if (previous == null) {
-                this.school.remove();
-            } else {
-                this.school.set(previous);
-            }
-        };
+        SchoolState state = this.school.get();
+        state.enter(mark);
+        return state;
     }
 
     private boolean candidate(Object raw) {
-        Boolean mark = this.school.get();
-        return this.closed || !this.plugin.isEnabled() || mark == null || !cod(raw) || (owned(raw) && yellow(raw) == mark);
+        if (this.closed || !this.plugin.isEnabled()) {
+            return true;
+        }
+        SchoolState state = this.school.get();
+        return !state.active() || !cod(raw) || (owned(raw) && yellow(raw) == state.currentMark());
     }
 
     private boolean sameLeader(Object raw) {
@@ -224,21 +267,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
         return !cod(current) || (owned(current) && yellow(raw) == yellow(current));
     }
 
-    private void unbind() {
-        NativeHookInstaller.unbind(this.serverLoader, KEY_PICK, this.boundPick);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_SCOPE, this.boundScope);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_CANDIDATE, this.boundCandidate);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_LEADER, this.boundLeader);
-    }
-
     @Override
-    public void close() {
+    public synchronized void close() {
         if (this.closed) {
             return;
         }
         this.closed = true;
         this.school.remove();
-        unbind();
+        NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
         if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
             throw new IllegalStateException("Croaker gameplay hook reset rejected");
         }
@@ -248,12 +284,16 @@ final class CroakerGameplayCompat implements AutoCloseable {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object actor,
-                                @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result) {
-            if (actor == null || !actor.getClass().getName().endsWith(".Cod")) {
+                                @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
+                                @HookSlot int slot,
+                                @TargetClass Class<?> codClass) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || actor == null
+                    || actor.getClass() != codClass) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_pick");
-            if (callback instanceof Function pick) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[0] instanceof Function pick) {
                 Object value = pick.apply(actor);
                 if (value != null) {
                     result = value;
@@ -265,12 +305,18 @@ final class CroakerGameplayCompat implements AutoCloseable {
     public static final class Scope {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static AutoCloseable enter(@Advice.FieldValue("mob") Object actor) {
-            if (actor == null || !actor.getClass().getName().endsWith(".Cod")) {
+        public static AutoCloseable enter(@Advice.FieldValue("mob") Object actor,
+                                          @HookSlot int slot,
+                                          @TargetClass Class<?> codClass) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || actor == null
+                    || actor.getClass() != codClass) {
                 return null;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_school_scope");
-            return callback instanceof Function scope ? (AutoCloseable) scope.apply(actor) : null;
+            Object raw = NativeHookRegistry.getSlot(slot);
+            return raw instanceof Object[] hooks && hooks[1] instanceof Function scope
+                    ? (AutoCloseable) scope.apply(actor)
+                    : null;
         }
 
         @Advice.OnMethodExit(onThrowable = Throwable.class)
@@ -284,12 +330,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
     public static final class Candidate {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.Argument(0) Object candidate, @Advice.Return(readOnly = false) boolean result) {
-            if (!result) {
+        public static void exit(@Advice.Argument(0) Object candidate,
+                                @Advice.Return(readOnly = false) boolean result,
+                                @HookSlot int slot) {
+            if (!result || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_school_candidate");
-            if (callback instanceof Predicate predicate) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[2] instanceof Predicate predicate) {
                 result = predicate.test(candidate);
             }
         }
@@ -298,12 +346,17 @@ final class CroakerGameplayCompat implements AutoCloseable {
     public static final class Continue {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.FieldValue("mob") Object actor, @Advice.Return(readOnly = false) boolean result) {
-            if (!result || actor == null || !actor.getClass().getName().endsWith(".Cod")) {
+        public static void exit(@Advice.FieldValue("mob") Object actor,
+                                @Advice.Return(readOnly = false) boolean result,
+                                @HookSlot int slot,
+                                @TargetClass Class<?> codClass) {
+            if (!result || (NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || actor == null
+                    || actor.getClass() != codClass) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:croaker_school_leader");
-            if (callback instanceof Predicate predicate) {
+            Object raw = NativeHookRegistry.getSlot(slot);
+            if (raw instanceof Object[] hooks && hooks[3] instanceof Predicate predicate) {
                 result = predicate.test(actor);
             }
         }

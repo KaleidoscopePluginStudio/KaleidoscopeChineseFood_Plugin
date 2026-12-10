@@ -21,7 +21,9 @@ import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Cod;
 import org.bukkit.entity.Entity;
@@ -36,6 +38,8 @@ import org.joml.Vector3f;
 
 /** Native cod owns gameplay. Two packet meshes cover the tracked body/tail. */
 public final class CroakerProjection implements Listener, AutoCloseable {
+    private static final Vector3f UNIT_SCALE = new Vector3f(1.0f);
+
     private final JavaPlugin plugin;
     private final CompatBridge.CroakerNativeService nativeCroaker;
     private final Map<UUID, State> states = new ConcurrentHashMap<>();
@@ -50,6 +54,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
         final int id;
         final ItemDisplaySlots display;
         final Map<UUID, Player> observers = new ConcurrentHashMap<>();
+        final Location locBuf = new Location(null, 0, 0, 0);
         BlockPos anchor;
         volatile byte flags;
         volatile boolean removed;
@@ -60,8 +65,8 @@ public final class CroakerProjection implements Listener, AutoCloseable {
             this.fish = fish;
             this.raw = CraftEntityProxy.INSTANCE.getEntity(fish);
             this.id = fish.getEntityId();
-            Location at = fish.getLocation();
-            this.anchor = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+            fish.getLocation(this.locBuf);
+            this.anchor = new BlockPos(this.locBuf.getBlockX(), this.locBuf.getBlockY(), this.locBuf.getBlockZ());
             this.display = new ItemDisplaySlots(CroakerProjection.this.plugin, this.anchor, 2, 2.0f);
             boolean initialized = false;
             try {
@@ -93,31 +98,31 @@ public final class CroakerProjection implements Listener, AutoCloseable {
             if (!force && (age == this.lastFrame || (age & 1) != 0)) {
                 return;
             }
-            Location at = this.fish.getLocation();
+            Location at = this.fish.getLocation(this.locBuf);
             if (Math.abs(at.getX() - this.anchor.x()) > 32
                     || Math.abs(at.getY() - this.anchor.y()) > 32
                     || Math.abs(at.getZ() - this.anchor.z()) > 32) {
                 this.anchor = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
                 this.display.relocate(this.anchor);
             }
-            Block light = this.fish.getEyeLocation().getBlock();
+            int eyeY = (int) Math.floor(at.getY() + this.fish.getEyeHeight());
+            Block light = at.getWorld().getBlockAt(at.getBlockX(), eyeY, at.getBlockZ());
             int brightness = (light.getLightFromSky() << 20) | (((this.flags & 1) != 0 ? 15 : light.getLightFromBlocks()) << 4);
             CroakerPose.Frame pose = CroakerPose.at(
                     CroakerProjection.this.nativeCroaker.yaw(this.raw),
                     age,
                     this.fish.isInWater(),
                     CroakerProjection.this.nativeCroaker.death(this.raw));
-            Vector3f position = new Vector3f(
-                    (float) (at.getX() - this.anchor.x() - 0.5),
-                    (float) (at.getY() - this.anchor.y() - 0.5),
-                    (float) (at.getZ() - this.anchor.z() - 0.5));
+            float px = (float) (at.getX() - this.anchor.x() - 0.5);
+            float py = (float) (at.getY() - this.anchor.y() - 0.5);
+            float pz = (float) (at.getZ() - this.anchor.z() - 0.5);
             this.display.publish(List.of(
                     new ItemDisplaySlots.Draw(
-                            new ItemDisplaySlots.Appearance(current[0], new Vector3f(1), pose.body(), (byte) 0, brightness),
-                            new Vector3f(position).add(pose.bodyOffset())),
+                            new ItemDisplaySlots.Appearance(current[0], UNIT_SCALE, pose.body(), (byte) 0, brightness),
+                            new Vector3f(px, py, pz).add(pose.bodyOffset())),
                     new ItemDisplaySlots.Draw(
-                            new ItemDisplaySlots.Appearance(current[1], new Vector3f(1), pose.tail(), (byte) 0, brightness),
-                            new Vector3f(position).add(pose.tailOffset()))));
+                            new ItemDisplaySlots.Appearance(current[1], UNIT_SCALE, pose.tail(), (byte) 0, brightness),
+                            new Vector3f(px, py, pz).add(pose.tailOffset()))));
             this.lastFrame = age;
             this.ready = true;
         }
@@ -132,6 +137,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
                 () -> this.plugin.isEnabled() && hasStates(),
                 this::tick,
                 this::metadata);
+        syncHookActive();
         this.plugin.getServer().getPluginManager().registerEvents(this, this.plugin);
     }
 
@@ -151,7 +157,30 @@ public final class CroakerProjection implements Listener, AutoCloseable {
             for (State state : new ArrayList<>(this.states.values())) {
                 detach(state, true);
             }
+        } else if (!this.closed && this.plugin.isEnabled()) {
+            for (World world : Bukkit.getWorlds()) {
+                for (Chunk chunk : world.getLoadedChunks()) {
+                    int x = chunk.getX();
+                    int z = chunk.getZ();
+                    Bukkit.getRegionScheduler().execute(this.plugin, world, x, z, () -> {
+                        if (!available() || !world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
+                            return;
+                        }
+                        for (Entity entity : world.getChunkAt(x, z).getEntities()) {
+                            if (entity instanceof Cod fish && !fish.getTrackedBy().isEmpty()
+                                    && YellowCroakers.isYellow(fish)) {
+                                adopt(fish);
+                            }
+                        }
+                    });
+                }
+            }
         }
+        syncHookActive();
+    }
+
+    private void syncHookActive() {
+        this.nativeCroaker.setProjectionActive(available() && !this.states.isEmpty());
     }
 
     @EventHandler
@@ -175,6 +204,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
         State state = new State(fish);
         this.states.put(fish.getUniqueId(), state);
         this.ids.put(state.id, state);
+        syncHookActive();
         for (Player viewer : fish.getTrackedBy()) {
             state.observers.put(viewer.getUniqueId(), viewer);
             show(state, viewer, true);
@@ -319,6 +349,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
             return;
         }
         this.ids.remove(state.id, state);
+        syncHookActive();
         state.removed = true;
         state.display.deactivate();
         if (restore) {

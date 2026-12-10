@@ -1,5 +1,9 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.instrument.Instrumentation;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -28,6 +32,14 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 final class ChefMetadataCompat implements AutoCloseable {
     static final String KEY_METADATA = "chinesefood:chef_metadata";
 
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface TargetClass { }
+
     private final Object chef;
     private final Holder<?> butcher;
     private final BiPredicate<Object, Object> callback = this::write;
@@ -45,7 +57,10 @@ final class ChefMetadataCompat implements AutoCloseable {
             throw new IllegalStateException("Cannot resolve butcher profession holder", error);
         }
         ClassLoader serverLoader = SynchedEntityData.DataValue.class.getClassLoader();
-        NativeHookInstaller.bind(serverLoader, KEY_METADATA, this.callback);
+        int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_METADATA);
+        NativeHookInstaller.bindSlot(serverLoader, slot, this.callback);
+        Class<?> villagerDataClass = VillagerDataCompat.dataClass();
+
         this.agent = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicBoolean applied = new AtomicBoolean();
@@ -66,9 +81,14 @@ final class ChefMetadataCompat implements AutoCloseable {
                 })
                 .type(named("net.minecraft.network.syncher.SynchedEntityData$DataValue"))
                 .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.to(Wire.class).on(named("write").and(takesArguments(1)))))
+                        builder.visit(Advice.withCustomMapping()
+                                .bind(HookSlot.class, slot)
+                                .bind(TargetClass.class, villagerDataClass)
+                                .to(Wire.class)
+                                .on(named("write").and(takesArguments(1)))))
                 .installOn(this.agent);
         if (failure.get() != null || !applied.get()) {
+            NativeHookInstaller.unbindSlot(serverLoader, slot, this.callback);
             this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             throw new IllegalStateException("Chef client metadata hook failed", failure.get());
         }
@@ -95,11 +115,17 @@ final class ChefMetadataCompat implements AutoCloseable {
     public static final class Wire {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object item, @Advice.FieldValue("value") Object value, @Advice.Argument(0) Object buffer) {
-            if (value == null || !value.getClass().getName().endsWith(".VillagerData")) {
+        public static boolean enter(@Advice.This Object item,
+                                    @Advice.FieldValue("value") Object value,
+                                    @Advice.Argument(0) Object buffer,
+                                    @HookSlot int slot,
+                                    @TargetClass Class<?> dataClass) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || value == null
+                    || value.getClass() != dataClass) {
                 return false;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:chef_metadata");
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiPredicate mapper && mapper.test(item, buffer);
         }
     }

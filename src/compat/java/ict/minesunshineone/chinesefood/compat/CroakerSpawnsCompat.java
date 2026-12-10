@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
 import net.kaleidoscope.lib.compat.RegistryCompat;
@@ -28,10 +29,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Adds a distinct weighted Yellow Croaker candidate without changing vanilla pools or global registries.
- * Supports 3-tier SpawnerData / weighted pool APIs across MC 1.21.1-26.3:
- * - 26.3+:        SpawnerData(type, UniformInt) + Weighted + WeightedList
- * - 1.21.5-26.2:  SpawnerData(type, int, int)   + Weighted + WeightedList
- * - 1.21.1-1.21.4: SpawnerData(type, int, int, int) + WeightedRandomList
+ * Supports 3-tier SpawnerData / weighted pool APIs across MC 1.21.1-26.3 with zero-allocation scope tracking
+ * and cached biome holder checks.
  */
 final class CroakerSpawnsCompat implements AutoCloseable {
     private static final Object[] OCEANS = {
@@ -52,13 +51,59 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         }
     }
 
+    /** Per-thread reusable scope state: zero boolean[], zero lambda, zero ThreadLocalMap$Entry churn. */
+    private static final class ScopeState implements AutoCloseable {
+        int depth;
+        int selectedMask;
+
+        void enter() {
+            if (this.depth < 32) {
+                this.selectedMask &= ~(1 << this.depth);
+            }
+            this.depth++;
+        }
+
+        void setSelected(boolean value) {
+            if (this.depth > 0 && this.depth <= 32) {
+                int bit = 1 << (this.depth - 1);
+                if (value) {
+                    this.selectedMask |= bit;
+                } else {
+                    this.selectedMask &= ~bit;
+                }
+            }
+        }
+
+        boolean consumeSelected() {
+            if (this.depth > 0 && this.depth <= 32) {
+                int bit = 1 << (this.depth - 1);
+                if ((this.selectedMask & bit) != 0) {
+                    this.selectedMask &= ~bit;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void close() {
+            if (this.depth > 0) {
+                this.depth--;
+                if (this.depth < 32) {
+                    this.selectedMask &= ~(1 << this.depth);
+                }
+            }
+        }
+    }
+
     private final Object entry;
     private final Object weighted;
     private final boolean usesWeightedList;
     private final Method unwrapMethod;
     private final Method wrapPoolMethod;
     private final Map<Object, Object> pools = new WeakHashMap<>();
-    private final ThreadLocal<boolean[]> selected = new ThreadLocal<>();
+    private final Map<Holder<Biome>, Boolean> oceanCache = new ConcurrentHashMap<>();
+    private final ThreadLocal<ScopeState> scopeState = ThreadLocal.withInitial(ScopeState::new);
     private final CroakerSpawnHooksCompat hooks;
     private volatile boolean closed;
 
@@ -125,7 +170,6 @@ final class CroakerSpawnsCompat implements AutoCloseable {
                 return ctor.newInstance(codType, 10, 3, 6);
             }
         }
-        // Some 1.21.x forks accept (EntityType, Weight, int, int)
         Class<?> weightClass = EntityClassResolver.resolveOptional("net.minecraft.util.random.Weight");
         if (weightClass != null) {
             Object weight = weightClass.getMethod("of", int.class).invoke(null, 10);
@@ -140,20 +184,16 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     }
 
     private void select(Object value) {
-        boolean[] state = this.selected.get();
-        if (state != null) {
-            state[0] = value == this.entry;
-        }
+        this.scopeState.get().setSelected(value == this.entry);
     }
 
-    private boolean member(Object[] args) {
-        return args[0] != this.entry || ocean((Level) args[1], (BlockPos) args[2]);
+    private boolean member(Object entryArg, Object levelArg, Object posArg) {
+        return entryArg != this.entry || ocean((Level) levelArg, (BlockPos) posArg);
     }
 
     @SuppressWarnings("unchecked")
-    private Object pool(Object[] args) {
-        Object original = args[2];
-        if (this.closed || original == null || !ocean((Level) args[0], (BlockPos) args[1])) {
+    private Object pool(Object levelArg, Object posArg, Object original) {
+        if (this.closed || original == null || !ocean((Level) levelArg, (BlockPos) posArg)) {
             return original;
         }
         synchronized (this.pools) {
@@ -180,6 +220,16 @@ final class CroakerSpawnsCompat implements AutoCloseable {
 
     private boolean ocean(Level level, BlockPos pos) {
         Holder<Biome> holder = level.getBiome(pos);
+        Boolean cached = this.oceanCache.get(holder);
+        if (cached != null) {
+            return cached.booleanValue();
+        }
+        boolean matched = checkOceanHolder(holder);
+        this.oceanCache.put(holder, matched ? Boolean.TRUE : Boolean.FALSE);
+        return matched;
+    }
+
+    private static boolean checkOceanHolder(Holder<Biome> holder) {
         try {
             for (Object id : OCEANS) {
                 if ((boolean) HOLDER_IS.invokeExact((Object) holder, id)) {
@@ -193,23 +243,18 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     }
 
     private AutoCloseable scope() {
-        boolean[] previous = this.selected.get();
-        this.selected.set(new boolean[1]);
-        return () -> {
-            if (previous == null) {
-                this.selected.remove();
-            } else {
-                this.selected.set(previous);
-            }
-        };
+        ScopeState state = this.scopeState.get();
+        state.enter();
+        return state;
     }
 
     private void created(Object raw) {
-        boolean[] state = this.selected.get();
-        if (this.closed || state == null || !state[0] || !COD_CLASS.isInstance(raw)) {
+        if (this.closed || raw == null || raw.getClass() != COD_CLASS) {
             return;
         }
-        state[0] = false;
+        if (!this.scopeState.get().consumeSelected()) {
+            return;
+        }
         ((Entity) raw).getBukkitEntity().getPersistentDataContainer()
                 .set(YellowCroakers.MARK, PersistentDataType.INTEGER, 1);
     }
@@ -220,7 +265,9 @@ final class CroakerSpawnsCompat implements AutoCloseable {
             return;
         }
         this.closed = true;
-        this.selected.remove();
+        this.hooks.setActive(false);
+        this.scopeState.remove();
+        this.oceanCache.clear();
         synchronized (this.pools) {
             this.pools.clear();
         }

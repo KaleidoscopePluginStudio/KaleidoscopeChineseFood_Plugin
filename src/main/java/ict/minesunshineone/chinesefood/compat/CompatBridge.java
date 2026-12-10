@@ -111,6 +111,21 @@ public interface CompatBridge {
             Object resultStack,
             boolean enchanted) { }
 
+    @FunctionalInterface
+    interface ChefOfferCallback {
+        Object apply(Object trade, Object offer, Object context);
+    }
+
+    @FunctionalInterface
+    interface ChefCostCallback {
+        Boolean test(Object offer, Object first, Object second);
+    }
+
+    @FunctionalInterface
+    interface ChefPreviewCallback {
+        Object project(Object player, int menuId, Object offers);
+    }
+
     interface ChefTradeService {
         BuiltTrade buildTrade(Item input, Item output, int maxUses, int xp, float multiplier);
 
@@ -132,9 +147,9 @@ public interface CompatBridge {
                 BooleanSupplier active,
                 BooleanSupplier hasCosts,
                 BiFunction<Object, Object, Object> poolCallback,
-                BiFunction<Object, Object[], Object> offerCallback,
-                BiFunction<Object, Object[], Boolean> costCallback,
-                BiFunction<Object, Object[], Object> previewCallback);
+                ChefOfferCallback offerCallback,
+                ChefCostCallback costCallback,
+                ChefPreviewCallback previewCallback);
     }
 
     interface StrawBedService {
@@ -229,6 +244,8 @@ public interface CompatBridge {
         void write(Object buffer, int id, List<Object> values);
 
         List<Object> hidden(List<Object> original, byte fallback);
+
+        void setProjectionActive(boolean active);
 
         AutoCloseable installHooks(
                 BooleanSupplier available,
