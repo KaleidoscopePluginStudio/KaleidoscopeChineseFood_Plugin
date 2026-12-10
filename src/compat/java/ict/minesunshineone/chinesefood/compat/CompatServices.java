@@ -5,20 +5,20 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Compat-side singleton implementing {@link CompatBridge}.
- * Loaded once via {@link CompatBridge#get()} and wired across MC 1.21.1-26.3.
+ * Runtime sub-services are lazily instantiated so Paper bootstrap never touches Bukkit/CraftServer.
  */
 public final class CompatServices implements CompatBridge {
     private static final CompatServices INSTANCE = new CompatServices();
 
-    private final ChefTradeServiceImpl chefTrades = new ChefTradeServiceImpl();
-    private final StrawBedCompat strawBed = new StrawBedCompat();
-    private final LavaSwimCompat lavaSwim = new LavaSwimCompat();
-    private final LanternCompat lanterns = new LanternCompat();
-    private final FirecrackerCompat firecrackers = new FirecrackerCompat();
-    private final CroakerNativeCompat croakers = new CroakerNativeCompat();
-    private final FuDoorCompat fuDoor = new FuDoorCompat();
-    private final BowlContainerCompat bowlContainers = new BowlContainerCompat();
-    private final BlockUtilCompat blocks = new BlockUtilCompat();
+    private volatile ChefTradeServiceImpl chefTrades;
+    private volatile StrawBedCompat strawBed;
+    private volatile LavaSwimCompat lavaSwim;
+    private volatile LanternCompat lanterns;
+    private volatile FirecrackerCompat firecrackers;
+    private volatile CroakerNativeCompat croakers;
+    private volatile FuDoorCompat fuDoor;
+    private volatile BowlContainerCompat bowlContainers;
+    private volatile BlockUtilCompat blocks;
 
     private CompatServices() { }
 
@@ -65,46 +65,127 @@ public final class CompatServices implements CompatBridge {
 
     @Override
     public ChefTradeService chefTrades() {
-        return this.chefTrades;
+        ChefTradeServiceImpl current = this.chefTrades;
+        if (current == null) {
+            synchronized (this) {
+                if (this.chefTrades == null) {
+                    this.chefTrades = new ChefTradeServiceImpl();
+                }
+                current = this.chefTrades;
+            }
+        }
+        return current;
     }
 
     @Override
     public StrawBedService strawBed() {
-        return this.strawBed;
+        StrawBedCompat current = this.strawBed;
+        if (current == null) {
+            synchronized (this) {
+                if (this.strawBed == null) {
+                    this.strawBed = new StrawBedCompat();
+                }
+                current = this.strawBed;
+            }
+        }
+        return current;
     }
 
     @Override
     public LavaSwimService lavaSwim() {
-        return this.lavaSwim;
+        LavaSwimCompat current = this.lavaSwim;
+        if (current == null) {
+            synchronized (this) {
+                if (this.lavaSwim == null) {
+                    this.lavaSwim = new LavaSwimCompat();
+                }
+                current = this.lavaSwim;
+            }
+        }
+        return current;
     }
 
     @Override
     public LanternService lanterns() {
-        return this.lanterns;
+        LanternCompat current = this.lanterns;
+        if (current == null) {
+            synchronized (this) {
+                if (this.lanterns == null) {
+                    this.lanterns = new LanternCompat();
+                }
+                current = this.lanterns;
+            }
+        }
+        return current;
     }
 
     @Override
     public FirecrackerService firecrackers() {
-        return this.firecrackers;
+        FirecrackerCompat current = this.firecrackers;
+        if (current == null) {
+            synchronized (this) {
+                if (this.firecrackers == null) {
+                    this.firecrackers = new FirecrackerCompat();
+                }
+                current = this.firecrackers;
+            }
+        }
+        return current;
     }
 
     @Override
     public CroakerNativeService croakers() {
-        return this.croakers;
+        CroakerNativeCompat current = this.croakers;
+        if (current == null) {
+            synchronized (this) {
+                if (this.croakers == null) {
+                    this.croakers = new CroakerNativeCompat();
+                }
+                current = this.croakers;
+            }
+        }
+        return current;
     }
 
     @Override
     public FuDoorService fuDoor() {
-        return this.fuDoor;
+        FuDoorCompat current = this.fuDoor;
+        if (current == null) {
+            synchronized (this) {
+                if (this.fuDoor == null) {
+                    this.fuDoor = new FuDoorCompat();
+                }
+                current = this.fuDoor;
+            }
+        }
+        return current;
     }
 
     @Override
     public BowlContainerService bowlContainers() {
-        return this.bowlContainers;
+        BowlContainerCompat current = this.bowlContainers;
+        if (current == null) {
+            synchronized (this) {
+                if (this.bowlContainers == null) {
+                    this.bowlContainers = new BowlContainerCompat();
+                }
+                current = this.bowlContainers;
+            }
+        }
+        return current;
     }
 
     @Override
     public BlockUtilService blocks() {
-        return this.blocks;
+        BlockUtilCompat current = this.blocks;
+        if (current == null) {
+            synchronized (this) {
+                if (this.blocks == null) {
+                    this.blocks = new BlockUtilCompat();
+                }
+                current = this.blocks;
+            }
+        }
+        return current;
     }
 }

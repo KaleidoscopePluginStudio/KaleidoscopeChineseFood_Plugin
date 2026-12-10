@@ -40,7 +40,6 @@ import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
-import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
@@ -74,8 +73,7 @@ import org.bukkit.plugin.java.JavaPlugin;
  * - Paper Dialog API (1.21.6+) vs chat-input fallback (1.21.1-1.21.5)
  */
 final class BlockUtilCompat implements CompatBridge.BlockUtilService {
-    private static final FluidState WATER_STATE = ((BlockState) BlockStateUtils.blockDataToBlockState(
-            Material.WATER.createBlockData())).getFluidState();
+    private static final FluidState WATER_STATE = Fluids.WATER.defaultFluidState();
     private static final MethodHandle CAN_PLACE_LIQUID;
     private static final MethodHandle MAY_INTERACT;
     private static final Object PLACED_BLOCK_TRIGGER;
