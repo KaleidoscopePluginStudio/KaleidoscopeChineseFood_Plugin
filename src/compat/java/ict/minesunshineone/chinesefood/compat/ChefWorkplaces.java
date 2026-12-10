@@ -73,8 +73,16 @@ public final class ChefWorkplaces implements Listener, AutoCloseable {
 
     @EventHandler
     public void load(ChunkLoadEvent event) {
-        if (!this.states.isEmpty()) {
-            schedule(event.getWorld(), event.getChunk().getX(), event.getChunk().getZ());
+        if (this.states.isEmpty() || !this.plugin.isEnabled()) {
+            return;
+        }
+        World world = event.getWorld();
+        int x = event.getChunk().getX();
+        int z = event.getChunk().getZ();
+        if (Bukkit.isOwnedByCurrentRegion(world, x, z)) {
+            repair(world, x, z);
+        } else {
+            schedule(world, x, z);
         }
     }
 

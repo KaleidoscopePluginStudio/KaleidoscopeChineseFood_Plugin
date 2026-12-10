@@ -4,6 +4,7 @@ import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +40,13 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
     static final String KEY_LAVA_SWIM = "chinesefood:lava_swim";
     private static final double MOVING_SQUARED = 0.001;
     private static final MethodHandle KNOWN_MOVEMENT = resolveKnownMovement();
+
+    private final Object lock = new Object();
+    private ClassLoader serverLoader;
+    private Field gateField;
+    private BooleanSupplier activeSupplier;
+    private BiFunction<Object, String, Object> boundCallback;
+    private boolean gateActive;
 
     private static MethodHandle resolveKnownMovement() {
         try {
@@ -100,6 +108,35 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
     }
 
     @Override
+    public void syncActive() {
+        synchronized (this.lock) {
+            if (this.boundCallback == null || this.gateField == null || this.serverLoader == null) {
+                return;
+            }
+            boolean want = this.activeSupplier != null && this.activeSupplier.getAsBoolean();
+            if (want == this.gateActive) {
+                return;
+            }
+            if (want) {
+                NativeHookInstaller.bind(this.serverLoader, KEY_LAVA_SWIM, this.boundCallback);
+                setGate(true);
+            } else {
+                setGate(false);
+                NativeHookInstaller.unbind(this.serverLoader, KEY_LAVA_SWIM, this.boundCallback);
+            }
+            this.gateActive = want;
+        }
+    }
+
+    private void setGate(boolean value) {
+        try {
+            this.gateField.setBoolean(null, value);
+        } catch (IllegalAccessException error) {
+            throw new IllegalStateException("Cannot update LavaSwimGate.active", error);
+        }
+    }
+
+    @Override
     public AutoCloseable installHooks(BooleanSupplier active, BiFunction<Object, String, Object> callback) {
         try {
             Class<?> entity = Class.forName("net.minecraft.world.entity.Entity");
@@ -111,10 +148,26 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native lava swimming signatures changed", error);
         }
-        ClassLoader serverLoader = Entity.class.getClassLoader();
+        ClassLoader loader = Entity.class.getClassLoader();
+        Class<?> injectedGate = NativeHookInstaller.injectClass(loader, LavaSwimGate.class);
+        Field activeField;
+        try {
+            activeField = injectedGate.getField("active");
+        } catch (NoSuchFieldException error) {
+            throw new IllegalStateException("Injected LavaSwimGate missing active field", error);
+        }
+        NativeHookInstaller.ensureRegistryInjected(loader);
         BiFunction<Object, String, Object> bound = (actor, method) ->
                 active.getAsBoolean() ? callback.apply(actor, method) : null;
-        NativeHookInstaller.bind(serverLoader, KEY_LAVA_SWIM, bound);
+        synchronized (this.lock) {
+            this.serverLoader = loader;
+            this.gateField = activeField;
+            this.activeSupplier = active;
+            this.boundCallback = bound;
+            this.gateActive = false;
+            setGate(false);
+        }
+        syncActive();
 
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -135,7 +188,7 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
                     }
                 })
                 .type(namedOneOf("net.minecraft.world.entity.Entity", "net.minecraft.world.entity.player.Player"))
-                .transform((builder, type, loader, module, domain) -> type.getName().endsWith(".Player")
+                .transform((builder, type, loaderArg, module, domain) -> type.getName().endsWith(".Player")
                         ? builder.visit(Advice.to(BooleanAdvice.class).on(named("isSwimming").and(takesArguments(0))))
                         : builder.visit(Advice.to(BooleanAdvice.class).on(namedOneOf("isInWater", "isInLava").and(takesArguments(0))))
                                 .visit(Advice.to(HeightAdvice.class).on(named("getFluidHeight").and(takesArguments(1))))
@@ -143,22 +196,39 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
                 .installOn(instrumentation);
         if (failure.get() != null
                 || !applied.containsAll(Set.of("net.minecraft.world.entity.Entity", "net.minecraft.world.entity.player.Player"))) {
-            NativeHookInstaller.unbind(serverLoader, KEY_LAVA_SWIM, bound);
+            deactivate(loader, bound);
             transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
             throw new IllegalStateException("Native lava swimming hooks were not installed", failure.get());
         }
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_LAVA_SWIM, bound);
+            deactivate(loader, bound);
             if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
                 throw new IllegalStateException("Native lava swimming reset rejected");
             }
         };
     }
 
+    private void deactivate(ClassLoader loader, BiFunction<Object, String, Object> bound) {
+        synchronized (this.lock) {
+            if (this.boundCallback == bound) {
+                if (this.gateField != null) {
+                    setGate(false);
+                }
+                this.gateActive = false;
+                this.boundCallback = null;
+                this.activeSupplier = null;
+            }
+            NativeHookInstaller.unbind(loader, KEY_LAVA_SWIM, bound);
+        }
+    }
+
     public static final class BooleanAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static Boolean enter(@Advice.This Object actor, @Advice.Origin("#m") String method) {
+            if (!LavaSwimGate.active) {
+                return null;
+            }
             Object callback = NativeHookRegistry.get("chinesefood:lava_swim");
             return callback instanceof BiFunction function ? (Boolean) function.apply(actor, method) : null;
         }
@@ -175,6 +245,9 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static Double enter(@Advice.This Object actor) {
+            if (!LavaSwimGate.active) {
+                return null;
+            }
             Object callback = NativeHookRegistry.get("chinesefood:lava_swim");
             return callback instanceof BiFunction function ? (Double) function.apply(actor, "getFluidHeight") : null;
         }
@@ -191,6 +264,9 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object actor) {
+            if (!LavaSwimGate.active) {
+                return;
+            }
             Object callback = NativeHookRegistry.get("chinesefood:lava_swim");
             if (callback instanceof BiFunction function) {
                 function.apply(actor, "tick");

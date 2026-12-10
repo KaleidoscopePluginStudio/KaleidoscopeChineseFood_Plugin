@@ -172,6 +172,8 @@ public interface CompatBridge {
     interface LavaSwimService {
         Object nativeOverride(Set<UUID> users, Object rawActor, String method);
 
+        void syncActive();
+
         AutoCloseable installHooks(BooleanSupplier active, BiFunction<Object, String, Object> callback);
     }
 

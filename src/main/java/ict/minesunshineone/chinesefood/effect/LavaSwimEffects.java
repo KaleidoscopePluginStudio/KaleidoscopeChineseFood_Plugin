@@ -55,6 +55,8 @@ public class LavaSwimEffects extends LivingEffects {
     @Override
     public void close() {
         try {
+            this.users.clear();
+            this.nativeSwim.syncActive();
             this.tracked.close();
         } finally {
             super.close();
@@ -69,12 +71,14 @@ public class LavaSwimEffects extends LivingEffects {
         } else {
             this.users.remove(actor.getUniqueId());
         }
+        this.nativeSwim.syncActive();
         this.tracked.update(actor, active);
     }
 
     @Override
     protected void departed(LivingEntity actor) {
         this.users.remove(actor.getUniqueId());
+        this.nativeSwim.syncActive();
         this.tracked.departed(actor);
     }
 
