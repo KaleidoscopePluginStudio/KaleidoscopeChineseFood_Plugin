@@ -9,6 +9,8 @@ import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.*;
 import org.bukkit.event.*;
+import org.bukkit.event.server.PluginDisableEvent;
+import org.bukkit.event.server.PluginEnableEvent;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -18,6 +20,8 @@ public final class MooncakeFood implements Listener {
     private volatile List<Choice> positive=List.of();
     public MooncakeFood(KaleidoscopeChineseFoodPlugin plugin) { this.plugin = plugin;reload(); }
     @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){reload();}
+    @EventHandler public void pluginEnabled(PluginEnableEvent event){if(event.getPlugin().getName().startsWith("Kaleidoscope"))reload();}
+    @EventHandler public void pluginDisabled(PluginDisableEvent event){if(event.getPlugin().getName().startsWith("Kaleidoscope"))reload();}
     private void reload(){
         Map<String,Choice> available=new TreeMap<>();
         for(var type:Registry.MOB_EFFECT)if(type.getEffectCategory()==PotionEffectType.Category.BENEFICIAL)available.put(type.getKey().toString(),new Choice(type.getKey().toString(),type));

@@ -20,7 +20,7 @@ blocks:
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
-      push_reaction: normal
+      push_reaction: push_pull
       sounds:
         break: minecraft:block.wool.break
         step: minecraft:block.wool.step

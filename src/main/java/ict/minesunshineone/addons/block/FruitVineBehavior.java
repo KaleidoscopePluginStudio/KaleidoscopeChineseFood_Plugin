@@ -1,6 +1,10 @@
 package ict.minesunshineone.addons.block;
 
 import ict.minesunshineone.addons.util.SourceItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.block.behavior.AbstractCanSurviveBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -13,17 +17,16 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
-import net.momirealms.craftengine.proxy.minecraft.util.RandomSourceProxy;
 import net.momirealms.craftengine.proxy.minecraft.core.BlockPosProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.*;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.SupportTypeProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
 import org.bukkit.*;
+import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerHarvestBlockEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import java.lang.invoke.*;
 import java.util.*;
 
 /** Constant-work native random ticks; no vine-height scan and no per-plant task. */
@@ -31,15 +34,8 @@ public class FruitVineBehavior extends AbstractCanSurviveBlockBehavior implement
     public record Profile(String head,String body,String fruit,Direction growth,boolean cave) {}
     private final Profile profile;
     private final boolean head;
-    private static final MethodHandle INT=random("nextInt",int.class,int.class),FLOAT=random("nextFloat",float.class),DOUBLE=random("nextDouble",double.class);
-    private static final MethodHandle SPREAD=spread();
     public FruitVineBehavior(BlockDefinition block,boolean head,Profile profile){super(block,1);this.head=head;this.profile=profile;}
-    private static MethodHandle random(String name,Class<?> result,Class<?>... arguments){
-        try{return MethodHandles.publicLookup().findVirtual(RandomSourceProxy.CLASS,name,MethodType.methodType(result,arguments)).asType(MethodType.methodType(result,java.util.stream.Stream.concat(java.util.stream.Stream.of(Object.class),Arrays.stream(arguments)).toArray(Class<?>[]::new)));}
-        catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}
-    }
-    private static int age(Object level){try{return (int)INT.invokeExact(LevelAccessorProxy.INSTANCE.getRandom(level),25);}catch(Throwable error){throw new IllegalStateException("Vine random age failed",error);}}
-    private static MethodHandle spread(){try{return MethodHandles.publicLookup().findStatic(Class.forName("org.bukkit.craftbukkit.event.CraftEventFactory"),"handleBlockSpreadEvent",MethodType.methodType(boolean.class,Class.forName("net.minecraft.world.level.LevelAccessor"),Class.forName("net.minecraft.core.BlockPos"),Class.forName("net.minecraft.core.BlockPos"),Class.forName("net.minecraft.world.level.block.state.BlockState"),int.class)).asType(MethodType.methodType(boolean.class,Object.class,Object.class,Object.class,Object.class,int.class));}catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
+    private static int age(Object level){return ((LevelAccessor)level).getRandom().nextInt(25);}
     public static FruitVineBehavior from(ImmutableBlockState state){return state==null?null:state.behavior().getFirst(FruitVineBehavior.class);}
     private static Object relative(Object pos,Direction direction){return BlockPosProxy.INSTANCE.relative(pos,DirectionUtils.toNMSDirection(direction));}
     private static boolean berry(ImmutableBlockState state){return state.get(state.<Boolean>getProperty("berries"));}
@@ -71,12 +67,12 @@ public class FruitVineBehavior extends AbstractCanSurviveBlockBehavior implement
     @Override public boolean canRandomlyTick(ImmutableBlockState state){return head&&state.get(state.<Integer>getProperty("age"))<25;}
     @Override public void randomTick(Object block,Object[] args){
         var state=BlockStateUtils.getNullableCustomBlockState(args[0]);if(from(state)!=this||!canRandomlyTick(state)||!ready(args[1],args[2],state))return;
-        try{
-            if((double)DOUBLE.invokeExact(args[3])>=.1)return;
-            Object target=relative(args[2],profile.growth);if(!known(location(args[1],target))||!BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.isAir(BlockGetterProxy.INSTANCE.getBlockState(args[1],target)))return;
-            boolean fruit=profile.cave?(float)FLOAT.invokeExact(LevelAccessorProxy.INSTANCE.getRandom(args[1]))<.11f:berry(state);var next=berries(state,fruit).with(state.<Integer>getProperty("age"),state.get(state.<Integer>getProperty("age"))+1);
-            if(!(boolean)SPREAD.invokeExact(args[1],args[2],target,next.customBlockState().minecraftState(),UpdateFlags.UPDATE_ALL))return;
-        }catch(Throwable error){throw new IllegalStateException("Fruit vine native random growth failed",error);}
+        if(((RandomSource)args[3]).nextDouble()>=0.1)return;
+        Object target=relative(args[2],profile.growth);if(!known(location(args[1],target))||!BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.isAir(BlockGetterProxy.INSTANCE.getBlockState(args[1],target)))return;
+        LevelAccessor level=(LevelAccessor)args[1];
+        boolean fruit=profile.cave?level.getRandom().nextFloat()<0.11f:berry(state);
+        var next=berries(state,fruit).with(state.<Integer>getProperty("age"),state.get(state.<Integer>getProperty("age"))+1);
+        CraftEventFactory.handleBlockSpreadEvent(level,(BlockPos)args[2],(BlockPos)target,(BlockState)next.customBlockState().minecraftState(),UpdateFlags.UPDATE_ALL);
     }
     @Override public boolean isValidBonemealTarget(Object block,Object[] args){var state=BlockStateUtils.getNullableCustomBlockState(args[2]);return from(state)==this&&(!profile.cave||!berry(state));}
     @Override public boolean isBonemealSuccess(Object block,Object[] args){return true;}
@@ -94,10 +90,12 @@ public class FruitVineBehavior extends AbstractCanSurviveBlockBehavior implement
     @Override public boolean canUseOnBlockIfSecondaryUseActive(UseOnContext context,ImmutableBlockState state){return head&&canRandomlyTick(state)&&context.getItem().id().asString().equals("minecraft:shears");}
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
         if(context.getPlayer()==null)return InteractionResult.PASS;
-        var actor=(Player)context.getPlayer().platformPlayer();Object level=context.getLevel().minecraftWorld(),pos=LocationUtils.toBlockPos(context.getClickedPos());
-        if(!Bukkit.isOwnedByCurrentRegion(actor)||!ready(level,pos,state)||actor.isDead()||!actor.isValid()||actor.getGameMode()==GameMode.SPECTATOR)return InteractionResult.FAIL;
-        var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;
-        var at=location(level,pos);var before=actor.getLocation();var held=actor.getInventory().getItem(slot).clone();
+        Player actor=(Player)context.getPlayer().platformPlayer();
+        Object level=context.getLevel().minecraftWorld(),pos=LocationUtils.toBlockPos(context.getClickedPos());
+        Location at=location(level,pos);
+        if(!isActorReady(actor,at)||!ready(level,pos,state))return InteractionResult.FAIL;
+        EquipmentSlot slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;
+        Location before=actor.getLocation();ItemStack held=actor.getInventory().getItem(slot).clone();
         boolean secondary=actor.isSneaking()&&(!actor.getInventory().getItemInMainHand().isEmpty()||!actor.getInventory().getItemInOffHand().isEmpty());
         boolean shear=head&&SourceItems.id(held).equals("minecraft:shears")&&canRandomlyTick(state)&&(secondary||context.getHand()==InteractionHand.OFF_HAND||!berry(state));
         if(!shear&&(context.getHand()!=InteractionHand.MAIN_HAND||secondary))return InteractionResult.PASS;
@@ -120,6 +118,22 @@ public class FruitVineBehavior extends AbstractCanSurviveBlockBehavior implement
         }
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
-    private static boolean same(Player actor,Location at,Location before,ItemStack held,EquipmentSlot slot,ImmutableBlockState state){return Bukkit.isOwnedByCurrentRegion(actor)&&known(at)&&actor.isValid()&&!actor.isDead()&&actor.getGameMode()!=GameMode.SPECTATOR&&actor.getWorld()==at.getWorld()&&actor.getLocation().distanceSquared(before)==0&&actor.getInventory().getItem(slot).equals(held)&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==state;}
+
+    private static boolean isActorReady(Player actor, Location at) {
+        return Bukkit.isOwnedByCurrentRegion(actor)
+                && known(at)
+                && actor.isValid()
+                && !actor.isDead()
+                && actor.getGameMode() != GameMode.SPECTATOR
+                && actor.getWorld() == at.getWorld();
+    }
+
+    private static boolean same(Player actor, Location at, Location before, ItemStack held, EquipmentSlot slot, ImmutableBlockState state) {
+        return isActorReady(actor, at)
+                && actor.getLocation().distanceSquared(before) == 0
+                && actor.getInventory().getItem(slot).equals(held)
+                && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state;
+    }
+
     @Override public InteractionResult useWithoutItem(UseOnContext context,ImmutableBlockState state){return useOnBlock(context,state);}
 }

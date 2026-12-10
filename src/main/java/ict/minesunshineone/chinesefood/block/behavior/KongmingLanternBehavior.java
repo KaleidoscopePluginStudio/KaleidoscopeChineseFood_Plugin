@@ -12,19 +12,77 @@ import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 
 public final class KongmingLanternBehavior extends BukkitBlockBehavior {
-    private final JavaPlugin plugin;private final KongmingLanterns lanterns;
-    public KongmingLanternBehavior(BlockDefinition block,JavaPlugin plugin,KongmingLanterns lanterns){super(block);this.plugin=plugin;this.lanterns=lanterns;}
-    @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
-        if(!plugin.isEnabled()||context.getPlayer()==null)return InteractionResult.FAIL;var actor=(Player)context.getPlayer().platformPlayer();var pos=context.getClickedPos();var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
-        if(!KongmingLanterns.known(at)||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR||actor.getWorld()!=at.getWorld()||actor.getLocation().distanceSquared(at.clone().add(.5,.5,.5))>64)return InteractionResult.FAIL;
-        var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;var held=actor.getInventory().getItem(slot).clone();if(held.getType()!=Material.FLINT_AND_STEEL)return InteractionResult.PASS;
-        if(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.BREAK,at))return InteractionResult.FAIL;
-        var lantern=lanterns.spawn(at.clone().add(.5,.5,.5),new Vector(),actor.getUniqueId());if(lantern==null)return InteractionResult.FAIL;
-        if(!plugin.isEnabled()||!KongmingLanterns.known(at)||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getWorld()!=at.getWorld()||!actor.getInventory().getItem(slot).equals(held)||CraftEngineBlocks.getCustomBlockState(at.getBlock())!=state||!LanternNative.remove(at)){lantern.remove();return InteractionResult.FAIL;}
-        if(actor.getGameMode()!=GameMode.CREATIVE)actor.damageItemStack(slot,1);LanternNative.launchSound(at);return InteractionResult.SUCCESS_AND_CANCEL;
+    private final JavaPlugin plugin;
+    private final KongmingLanterns lanterns;
+
+    public KongmingLanternBehavior(BlockDefinition block, JavaPlugin plugin, KongmingLanterns lanterns) {
+        super(block);
+        this.plugin = plugin;
+        this.lanterns = lanterns;
+    }
+
+    @Override
+    public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
+        if (context.getPlayer() == null) {
+            return InteractionResult.FAIL;
+        }
+        Player actor = (Player) context.getPlayer().platformPlayer();
+        var pos = context.getClickedPos();
+        Location at = new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z());
+        if (!canIgnite(actor, at)) {
+            return InteractionResult.FAIL;
+        }
+        EquipmentSlot slot = context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
+        ItemStack held = actor.getInventory().getItem(slot).clone();
+        if (held.getType() != Material.FLINT_AND_STEEL) {
+            return InteractionResult.PASS;
+        }
+        if (!hasPermissions(actor, at)) {
+            return InteractionResult.FAIL;
+        }
+        var lantern = this.lanterns.spawn(at.clone().add(0.5, 0.5, 0.5), new Vector(), actor.getUniqueId());
+        if (lantern == null) {
+            return InteractionResult.FAIL;
+        }
+        if (!canCommitLaunch(actor, at, slot, held, state) || !LanternNative.remove(at)) {
+            lantern.remove();
+            return InteractionResult.FAIL;
+        }
+        if (actor.getGameMode() != GameMode.CREATIVE) {
+            actor.damageItemStack(slot, 1);
+        }
+        LanternNative.launchSound(at);
+        return InteractionResult.SUCCESS_AND_CANCEL;
+    }
+
+    private boolean isActorReady(Player actor, Location at) {
+        return this.plugin.isEnabled()
+                && KongmingLanterns.known(at)
+                && Bukkit.isOwnedByCurrentRegion(actor)
+                && actor.isValid()
+                && !actor.isDead()
+                && actor.getWorld() == at.getWorld();
+    }
+
+    private boolean canIgnite(Player actor, Location at) {
+        return isActorReady(actor, at)
+                && actor.getGameMode() != GameMode.SPECTATOR
+                && actor.getLocation().distanceSquared(at.clone().add(0.5, 0.5, 0.5)) <= 64;
+    }
+
+    private boolean hasPermissions(Player actor, Location at) {
+        var antiGrief = BukkitCraftEngine.instance().antiGriefProvider();
+        return antiGrief.test(actor, Flag.INTERACT, at) && antiGrief.test(actor, Flag.BREAK, at);
+    }
+
+    private boolean canCommitLaunch(Player actor, Location at, EquipmentSlot slot, ItemStack held, ImmutableBlockState state) {
+        return isActorReady(actor, at)
+                && actor.getInventory().getItem(slot).equals(held)
+                && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state;
     }
 }

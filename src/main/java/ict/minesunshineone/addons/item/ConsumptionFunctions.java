@@ -12,8 +12,21 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Method;
+
 /** Same CE consume context as its player listener, with ENTITY fallback for non-player consumers. */
 public final class ConsumptionFunctions {
+    private static final ClassValue<Method> NESTED_HANDLER = new ClassValue<>() {
+        @Override
+        protected Method computeValue(Class<?> type) {
+            try {
+                return type.getMethod("ictNestedFoodHandler");
+            } catch (NoSuchMethodException unrelated) {
+                return null;
+            }
+        }
+    };
+
     private ConsumptionFunctions() { }
     public static boolean run(LivingEntity target, ItemStack food) {
         var item = ItemStackUtils.wrap(food.clone());
@@ -32,13 +45,14 @@ public final class ConsumptionFunctions {
     }
     @SuppressWarnings("unchecked")
     public static void nestedProfiles(LivingEntity target, ItemStack food) {
-        for (var plugin : org.bukkit.Bukkit.getPluginManager().getPlugins()) {
+        for (org.bukkit.plugin.Plugin plugin : org.bukkit.Bukkit.getPluginManager().getPlugins()) {
             if (!plugin.isEnabled() || !plugin.getName().startsWith("Kaleidoscope")) continue;
+            Method method = NESTED_HANDLER.get(plugin.getClass());
+            if (method == null) continue;
             try {
-                var handler = plugin.getClass().getMethod("ictNestedFoodHandler").invoke(plugin);
+                Object handler = method.invoke(plugin);
                 if (handler instanceof java.util.function.BiConsumer<?, ?>) ((java.util.function.BiConsumer<LivingEntity, ItemStack>) handler).accept(target, food);
-            } catch (NoSuchMethodException unrelated) { }
-            catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot dispatch nested food to " + plugin.getName(), error); }
+            } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot dispatch nested food to " + plugin.getName(), error); }
         }
     }
 }

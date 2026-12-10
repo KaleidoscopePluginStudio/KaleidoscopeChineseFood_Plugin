@@ -37,13 +37,45 @@ public final class SaltBehavior extends BukkitBlockBehavior {
         var actor=(Player)context.getPlayer().platformPlayer();var pos=context.getClickedPos();var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
         if(!Bukkit.isOwnedByCurrentRegion(actor)||!Bukkit.isOwnedByCurrentRegion(at))return InteractionResult.FAIL;
         if(!actor.getInventory().getItemInMainHand().isEmpty())return InteractionResult.PASS;
-        if(!ready(actor,at,state)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!ready(actor,at,state))return InteractionResult.FAIL;
-        var item=SourceItems.create(ITEM,1);if(item==null)return InteractionResult.FAIL;
-        int count=state.get(state.<Integer>getProperty("stack_count"));var next=count==0?null:state.with(state.<Integer>getProperty("stack_count"),count-1);
-        if(!(next==null?CraftEngineBlocks.remove(at.getBlock()):CraftEngineBlocks.place(at,next,false)))return InteractionResult.FAIL;
-        if(!ready(actor,at,next)){if(Bukkit.isOwnedByCurrentRegion(at)&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==next&&(next!=null||at.getBlock().getType().isAir()))CraftEngineBlocks.place(at,state,false);return InteractionResult.FAIL;}
-        actor.getInventory().addItem(item).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));
-        at.getWorld().playSound(at,Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM,SoundCategory.BLOCKS,.9f,1);return InteractionResult.SUCCESS_AND_CANCEL;
+        if (!ready(actor, at, state)) return InteractionResult.FAIL;
+        if (!BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, at) || !ready(actor, at, state)) {
+            return InteractionResult.FAIL;
+        }
+        var item = SourceItems.create(ITEM, 1);
+        if (item == null) return InteractionResult.FAIL;
+        int count = state.get(state.<Integer>getProperty("stack_count"));
+        ImmutableBlockState next = count == 0 ? null : state.with(state.<Integer>getProperty("stack_count"), count - 1);
+        if (!(next == null ? CraftEngineBlocks.remove(at.getBlock()) : CraftEngineBlocks.place(at, next, false))) {
+            return InteractionResult.FAIL;
+        }
+        if (!ready(actor, at, next)) {
+            if (Bukkit.isOwnedByCurrentRegion(at) && matchesBlockState(at, next)) {
+                CraftEngineBlocks.place(at, state, false);
+            }
+            return InteractionResult.FAIL;
+        }
+        actor.getInventory().addItem(item).values().forEach(left -> actor.getWorld().dropItem(actor.getLocation(), left));
+        at.getWorld().playSound(at, Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, SoundCategory.BLOCKS, 0.9f, 1);
+        return InteractionResult.SUCCESS_AND_CANCEL;
     }
-    private boolean ready(Player actor,Location at,ImmutableBlockState state){return Bukkit.isOwnedByCurrentRegion(actor)&&Bukkit.isOwnedByCurrentRegion(at)&&actor.isValid()&&!actor.isDead()&&actor.getGameMode()!=GameMode.SPECTATOR&&actor.getWorld()==at.getWorld()&&actor.getInventory().getItemInMainHand().isEmpty()&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==state&&(state!=null||at.getBlock().getType().isAir());}
+
+    private boolean isOwnedActor(Player actor, Location at) {
+        return Bukkit.isOwnedByCurrentRegion(actor)
+                && Bukkit.isOwnedByCurrentRegion(at)
+                && actor.isValid()
+                && !actor.isDead()
+                && actor.getGameMode() != GameMode.SPECTATOR
+                && actor.getWorld() == at.getWorld();
+    }
+
+    private boolean matchesBlockState(Location at, ImmutableBlockState state) {
+        return CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state
+                && (state != null || at.getBlock().getType().isAir());
+    }
+
+    private boolean ready(Player actor, Location at, ImmutableBlockState state) {
+        return isOwnedActor(actor, at)
+                && actor.getInventory().getItemInMainHand().isEmpty()
+                && matchesBlockState(at, state);
+    }
 }

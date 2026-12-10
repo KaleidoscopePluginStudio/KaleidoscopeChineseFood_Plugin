@@ -43,7 +43,7 @@ public final class StrawBedSleep implements Listener,AutoCloseable {
         if(pending.get()!=null||player.isSleeping()||!StrawBedStructure.intact(at,state)||!allowed(player,at))return InteractionResult.FAIL;
         var head=StrawBedStructure.head(state)?at:StrawBedStructure.other(at,state);var headState=StrawBedStructure.state(head);var foot=StrawBedStructure.other(head,headState);
         if(!allowed(player,head)||!allowed(player,foot))return InteractionResult.FAIL;
-        Object level=BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();Object pos=LocationUtils.toBlockPos(new BlockPos(head.getBlockX(),head.getBlockY(),head.getBlockZ()));Object rule=Native.rule(level,pos);
+        Object level=BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();Object pos=LocationUtils.toBlockPos(new BlockPos(head.getBlockX(),head.getBlockY(),head.getBlockZ()));var rule=Native.rule(level,pos);
         if(Native.destroyOnUse(rule)){StrawBedStructure.consume(head);return InteractionResult.SUCCESS_AND_CANCEL;}
         if(headState.get(headState.<Boolean>getProperty("occupied"))){
             boolean live=occupiedBeds.containsKey(key(head));
@@ -53,7 +53,7 @@ public final class StrawBedSleep implements Listener,AutoCloseable {
         }
         var session=new Session(player.getUniqueId(),head.clone(),StrawBedStructure.facing(headState),player.getLocation());pending.set(session);
         try{
-            Object result=Native.sleep(rawPlayer,session.facing,level,pos,rule);
+            var result=Native.sleep(rawPlayer,session.facing,level,pos,rule);
             if(!Native.succeeded(result)){if(forget(session.player)!=null)occupied(head,false);Component message=Native.message(result);if(message!=null)player.sendActionBar(message);}
         }finally{pending.remove();}
         return InteractionResult.SUCCESS_AND_CANCEL;
@@ -110,32 +110,85 @@ public final class StrawBedSleep implements Listener,AutoCloseable {
     private Session forget(UUID player){var session=active.remove(player);if(session!=null)occupiedBeds.remove(key(session.head),session);return session;}
     @Override public void close(){closed=true;active.clear();occupiedBeds.clear();breaks.clear();pending.remove();}
     private static final class Native {
-        private static final Object BED=BlockStateUtils.getBlockOwner(BlockStateUtils.blockDataToBlockState(Bukkit.createBlockData("minecraft:brown_bed")));
-        private static final Map<Direction,Object> STATES=new EnumMap<>(Direction.class);
-        private static final MethodHandle RULE,SLEEP,DESTROY,CAN_SLEEP,LEFT,RIGHT,POS,SET_BED,WAKE,SYNC,MESSAGE,ADVENTURE;
-        private static final Object SLEEPING;
-        static{try{
-            var lookup=MethodHandles.lookup();Class<?> level=Class.forName("net.minecraft.world.level.Level"),position=Class.forName("net.minecraft.core.BlockPos"),block=Class.forName("net.minecraft.world.level.block.AbstractBedBlock"),state=Class.forName("net.minecraft.world.level.block.state.BlockState"),rule=Class.forName("net.minecraft.world.attribute.BedRule"),player=Class.forName("net.minecraft.server.level.ServerPlayer"),living=Class.forName("net.minecraft.world.entity.LivingEntity"),entity=Class.forName("net.minecraft.world.entity.Entity"),either=Class.forName("com.mojang.datafixers.util.Either");
-            RULE=lookup.findVirtual(block,"getBedRule",MethodType.methodType(rule,level,position)).asType(MethodType.methodType(Object.class,Object.class,Object.class,Object.class));
-            SLEEP=lookup.findVirtual(player,"startSleepInBed",MethodType.methodType(either,block,state,rule,position,boolean.class)).asType(MethodType.methodType(Object.class,Object.class,Object.class,Object.class,Object.class,Object.class,boolean.class));
-            DESTROY=lookup.findVirtual(rule,"destroyOnUse",MethodType.methodType(boolean.class)).asType(MethodType.methodType(boolean.class,Object.class));CAN_SLEEP=lookup.findVirtual(rule,"canSleep",MethodType.methodType(boolean.class,level)).asType(MethodType.methodType(boolean.class,Object.class,Object.class));
-            LEFT=lookup.findVirtual(either,"left",MethodType.methodType(Optional.class)).asType(MethodType.methodType(Optional.class,Object.class));RIGHT=lookup.findVirtual(either,"right",MethodType.methodType(Optional.class)).asType(MethodType.methodType(Optional.class,Object.class));
-            Class<?> text=Class.forName("net.minecraft.network.chat.Component"),problem=Class.forName("net.minecraft.world.entity.player.Player$BedSleepingProblem");
-            MESSAGE=lookup.findVirtual(problem,"message",MethodType.methodType(text)).asType(MethodType.methodType(Object.class,Object.class));ADVENTURE=lookup.findStatic(Class.forName("io.papermc.paper.adventure.PaperAdventure"),"asAdventure",MethodType.methodType(Component.class,text)).asType(MethodType.methodType(Component.class,Object.class));
-            POS=MethodHandles.privateLookupIn(living,lookup).findVirtual(living,"setPosToBed",MethodType.methodType(void.class,double.class,position)).asType(MethodType.methodType(void.class,Object.class,double.class,Object.class));SET_BED=lookup.findVirtual(living,"setSleepingPos",MethodType.methodType(void.class,position)).asType(MethodType.methodType(void.class,Object.class,Object.class));
-            WAKE=lookup.findVirtual(player,"stopSleepInBed",MethodType.methodType(void.class,boolean.class,boolean.class)).asType(MethodType.methodType(void.class,Object.class,boolean.class,boolean.class));SYNC=lookup.findSetter(entity,"needsSync",boolean.class).asType(MethodType.methodType(void.class,Object.class,boolean.class));SLEEPING=Class.forName("net.minecraft.world.entity.Pose").getField("SLEEPING").get(null);
-            for(var facing:List.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST))STATES.put(facing,BlockStateUtils.blockDataToBlockState(Bukkit.createBlockData("minecraft:brown_bed[facing="+facing.name().toLowerCase(Locale.ROOT)+",part=head,occupied=false]")));
-        }catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-        static Object rule(Object level,Object pos){try{return (Object)RULE.invokeExact(BED,level,pos);}catch(Throwable error){throw new IllegalStateException(error);}}
-        static boolean destroyOnUse(Object rule){try{return (boolean)DESTROY.invokeExact(rule);}catch(Throwable error){throw new IllegalStateException(error);}}
-        static boolean canSleep(Object rule,Object level){try{return (boolean)CAN_SLEEP.invokeExact(rule,level);}catch(Throwable error){throw new IllegalStateException(error);}}
-        static Object sleep(Object actor,Direction facing,Object level,Object pos,Object rule){try{return (Object)SLEEP.invokeExact(actor,BED,STATES.get(facing),rule,pos,false);}catch(Throwable error){throw new IllegalStateException("Native straw-bed sleep failed",error);}}
-        static boolean succeeded(Object result){try{return ((Optional<?>)RIGHT.invokeExact(result)).isPresent();}catch(Throwable error){throw new IllegalStateException(error);}}
-        static Component message(Object result){try{Object problem=((Optional<?>)LEFT.invokeExact(result)).orElse(null);if(problem==null)return null;Object text=(Object)MESSAGE.invokeExact(problem);return text==null?null:(Component)ADVENTURE.invokeExact(text);}catch(Throwable error){throw new IllegalStateException(error);}}
-        static void begin(Object raw,Object pos){try{
-            var actor=(Player)EntityProxy.INSTANCE.getBukkitEntity(raw);if(actor.isInsideVehicle())actor.leaveVehicle();POS.invokeExact(raw,.25d,pos);EntityProxy.INSTANCE.setPose(raw,SLEEPING);SET_BED.invokeExact(raw,pos);EntityProxy.INSTANCE.setDeltaMovement(raw,Vec3Proxy.INSTANCE.newInstance(0,0,0));SYNC.invokeExact(raw,true);
-        }catch(Throwable error){throw new IllegalStateException("Cannot start CE straw-bed pose",error);}}
-        static void position(Object raw,Object pos){try{POS.invokeExact(raw,.25d,pos);}catch(Throwable error){throw new IllegalStateException(error);}}
-        static void wake(Object raw){try{WAKE.invokeExact(raw,true,true);}catch(Throwable error){throw new IllegalStateException(error);}}
+        private static final net.minecraft.world.level.block.AbstractBedBlock BED =
+                (net.minecraft.world.level.block.AbstractBedBlock) BlockStateUtils.getBlockOwner(
+                        BlockStateUtils.blockDataToBlockState(Bukkit.createBlockData("minecraft:brown_bed")));
+        private static final Map<Direction, net.minecraft.world.level.block.state.BlockState> STATES = new EnumMap<>(Direction.class);
+        private static final MethodHandle POS;
+
+        static {
+            try {
+                MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(net.minecraft.world.entity.LivingEntity.class, MethodHandles.lookup());
+                POS = lookup.findVirtual(net.minecraft.world.entity.LivingEntity.class, "setPosToBed",
+                        MethodType.methodType(void.class, double.class, net.minecraft.core.BlockPos.class));
+                for (Direction facing : List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
+                    STATES.put(facing, (net.minecraft.world.level.block.state.BlockState) BlockStateUtils.blockDataToBlockState(
+                            Bukkit.createBlockData("minecraft:brown_bed[facing=" + facing.name().toLowerCase(Locale.ROOT) + ",part=head,occupied=false]")));
+                }
+            } catch (ReflectiveOperationException error) {
+                throw new ExceptionInInitializerError(error);
+            }
+        }
+
+        static net.minecraft.world.attribute.BedRule rule(Object level, Object pos) {
+            return BED.getBedRule((net.minecraft.world.level.Level) level, (net.minecraft.core.BlockPos) pos);
+        }
+
+        static boolean destroyOnUse(net.minecraft.world.attribute.BedRule rule) {
+            return rule.destroyOnUse();
+        }
+
+        static boolean canSleep(net.minecraft.world.attribute.BedRule rule, Object level) {
+            return rule.canSleep((net.minecraft.world.level.Level) level);
+        }
+
+        static com.mojang.datafixers.util.Either<net.minecraft.world.entity.player.Player.BedSleepingProblem, net.minecraft.util.Unit> sleep(
+                Object actor, Direction facing, Object level, Object pos, net.minecraft.world.attribute.BedRule rule) {
+            return ((net.minecraft.server.level.ServerPlayer) actor).startSleepInBed(
+                    BED, STATES.get(facing), rule, (net.minecraft.core.BlockPos) pos, false);
+        }
+
+        static boolean succeeded(com.mojang.datafixers.util.Either<net.minecraft.world.entity.player.Player.BedSleepingProblem, net.minecraft.util.Unit> result) {
+            return result.right().isPresent();
+        }
+
+        static Component message(com.mojang.datafixers.util.Either<net.minecraft.world.entity.player.Player.BedSleepingProblem, net.minecraft.util.Unit> result) {
+            net.minecraft.world.entity.player.Player.BedSleepingProblem problem = result.left().orElse(null);
+            if (problem == null) {
+                return null;
+            }
+            net.minecraft.network.chat.Component text = problem.message();
+            return text == null ? null : io.papermc.paper.adventure.PaperAdventure.asAdventure(text);
+        }
+
+        static void begin(Object raw, Object pos) {
+            try {
+                net.minecraft.world.entity.LivingEntity living = (net.minecraft.world.entity.LivingEntity) raw;
+                Player actor = (Player) living.getBukkitEntity();
+                if (actor.isInsideVehicle()) {
+                    actor.leaveVehicle();
+                }
+                net.minecraft.core.BlockPos blockPos = (net.minecraft.core.BlockPos) pos;
+                POS.invokeExact(living, 0.25d, blockPos);
+                living.setPose(net.minecraft.world.entity.Pose.SLEEPING);
+                living.setSleepingPos(blockPos);
+                living.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                living.needsSync = true;
+            } catch (Throwable error) {
+                throw new IllegalStateException("Cannot start CE straw-bed pose", error);
+            }
+        }
+
+        static void position(Object raw, Object pos) {
+            try {
+                POS.invokeExact((net.minecraft.world.entity.LivingEntity) raw, 0.25d, (net.minecraft.core.BlockPos) pos);
+            } catch (Throwable error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        static void wake(Object raw) {
+            ((net.minecraft.server.level.ServerPlayer) raw).stopSleepInBed(true, true);
+        }
     }
 }

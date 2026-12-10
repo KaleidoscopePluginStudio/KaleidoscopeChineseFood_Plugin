@@ -1,6 +1,11 @@
 package ict.minesunshineone.chinesefood.item;
 
 import ict.minesunshineone.chinesefood.block.*;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.item.behavior.BlockItemBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -17,24 +22,14 @@ import net.momirealms.craftengine.proxy.minecraft.world.level.CollisionGetterPro
 import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.CollisionContextProxy;
 import org.bukkit.*;
 import org.bukkit.block.BlockState;
-import java.lang.reflect.Method;
 import java.util.*;
 
 public final class BambooTableItemBehavior extends BlockItemBehavior {
     private record Placement(BlockPlaceContext context, org.bukkit.inventory.ItemStack held, Location playerLocation) { }
     private static final ThreadLocal<Placement> ACTIVE = new ThreadLocal<>();
     private static final class Rejected extends RuntimeException { }
-    private final Method border, within, mayUse;
-    private final Object up;
     public BambooTableItemBehavior() {
         super(Key.of(BambooTableStructure.ID));
-        try {
-            Class<?> pos = Class.forName("net.minecraft.core.BlockPos"), direction = Class.forName("net.minecraft.core.Direction");
-            border = Class.forName("net.minecraft.world.level.Level").getMethod("getWorldBorder");
-            within = Class.forName("net.minecraft.world.level.border.WorldBorder").getMethod("isWithinBounds", pos);
-            mayUse = Class.forName("net.minecraft.world.entity.player.Player").getMethod("mayUseItemAt", pos, direction, Class.forName("net.minecraft.world.item.ItemStack"));
-            up = direction.getField("UP").get(null);
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Table placement API changed", error); }
     }
     @Override public InteractionResult place(BlockPlaceContext context) {
         var pos = context.getClickedPos(); var anchor = new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z());
@@ -68,20 +63,20 @@ public final class BambooTableItemBehavior extends BlockItemBehavior {
                     || player.getItemInHand(context.getHand()).minecraftItem() != context.getItem().minecraftItem()
                     || !ItemStackUtils.getBukkitStack(context.getItem().minecraftItem()).equals(active.held())) return false;
         }
-        try {
-            Object level = context.getLevel().minecraftWorld(), bounds = border.invoke(level);
-            for (String part : BambooTableRules.PARTS) {
-                if (player != null && (!Bukkit.isOwnedByCurrentRegion((org.bukkit.entity.Player) player.platformPlayer())
-                        || ((org.bukkit.entity.Player) player.platformPlayer()).getWorld() != anchor.getWorld())) return false;
-                var target = BambooTableStructure.part(anchor, state, part); if (!BambooTableStructure.known(target)) return false;
-                var pos = new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ()); Object rawPos = LocationUtils.toBlockPos(pos);
-                if (!(boolean) within.invoke(bounds, rawPos) || !context.getLevel().getBlock(pos).canBeReplaced(context)
-                        || !CollisionGetterProxy.INSTANCE.isUnobstructed(level, state.with(state.<String>getProperty("part"), part).customBlockState().minecraftState(), rawPos, CollisionContextProxy.INSTANCE.empty())) return false;
-                if (player != null && (!(boolean) mayUse.invoke(player.minecraftPlayer(), rawPos, up, context.getItem().minecraftItem())
-                        || permissions && !BukkitCraftEngine.instance().antiGriefProvider().test((org.bukkit.entity.Player) player.platformPlayer(), Flag.PLACE, target))) return false;
-            }
-            return true;
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot check table placement", error); }
+        Level level = (Level) context.getLevel().minecraftWorld();
+        WorldBorder bounds = level.getWorldBorder();
+        for (String part : BambooTableRules.PARTS) {
+            if (player != null && (!Bukkit.isOwnedByCurrentRegion((org.bukkit.entity.Player) player.platformPlayer())
+                    || ((org.bukkit.entity.Player) player.platformPlayer()).getWorld() != anchor.getWorld())) return false;
+            var target = BambooTableStructure.part(anchor, state, part); if (!BambooTableStructure.known(target)) return false;
+            var pos = new BlockPos(target.getBlockX(), target.getBlockY(), target.getBlockZ());
+            net.minecraft.core.BlockPos rawPos = (net.minecraft.core.BlockPos) LocationUtils.toBlockPos(pos);
+            if (!bounds.isWithinBounds(rawPos) || !context.getLevel().getBlock(pos).canBeReplaced(context)
+                    || !CollisionGetterProxy.INSTANCE.isUnobstructed(level, state.with(state.<String>getProperty("part"), part).customBlockState().minecraftState(), rawPos, CollisionContextProxy.INSTANCE.empty())) return false;
+            if (player != null && (!((Player) player.minecraftPlayer()).mayUseItemAt(rawPos, Direction.UP, (ItemStack) context.getItem().minecraftItem())
+                    || permissions && !BukkitCraftEngine.instance().antiGriefProvider().test((org.bukkit.entity.Player) player.platformPlayer(), Flag.PLACE, target))) return false;
+        }
+        return true;
     }
     @Override protected boolean placeBlock(Location anchor, ImmutableBlockState state, List<BlockState> revert) {
         var active = ACTIVE.get(); if (active == null) throw new IllegalStateException("Table placement context is missing");

@@ -1,5 +1,8 @@
 package ict.minesunshineone.addons.block;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
 import net.momirealms.craftengine.bukkit.block.behavior.CropBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.core.block.*;
@@ -11,12 +14,10 @@ import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
 import net.momirealms.craftengine.proxy.minecraft.core.BlockPosProxy;
 import net.momirealms.craftengine.proxy.minecraft.core.Vec3iProxy;
 import net.momirealms.craftengine.proxy.minecraft.core.registries.BuiltInRegistriesProxy;
-import net.momirealms.craftengine.proxy.minecraft.util.RandomSourceProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.BlockProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.StateDefinitionProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.StateHolderProxy;
 import org.bukkit.*;
-import java.lang.invoke.*;
 
 /** Vanilla soil/crowding growth, restricted to loaded cells on the current Folia region. */
 public final class NativeCropGrowth {
@@ -42,36 +43,14 @@ public final class NativeCropGrowth {
             if (neighbor == null || neighbor.owner().value() != definition) continue;
             if (dz == 0) ew = true; else if (dx == 0) ns = true; else diagonal = true;
         }
-        if (randomDraw(args[3], growthBound(soilBonus,ew,ns,diagonal)) == 0)
+        if (((RandomSource) args[3]).nextInt(growthBound(soilBonus, ew, ns, diagonal)) == 0)
             CraftEventFactoryProxy.INSTANCE.handleBlockGrowEvent(args[1],args[2],state.with(age,state.get(age)+1).customBlockState().minecraftState(),UpdateFlags.UPDATE_CLIENTS);
-    }
-    // CropBlock.randomTick draws from the supplied RandomSource, not an unrelated thread RNG.
-    private static int randomDraw(Object source, int bound) {
-        try { return (int) RandomTick.NEXT_INT.invokeExact(source, bound); }
-        catch (Throwable error) { throw new IllegalStateException("Cannot draw from native crop random source", error); }
-    }
-    private static final class RandomTick {
-        static final MethodHandle NEXT_INT;
-        static {
-            try { NEXT_INT = MethodHandles.publicLookup().findVirtual(RandomSourceProxy.CLASS,"nextInt",MethodType.methodType(int.class,int.class))
-                    .asType(MethodType.methodType(int.class,Object.class,int.class)); }
-            catch (ReflectiveOperationException error) { throw new ExceptionInInitializerError(error); }
-        }
     }
     private static final class Soil {
         private static final Object FARMLAND=RegistryUtils.getRegistryValue(BuiltInRegistriesProxy.BLOCK,KeyUtils.toIdentifier(Key.of("minecraft:farmland")));
         private static final Object MOISTURE=StateDefinitionProxy.INSTANCE.getProperty(BlockProxy.INSTANCE.getStateDefinition(FARMLAND),"moisture");
     }
     public static boolean canSeeSky(Object level, Object pos) {
-        try { return (boolean) Light.CAN_SEE_SKY.invokeExact(level,pos); }
-        catch (Throwable error) { throw new IllegalStateException("Cannot read native crop skylight",error); }
-    }
-    private static final class Light {
-        private static final MethodHandle CAN_SEE_SKY;
-        static {
-            try { CAN_SEE_SKY=MethodHandles.publicLookup().findVirtual(Class.forName("net.minecraft.world.level.LevelReader"),"canSeeSky",
-                    MethodType.methodType(boolean.class,Class.forName("net.minecraft.core.BlockPos"))).asType(MethodType.methodType(boolean.class,Object.class,Object.class)); }
-            catch(ReflectiveOperationException error){throw new IllegalStateException("Crop skylight API changed",error);}
-        }
+        return ((LevelReader) level).canSeeSky((BlockPos) pos);
     }
 }

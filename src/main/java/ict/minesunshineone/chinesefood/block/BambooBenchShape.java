@@ -21,14 +21,14 @@ public final class BambooBenchShape implements BlockShape, Listener, AutoCloseab
     private volatile Map<Object, Object> shapes = Map.of();
     private final Map<String, Object> sourceShapes = new HashMap<>();
     public BambooBenchShape() {
-        try {
-            Class<?> voxel = Class.forName("net.minecraft.world.phys.shapes.VoxelShape");
-            var union = Class.forName("net.minecraft.world.phys.shapes.Shapes").getMethod("or", voxel, voxel);
-            for (String facing : List.of("north", "east", "south", "west")) for (int position = 0; position < 4; position++) {
+        for (String facing : List.of("north", "east", "south", "west")) {
+            for (int position = 0; position < 4; position++) {
                 double[][] boxes = BambooBenchRules.boxes(facing, position);
-                sourceShapes.put(facing + position, union.invoke(null, shape(boxes[0]), shape(boxes[1])));
+                sourceShapes.put(facing + position, net.minecraft.world.phys.shapes.Shapes.or(
+                        (net.minecraft.world.phys.shapes.VoxelShape) shape(boxes[0]),
+                        (net.minecraft.world.phys.shapes.VoxelShape) shape(boxes[1])));
             }
-        } catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot build native bench shapes", error); }
+        }
     }
     private static Object shape(double[] b) { return ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(b[0]/16, b[1]/16, b[2]/16, b[3]/16, b[4]/16, b[5]/16)); }
     @EventHandler public void reload(CraftEngineReloadEvent event) { bind(); }

@@ -26,8 +26,6 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
     public static final String ID="kaleidoscope_chinesefood:eggplant_crop", FRUIT="kaleidoscope_chinesefood:eggplant", SEED="kaleidoscope_chinesefood:eggplant_seed";
     private final IntegerProperty age;
     private final CropBlockBehavior bonemeal;
-    private static final Class<?> RAVAGER;
-    static {try{RAVAGER=Class.forName("net.minecraft.world.entity.monster.Ravager");}catch(ClassNotFoundException error){throw new IllegalStateException("Native ravager class changed",error);}}
     public EggplantBehavior(BlockDefinition block,ConfigSection section){super(block);age=(IntegerProperty)block.<Integer>getProperty("age");bonemeal=CropBlockBehavior.FACTORY.create(block,section);}
     public static EggplantBehavior from(ImmutableBlockState state){return state==null?null:state.behavior().getFirst(EggplantBehavior.class);}
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){return state.with(age,0);}
@@ -38,7 +36,7 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
     @Override public boolean isBonemealSuccess(Object block,Object[] args){return true;}
     @Override public void performBonemeal(Object block,Object[] args){bonemeal.performBonemeal(block,args);}
     @Override public void entityInside(Object block,Object[] args){
-        if(!RAVAGER.isInstance(args[3]))return;
+        if(!(args[3] instanceof net.minecraft.world.entity.monster.Ravager))return;
         var actor=EntityProxy.INSTANCE.getBukkitEntity(args[3]);var world=LevelProxy.INSTANCE.getWorld(args[1]);var pos=LocationUtils.fromBlockPos(args[2]);var at=new Location(world,pos.x(),pos.y(),pos.z());
         if(!Bukkit.isOwnedByCurrentRegion(actor)||!Bukkit.isOwnedByCurrentRegion(at)||actor.getWorld()!=world)return;
         var expected=BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);if(from(expected)!=this||CraftEngineBlocks.getCustomBlockState(at.getBlock())!=expected)return;

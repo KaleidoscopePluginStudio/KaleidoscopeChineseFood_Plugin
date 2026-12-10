@@ -24,14 +24,8 @@ import java.lang.invoke.*;
 /** Kitchen PlateBlock semantics; only CE state and actual interactions perform work. */
 public final class ApplePlatterBehavior extends BukkitBlockBehavior implements net.momirealms.craftengine.core.block.behavior.PathFindingBlock {
     public static final String GOLDEN="kaleidoscope_chinesefood:golden_apple_platter",ENCHANTED="kaleidoscope_chinesefood:enchanted_golden_apple_platter";
-    private static final MethodHandle DROP=dropHandle();
     private final String serving;
     public ApplePlatterBehavior(BlockDefinition block,boolean enchanted) { super(block);serving=enchanted?"minecraft:enchanted_golden_apple":"minecraft:golden_apple"; }
-    private static MethodHandle dropHandle() {
-        try{return MethodHandles.publicLookup().findStatic(Class.forName("net.minecraft.world.level.block.Block"),"popResourceFromFace",MethodType.methodType(void.class,
-            Class.forName("net.minecraft.world.level.Level"),Class.forName("net.minecraft.core.BlockPos"),Class.forName("net.minecraft.core.Direction"),Class.forName("net.minecraft.world.item.ItemStack")));}
-        catch(ReflectiveOperationException failure){throw new ExceptionInInitializerError(failure);}
-    }
     public static ApplePlatterBehavior from(ImmutableBlockState state) { return state==null?null:state.behavior().getFirst(ApplePlatterBehavior.class); }
     public static boolean known(Location at) { return at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)&&Bukkit.isOwnedByCurrentRegion(at); }
     @Override public boolean isPathFindable(Object block,Object[] args) { return false; }
@@ -67,8 +61,11 @@ public final class ApplePlatterBehavior extends BukkitBlockBehavior implements n
             if(!CraftEngineBlocks.place(at,state.with(property,count-1),false))return InteractionResult.FAIL;
             if(held.isEmpty())actor.getInventory().addItem(give).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));
             else {
-                try{DROP.invoke(context.getLevel().minecraftWorld(),LocationUtils.toBlockPos(pos),DirectionUtils.toNMSDirection(Direction.UP),ItemStackUtils.wrap(give).minecraftItem());}
-                catch(Throwable failure){throw new IllegalStateException("Cannot eject platter serving",failure);}
+                net.minecraft.world.level.block.Block.popResourceFromFace(
+                        (net.minecraft.world.level.Level) context.getLevel().minecraftWorld(),
+                        (net.minecraft.core.BlockPos) LocationUtils.toBlockPos(pos),
+                        net.minecraft.core.Direction.UP,
+                        (net.minecraft.world.item.ItemStack) ItemStackUtils.wrap(give).minecraftItem());
             }
             at.getWorld().playSound(at,Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM,SoundCategory.BLOCKS,1,1);
         } else {

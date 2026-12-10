@@ -20,7 +20,12 @@ public abstract class BinaryAddonPlugin extends JavaPlugin implements TabComplet
     private DollContent dolls;
     private ict.minesunshineone.addons.loot.LootEquipment lootEquipment;
     private ict.minesunshineone.addons.ui.RecipeGuide recipeGuide;
-    public Object nativeCallback(String name){if(!isEnabled())return null;return name.startsWith("ictDoll")&&dolls!=null?dolls.callback(name):knives!=null?knives.callback(name):null;}
+    public Object nativeCallback(String name){
+        if("ictNativeConsumptionEnter".equals(name))return consumption==null?null:consumption.nativeEnter();
+        if("ictNativeConsumptionDispatcher".equals(name))return consumption==null?null:consumption.nativeDispatcher();
+        if(!isEnabled())return null;
+        return name.startsWith("ictDoll")&&dolls!=null?dolls.callback(name):knives!=null?knives.callback(name):null;
+    }
     private String kitchenExactStatus = "未安装厨房";
     private final List<net.momirealms.craftengine.core.plugin.config.ConfigParser> parsers = new ArrayList<>();
     public LivingEffects effects() { return null; }
@@ -151,7 +156,7 @@ public abstract class BinaryAddonPlugin extends JavaPlugin implements TabComplet
         try {
             if (args.length == 0 || args[0].equals("status")) {
                 long count = CraftEngineItems.loadedItems().keySet().stream().filter(key -> key.namespace().equals(namespace())).count();
-                sender.sendMessage(getName() + " CE物品=" + count + "；实际用途与验收状态见 BINARY_PORT_PLAN.md");
+                sender.sendMessage(getName() + " CE物品=" + count);
                 sender.sendMessage("厨房精确配方：" + kitchenExactStatus);
                 var unresolved = profiles.unresolved();
                 if (!unresolved.isEmpty()) sender.sendMessage("尚无效果提供者：" + String.join(", ", unresolved));

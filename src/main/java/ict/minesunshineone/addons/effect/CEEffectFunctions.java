@@ -10,22 +10,87 @@ import net.momirealms.craftengine.core.plugin.context.parameter.DirectContextPar
 import net.momirealms.craftengine.core.plugin.context.selector.PlayerSelector;
 import net.momirealms.craftengine.core.registry.*;
 import net.momirealms.craftengine.core.util.*;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.LivingEntity;
-import java.util.*;
-import java.util.function.BiFunction;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+
+import java.lang.reflect.Method;
+import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 /** CE function factories also provide a shared ABI between the independent addon JARs. */
 public final class CEEffectFunctions {
+    private static final Set<String> NON_BENEFICIAL_ADDON_EFFECTS = Set.of(
+            "kaleidoscope_grilling:heavy_metal_poisoning",
+            "kaleidoscope_grilling:numb",
+            "kaleidoscope_tavern:slightly_tipsy",
+            "kaleidoscope_world_liquor:explosion"
+    );
+
+    private record FactoryAccess(Method binaryOwner, Method binaryEffectCategory, Method ictEffectOwner, Method ictEffectCategory) { }
+
+    private record ProviderAccess(Method binaryApply, Method binaryActive, Method binaryRemove) { }
+
+    private static final ClassValue<FactoryAccess> FACTORY_ACCESS = new ClassValue<>() {
+        @Override
+        protected FactoryAccess computeValue(Class<?> type) {
+            return new FactoryAccess(
+                    findPublicMethod(type, "binaryOwner"),
+                    findPublicMethod(type, "binaryEffectCategory"),
+                    findPublicMethod(type, "ictEffectOwner"),
+                    findPublicMethod(type, "ictEffectCategory")
+            );
+        }
+    };
+
+    private static final ClassValue<ProviderAccess> PROVIDER_ACCESS = new ClassValue<>() {
+        @Override
+        protected ProviderAccess computeValue(Class<?> type) {
+            return new ProviderAccess(
+                    findPublicMethod(type, "ictBinaryEffectApply"),
+                    findPublicMethod(type, "ictBinaryEffectActive"),
+                    findPublicMethod(type, "ictBinaryEffectRemove")
+            );
+        }
+    };
+
     private CEEffectFunctions() { }
-    public static boolean registered(String id) {
-        var type = BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(Key.of(id)); if (type == null) return false;
+
+    private static Method findPublicMethod(Class<?> type, String name) {
         try {
-            String owner = (String) type.factory().getClass().getMethod("binaryOwner").invoke(type.factory());
-            return callback(owner, "ictBinaryEffectApply") instanceof BiFunction<?, ?, ?>;
-        } catch (NoSuchMethodException legacyProvider) { return true; }
-        catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot resolve custom effect provider", error); }
+            return type.getMethod(name);
+        } catch (NoSuchMethodException missing) {
+            return null;
+        }
+    }
+
+    private static Object invoke(Method method, Object target, String context) {
+        try {
+            return method.invoke(target);
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException(context, error);
+        }
+    }
+
+    public static boolean registered(String id) {
+        CommonFunctionType<?> type = BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(Key.of(id));
+        if (type == null) {
+            return false;
+        }
+        Object factory = type.factory();
+        FactoryAccess access = FACTORY_ACCESS.get(factory.getClass());
+        if (access.binaryOwner != null) {
+            String owner = (String) invoke(access.binaryOwner, factory, "Cannot resolve custom effect provider");
+            return binaryCallback(owner, true, false, false) instanceof BiFunction<?, ?, ?>;
+        }
+        if (access.ictEffectOwner != null) {
+            String owner = (String) invoke(access.ictEffectOwner, factory, "Cannot resolve kaleidoscope effect provider");
+            Plugin plugin = Bukkit.getPluginManager().getPlugin(owner);
+            return plugin != null && plugin.isEnabled();
+        }
+        return true;
     }
 
     @SuppressWarnings("unchecked")
@@ -51,15 +116,30 @@ public final class CEEffectFunctions {
         return type != null && type.factory().create(ConfigSection.ofRoot(Map.of()))
                 .test(context(player));
     }
+
     public static Set<String> beneficialIds() {
         Set<String> ids = new TreeSet<>();
-        for (var type : BuiltInRegistries.COMMON_FUNCTION_TYPE) {
-            try {
-                if (!"beneficial".equals(type.factory().getClass().getMethod("binaryEffectCategory").invoke(type.factory()))) continue;
-                String id = BuiltInRegistries.COMMON_FUNCTION_TYPE.getKey(type).asString();
-                if (registered(id)) ids.add(id);
-            } catch (NoSuchMethodException noCategory) { /* An arbitrary CE function is not a potion effect. */ }
-            catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot read custom effect category", error); }
+        for (CommonFunctionType<?> type : BuiltInRegistries.COMMON_FUNCTION_TYPE) {
+            Object factory = type.factory();
+            FactoryAccess access = FACTORY_ACCESS.get(factory.getClass());
+            Key key = BuiltInRegistries.COMMON_FUNCTION_TYPE.getKey(type);
+            if (key == null) {
+                continue;
+            }
+            String id = key.asString();
+            if (access.binaryEffectCategory != null) {
+                if ("beneficial".equals(invoke(access.binaryEffectCategory, factory, "Cannot read custom effect category"))
+                        && registered(id)) {
+                    ids.add(id);
+                }
+            } else if (access.ictEffectOwner != null) {
+                boolean beneficial = access.ictEffectCategory != null
+                        ? "beneficial".equals(invoke(access.ictEffectCategory, factory, "Cannot read kaleidoscope effect category"))
+                        : !NON_BENEFICIAL_ADDON_EFFECTS.contains(id);
+                if (beneficial && registered(id)) {
+                    ids.add(id);
+                }
+            }
         }
         return Set.copyOf(ids);
     }
@@ -72,35 +152,44 @@ public final class CEEffectFunctions {
         function.run(context(player));
         return true;
     }
+
     @SuppressWarnings("unchecked")
     public static void removeHarmful(LivingEntity actor, String id) {
-        var type = BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(Key.of(id));
+        CommonFunctionType<?> type = BuiltInRegistries.COMMON_FUNCTION_TYPE.getValue(Key.of(id));
         if (type == null) return;
-        try {
-            var factory = type.factory();
-            if (!"harmful".equals(factory.getClass().getMethod("binaryEffectCategory").invoke(factory))) return;
-            String owner = (String) factory.getClass().getMethod("binaryOwner").invoke(factory);
-            var provider = Bukkit.getPluginManager().getPlugin(owner);
-            if (provider == null || !provider.isEnabled()) return;
-            Object handler = provider.getClass().getMethod("ictBinaryEffectRemove").invoke(provider);
-            if (handler instanceof java.util.function.BiConsumer<?, ?>)
-                ((java.util.function.BiConsumer<LivingEntity, String>) handler).accept(actor, id);
-        } catch (NoSuchMethodException unknownProvider) { /* Arbitrary CE functions are not known removable effects. */ }
-        catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot remove declared harmful food effect " + id, error); }
+        Object factory = type.factory();
+        FactoryAccess access = FACTORY_ACCESS.get(factory.getClass());
+        if (access.binaryEffectCategory == null || access.binaryOwner == null) return;
+        if (!"harmful".equals(invoke(access.binaryEffectCategory, factory, "Cannot remove declared harmful food effect " + id))) return;
+        String owner = (String) invoke(access.binaryOwner, factory, "Cannot remove declared harmful food effect " + id);
+        Object handler = binaryCallback(owner, false, false, true);
+        if (handler instanceof BiConsumer<?, ?>) {
+            ((BiConsumer<LivingEntity, String>) handler).accept(actor, id);
+        }
     }
-    private static Object callback(String owner, String method) {
-        var plugin = Bukkit.getPluginManager().getPlugin(owner); if (plugin == null || !plugin.isEnabled()) return null;
-        try { return plugin.getClass().getMethod(method).invoke(plugin); }
-        catch (ReflectiveOperationException error) { throw new IllegalStateException("Cannot call effect provider " + owner, error); }
+
+    private static Object binaryCallback(String owner, boolean apply, boolean active, boolean remove) {
+        Plugin plugin = Bukkit.getPluginManager().getPlugin(owner);
+        if (plugin == null || !plugin.isEnabled()) {
+            return null;
+        }
+        ProviderAccess access = PROVIDER_ACCESS.get(plugin.getClass());
+        Method method = apply ? access.binaryApply : (active ? access.binaryActive : access.binaryRemove);
+        if (method == null) {
+            throw new IllegalStateException("Missing effect provider method on " + owner);
+        }
+        return invoke(method, plugin, "Cannot call effect provider " + owner);
     }
+
     @SuppressWarnings("unchecked")
     public static boolean activeOwner(String owner, LivingEntity target, String id) {
-        Object handler = callback(owner, "ictBinaryEffectActive");
+        Object handler = binaryCallback(owner, false, true, false);
         return handler instanceof BiFunction<?, ?, ?> && ((BiFunction<LivingEntity, String, Boolean>) handler).apply(target, id);
     }
+
     @SuppressWarnings("unchecked")
     private static void applyOwner(String owner, LivingEntity target, String id, int ticks, int amplifier) {
-        Object handler = callback(owner, "ictBinaryEffectApply");
+        Object handler = binaryCallback(owner, true, false, false);
         if (handler instanceof BiFunction<?, ?, ?>) ((BiFunction<LivingEntity, Map<String, Object>, Boolean>) handler).apply(target, Map.of("id", id, "duration", ticks, "amplifier", amplifier));
     }
 

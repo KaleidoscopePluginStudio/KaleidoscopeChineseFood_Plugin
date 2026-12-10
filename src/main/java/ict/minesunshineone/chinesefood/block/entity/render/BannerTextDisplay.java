@@ -18,9 +18,7 @@ import java.lang.invoke.*;
 
 /** One tracked frame per owner; at most thirteen virtual labels, with no server entities or ticker. */
 public final class BannerTextDisplay implements BlockEntityElement {
-    private static final MethodHandle TO_NATIVE=converter();
-    private static MethodHandle converter(){try{return MethodHandles.publicLookup().findStatic(Class.forName("io.papermc.paper.adventure.PaperAdventure"),"asVanilla",MethodType.methodType(Class.forName("net.minecraft.network.chat.Component"),Component.class)).asType(MethodType.methodType(Object.class,Component.class));}catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}}
-    private static Object text(Component text){try{return (Object)TO_NATIVE.invokeExact(text);}catch(Throwable error){throw new IllegalStateException("Cannot encode banner text",error);}}
+    private static Object text(Component text){return io.papermc.paper.adventure.PaperAdventure.asVanilla(text);}
     public record Label(Component text,float x,float y,float z,float yaw,boolean glow){}
     private record Frame(List<Object> packets){}
     private record Viewer(Player player,Frame sent){}

@@ -21,7 +21,7 @@ public final class ChefWorkplaces implements Listener,AutoCloseable {
     public final Function<Object,Boolean> hasCallback=state->states.contains(state)?Boolean.TRUE:null;
     public final BiFunction<Object,Object,Boolean> matchCallback;
     public final Function<Object,Object> statesCallback;
-    public ChefWorkplaces(JavaPlugin plugin){this.plugin=plugin;ChefRegistry.loadExisting();try{stove=Class.forName("net.minecraft.core.Holder").getMethod("value").invoke(ChefRegistry.stove);}catch(ReflectiveOperationException error){throw new IllegalStateException(error);}matchCallback=(type,state)->type==stove?states.contains(state):null;statesCallback=type->type==stove?states:null;hooks=new ChefWorkplaceHooks();}
+    public ChefWorkplaces(JavaPlugin plugin){this.plugin=plugin;ChefRegistry.loadExisting();stove=((net.minecraft.core.Holder<?>)ChefRegistry.stove).value();matchCallback=(type,state)->type==stove?states.contains(state):null;statesCallback=type->type==stove?states:null;hooks=new ChefWorkplaceHooks();}
     @EventHandler public void reload(CraftEngineReloadEvent event){
         Set<Object> next=Collections.newSetFromMap(new IdentityHashMap<>());var kitchen=plugin.getServer().getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
         if(kitchen!=null&&kitchen.isEnabled()){var block=CraftEngineBlocks.byId(Key.of("kaleidoscopecookery:stove"));if(block!=null)for(var state:block.getPossibleStates(new CompoundTag()))next.add(state.customBlockState().minecraftState());}
