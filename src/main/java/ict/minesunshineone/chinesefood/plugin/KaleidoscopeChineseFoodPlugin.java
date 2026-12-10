@@ -68,6 +68,7 @@ public final class KaleidoscopeChineseFoodPlugin extends BinaryAddonPlugin imple
         if("ictStrawBedValid".equals(name))return isEnabled()&&bedSleep!=null&&bedSleep.hasOrientation()?bedValid:null;
         if("ictStrawBedFacing".equals(name))return isEnabled()&&bedSleep!=null&&bedSleep.hasOrientation()?bedFacing:null;
         if("ictStrawBedTick".equals(name))return isEnabled()&&bedSleep!=null&&bedSleep.hasSleepers()?bedTick:null;
+        if("ictMooncakeMoldFinish".equals(name))return ictMooncakeMoldFinish();
         return "ictLavaSwim".equals(name)?ictLavaSwim():nativeCallback(name);
     }
     private ict.minesunshineone.chinesefood.block.StrawBedSleep bedSleep;
