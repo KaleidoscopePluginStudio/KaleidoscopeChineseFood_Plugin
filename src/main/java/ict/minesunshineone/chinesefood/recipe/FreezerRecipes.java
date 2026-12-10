@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.recipe;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
@@ -34,9 +34,9 @@ public final class FreezerRecipes extends IdSectionConfigParser {
         Set<String> inputs = new LinkedHashSet<>(data.getStringList("ingredients")); String result = data.getNonNullIdentifier("result").asString();
         if (inputs.isEmpty()) throw new IllegalArgumentException("Empty freezer input");
         for (String input : inputs) {
-            if (!input.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || SourceItems.create(input, 1) == null) throw new IllegalArgumentException("Unregistered freezer input: " + input);
+            if (!input.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") || Items.create(input, 1) == null) throw new IllegalArgumentException("Unregistered freezer input: " + input);
         }
-        if (SourceItems.create(result, 1) == null) throw new IllegalArgumentException("Unregistered freezer output: " + result);
+        if (Items.create(result, 1) == null) throw new IllegalArgumentException("Unregistered freezer output: " + result);
         int base = data.getInt("base_time", 100); FreezerProgress.required(base, 99);
         if (pending.values().stream().anyMatch(recipe -> recipe.top == top && recipe.inputs.stream().anyMatch(inputs::contains))) throw new IllegalArgumentException("Overlapping freezer recipes");
         pending.put(id, new Recipe(top, Set.copyOf(inputs), result, base));

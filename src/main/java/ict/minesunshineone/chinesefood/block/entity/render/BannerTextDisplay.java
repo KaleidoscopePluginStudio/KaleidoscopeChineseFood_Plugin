@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.block.entity.render;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.momirealms.craftengine.bukkit.entity.data.DisplayData;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
@@ -18,7 +19,7 @@ import java.lang.invoke.*;
 
 /** One tracked frame per owner; at most thirteen virtual labels, with no server entities or ticker. */
 public final class BannerTextDisplay implements BlockEntityElement {
-    private static Object text(Component text){return io.papermc.paper.adventure.PaperAdventure.asVanilla(text);}
+    private static Object text(Component text){return ComponentUtils.jsonToMinecraft(GsonComponentSerializer.gson().serialize(text));}
     public record Label(Component text,float x,float y,float z,float yaw,boolean glow){}
     private record Frame(List<Object> packets){}
     private record Viewer(Player player,Frame sent){}

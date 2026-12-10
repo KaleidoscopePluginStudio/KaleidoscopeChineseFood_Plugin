@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -41,7 +41,7 @@ public final class SaltBehavior extends BukkitBlockBehavior {
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, at) || !ready(actor, at, state)) {
             return InteractionResult.FAIL;
         }
-        var item = SourceItems.create(ITEM, 1);
+        var item = Items.create(ITEM, 1);
         if (item == null) return InteractionResult.FAIL;
         int count = state.get(state.<Integer>getProperty("stack_count"));
         ImmutableBlockState next = count == 0 ? null : state.with(state.<Integer>getProperty("stack_count"), count - 1);

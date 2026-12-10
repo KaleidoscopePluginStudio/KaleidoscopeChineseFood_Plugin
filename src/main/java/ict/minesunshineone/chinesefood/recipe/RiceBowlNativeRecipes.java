@@ -1,34 +1,18 @@
 package ict.minesunshineone.chinesefood.recipe;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.PlacementInfo;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
-import net.minecraft.world.item.crafting.display.RecipeDisplay;
-import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.Level;
+import net.kaleidoscope.lib.compat.RecipeCompat;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
-import net.momirealms.craftengine.bukkit.item.BukkitItemManager;
 import net.momirealms.craftengine.bukkit.item.recipe.BukkitRecipeManager;
-import net.momirealms.craftengine.core.item.Item;
-import net.momirealms.craftengine.core.item.ItemBuildContext;
-import net.momirealms.craftengine.core.item.ItemDefinition;
 import net.momirealms.craftengine.core.item.recipe.Recipe;
-import net.momirealms.craftengine.core.item.recipe.UniqueIdItem;
-import net.momirealms.craftengine.core.item.recipe.remainder.CraftRemainder;
+import net.momirealms.craftengine.core.plugin.CraftEngine;
+import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -40,11 +24,16 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Register the source's special recipe before CE finalizes native crafting and book data. */
 public final class RiceBowlNativeRecipes implements Listener, AutoCloseable {
     private final JavaPlugin plugin;
-    private final Function<Recipe, Object> converter = recipe -> new Special((RiceBowlRecipe) recipe);
+    private final Set<String> registeredIds = ConcurrentHashMap.newKeySet();
+    private final Function<Recipe, Object> converter = recipe -> {
+        RiceBowlRecipe riceBowl = (RiceBowlRecipe) recipe;
+        this.registeredIds.add(riceBowl.id().asString());
+        return RecipeCompat.createSpecialShapeless(riceBowl);
+    };
 
     public RiceBowlNativeRecipes(JavaPlugin plugin) {
         this.plugin = plugin;
-        if (BukkitRecipeManager.RECIPE_GENERATOR.putIfAbsent(RiceBowlRecipe.ID, converter) != null) {
+        if (BukkitRecipeManager.RECIPE_GENERATOR.putIfAbsent(RiceBowlRecipe.ID, this.converter) != null) {
             throw new IllegalStateException("A native converter is already installed for " + RiceBowlRecipe.ID);
         }
     }
@@ -57,17 +46,15 @@ public final class RiceBowlNativeRecipes implements Listener, AutoCloseable {
     @EventHandler(priority = EventPriority.MONITOR)
     public void reloaded(CraftEngineReloadEvent event) {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.getScheduler().run(plugin, ignored -> forgetLegacyEntries(player), null);
+            SafeScheduler.runEntity(this.plugin, player, () -> forgetLegacyEntries(player));
         }
     }
 
     private void forgetLegacyEntries(Player player) {
-        // Existing player saves may contain the exact same keys from the non-special build.
-        // Remove only this plugin's currently installed special recipes on the player's region.
-        var manager = MinecraftServer.getServer().getRecipeManager();
-        for (var known : List.copyOf(player.getDiscoveredRecipes())) {
-            var key = ResourceKey.create(Registries.RECIPE, Identifier.parse(known.toString()));
-            if (manager.byKey(key).map(holder -> holder.value() instanceof Special).orElse(false)) {
+        for (NamespacedKey known : List.copyOf(player.getDiscoveredRecipes())) {
+            String key = known.toString();
+            if (this.registeredIds.contains(key)
+                    || CraftEngine.instance().recipeManager().recipeById(Key.of(key)).orElse(null) instanceof RiceBowlRecipe) {
                 player.undiscoverRecipe(known);
             }
         }
@@ -76,80 +63,7 @@ public final class RiceBowlNativeRecipes implements Listener, AutoCloseable {
     @Override
     public void close() {
         HandlerList.unregisterAll(this);
-        BukkitRecipeManager.RECIPE_GENERATOR.remove(RiceBowlRecipe.ID, converter);
-    }
-
-    private static Ingredient toVisualIngredient(net.momirealms.craftengine.core.item.recipe.Ingredient ingredient) {
-        List<ItemStack> looks = BukkitRecipeManager.getIngredientLooks(ingredient).stream()
-                .map(ItemStack.class::cast)
-                .toList();
-        Ingredient visual = looks.isEmpty() ? null : Ingredient.ofStacks(looks);
-        if (visual != null) {
-            return visual;
-        }
-        return Ingredient.of(ingredient.minecraftItems().stream()
-                .map(key -> (ItemLike) BuiltInRegistries.ITEM.getValue(Identifier.parse(key.key().asString()))));
-    }
-
-    private static List<Ingredient> toMinecraftIngredients(RiceBowlRecipe source) {
-        return source.ingredientsInUse().stream()
-                .map(RiceBowlNativeRecipes::toVisualIngredient)
-                .toList();
-    }
-
-    private static net.momirealms.craftengine.core.item.recipe.input.CraftingInput toCraftEngine(CraftingInput input) {
-        List<ItemStack> stacks = input.items();
-        List<UniqueIdItem> items = new ArrayList<>(stacks.size());
-        for (ItemStack stack : stacks) {
-            items.add(UniqueIdItem.of(BukkitItemManager.instance().wrap(stack)));
-        }
-        return net.momirealms.craftengine.core.item.recipe.input.CraftingInput.of(input.width(), input.height(), items);
-    }
-
-    private static final class Special extends ShapelessRecipe {
-        private final RiceBowlRecipe source;
-
-        Special(RiceBowlRecipe source) {
-            super(new CommonInfo(false),
-                    new CraftingBookInfo(CraftingBookCategory.values()[source.category().ordinal()], source.group()),
-                    ItemStackTemplate.fromNonEmptyStack((ItemStack) source.buildVisualOrActualResult(ItemBuildContext.empty()).minecraftItem()),
-                    toMinecraftIngredients(source));
-            this.source = source;
-        }
-
-        @Override public boolean isSpecial() { return true; }
-        @Override protected PlacementInfo createPlacementInfo() { return PlacementInfo.NOT_PLACEABLE; }
-        @Override public List<RecipeDisplay> display() { return List.of(); }
-        @Override public boolean matches(CraftingInput input, Level level) { return this.source.matches(toCraftEngine(input)); }
-
-        @Override
-        public ItemStack assemble(CraftingInput input) {
-            return (ItemStack) this.source.assemble(toCraftEngine(input), ItemBuildContext.empty()).minecraftItem();
-        }
-
-        @Override
-        public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
-            int size = input.size();
-            NonNullList<ItemStack> items = NonNullList.withSize(size, ItemStack.EMPTY);
-            for (int slot = 0; slot < size; slot++) {
-                ItemStack stack = input.getItem(slot);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                Item wrapped = BukkitItemManager.instance().wrap(stack);
-                ItemDefinition definition = wrapped.getDefinitionOrNull();
-                if (definition != null) {
-                    CraftRemainder remainder = definition.settings().craftRemainder();
-                    if (remainder != null) {
-                        Item remaining = remainder.remainder(this.source.id(), wrapped);
-                        items.set(slot, remaining == null ? ItemStack.EMPTY : (ItemStack) remaining.minecraftItem());
-                        continue;
-                    }
-                }
-                ItemStackTemplate template = stack.getItem().getCraftingRemainder();
-                items.set(slot, template == null ? ItemStack.EMPTY : template.create());
-            }
-            return items;
-        }
+        BukkitRecipeManager.RECIPE_GENERATOR.remove(RiceBowlRecipe.ID, this.converter);
+        this.registeredIds.clear();
     }
 }

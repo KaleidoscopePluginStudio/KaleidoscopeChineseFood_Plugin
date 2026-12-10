@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
-import ict.minesunshineone.addons.block.ShapeStateCache;
+import net.kaleidoscope.lib.block.ShapeStateCache;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;

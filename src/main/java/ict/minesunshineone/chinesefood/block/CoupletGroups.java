@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.entity.CoupletController;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -30,6 +30,6 @@ public final class CoupletGroups {
     private static void parts(List<CoupletController> group){for(int index=0;index<group.size();index++){var member=group.get(index);var state=CraftEngineBlocks.getCustomBlockState(member.location().getBlock());String part=index==0?"lower":index==group.size()-1?"upper":"middle";if(!state.get(state.<String>getProperty("part")).equals(part))CraftEngineBlocks.place(member.location(),state.with(state.<String>getProperty("part"),part),false);}}
     public static void detach(CoupletController clicked,boolean drops,boolean removeClicked){var list=members(clicked);int index=list.indexOf(clicked);if(index<0)return;boolean all=list.size()<=2||list.size()==3&&index==1;int count=all?Math.max(1,list.size()-1):1;
         if(all){for(var entry:list)if(entry!=clicked)CraftEngineBlocks.remove(entry.location().getBlock(),null,false,false,false);}else{var old=list.getFirst();var remaining=new ArrayList<>(list);remaining.remove(clicked);var master=remaining.getFirst();String text=old.text();boolean glow=old.glowing();for(var entry:remaining){entry.group(master.pos(),remaining.size());entry.content(entry==master?text:"",entry==master&&glow);}parts(remaining);}
-        if(removeClicked)CraftEngineBlocks.remove(clicked.location().getBlock(),null,false,false,false);if(drops&&Boolean.TRUE.equals(clicked.location().getWorld().getGameRuleValue(GameRules.BLOCK_DROPS)))clicked.location().getWorld().dropItem(clicked.location().add(.5,.5,.5),SourceItems.create(ID,count));
+        if(removeClicked)CraftEngineBlocks.remove(clicked.location().getBlock(),null,false,false,false);if(drops&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(clicked.location().getWorld()))clicked.location().getWorld().dropItem(clicked.location().add(.5,.5,.5),Items.create(ID,count));
     }
 }

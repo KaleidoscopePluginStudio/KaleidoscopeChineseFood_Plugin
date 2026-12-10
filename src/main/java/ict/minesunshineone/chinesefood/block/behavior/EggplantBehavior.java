@@ -1,7 +1,8 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
-import ict.minesunshineone.addons.block.NativeCropGrowth;
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.block.NativeCropGrowth;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.*;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -36,13 +37,14 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
     @Override public boolean isBonemealSuccess(Object block,Object[] args){return true;}
     @Override public void performBonemeal(Object block,Object[] args){bonemeal.performBonemeal(block,args);}
     @Override public void entityInside(Object block,Object[] args){
-        if(!(args[3] instanceof net.minecraft.world.entity.monster.Ravager))return;
-        var actor=EntityProxy.INSTANCE.getBukkitEntity(args[3]);var world=LevelProxy.INSTANCE.getWorld(args[1]);var pos=LocationUtils.fromBlockPos(args[2]);var at=new Location(world,pos.x(),pos.y(),pos.z());
+        var actor=EntityProxy.INSTANCE.getBukkitEntity(args[3]);
+        if(!(actor instanceof org.bukkit.entity.Ravager))return;
+        var world=LevelProxy.INSTANCE.getWorld(args[1]);var pos=LocationUtils.fromBlockPos(args[2]);var at=new Location(world,pos.x(),pos.y(),pos.z());
         if(!Bukkit.isOwnedByCurrentRegion(actor)||!Bukkit.isOwnedByCurrentRegion(at)||actor.getWorld()!=world)return;
         var expected=BlockStateUtils.getOptionalCustomBlockState(args[0]).orElse(null);if(from(expected)!=this||CraftEngineBlocks.getCustomBlockState(at.getBlock())!=expected)return;
         if(!new io.papermc.paper.event.entity.EntityInsideBlockEvent(actor,at.getBlock()).callEvent()||!sameTrample(actor,at,expected))return;
         var event=new org.bukkit.event.entity.EntityChangeBlockEvent(actor,at.getBlock(),Material.AIR.createBlockData());
-        event.setCancelled(!Boolean.TRUE.equals(world.getGameRuleValue(GameRule.MOB_GRIEFING)));event.callEvent();
+        event.setCancelled(!GameRuleCompat.mobGriefing(world));event.callEvent();
         if(!event.isCancelled()&&sameTrample(actor,at,expected))LevelWriterProxy.INSTANCE.destroyBlock(args[1],args[2],true);
     }
     private boolean sameTrample(org.bukkit.entity.Entity actor,Location at,ImmutableBlockState state){return Bukkit.isOwnedByCurrentRegion(actor)&&Bukkit.isOwnedByCurrentRegion(at)&&actor.isValid()&&!actor.isDead()&&actor.getWorld()==at.getWorld()&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==state;}
@@ -65,13 +67,13 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
         var before=actor.getLocation();
         if(!unchanged(actor,before,at,expected)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.BREAK,at)||!unchanged(actor,before,at,expected)
             ||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!unchanged(actor,before,at,expected))return false;
-        var fruit=SourceItems.create(FRUIT,1);var seed=sickle?SourceItems.create(SEED,1):null;if(fruit==null||sickle&&seed==null)return false;
+        var fruit=Items.create(FRUIT,1);var seed=sickle?Items.create(SEED,1):null;if(fruit==null||sickle&&seed==null)return false;
         var drops=new ArrayList<ItemStack>();drops.add(fruit);if(seed!=null)drops.add(seed);
         var event=new PlayerHarvestBlockEvent(actor,at.getBlock(),hand,drops);
         if(!event.callEvent()||!unchanged(actor,before,at,expected))return false;
         var next=expected.with(age,sickle?0:5);if(!CraftEngineBlocks.place(at,next,false))return false;
         if(!unchanged(actor,before,at,next)){if(Bukkit.isOwnedByCurrentRegion(at)&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==next)CraftEngineBlocks.place(at,expected,false);return false;}
-        if(Boolean.TRUE.equals(at.getWorld().getGameRuleValue(GameRule.DO_TILE_DROPS)))for(var drop:event.getItemsHarvested())if(drop!=null&&!drop.isEmpty())at.getWorld().dropItemNaturally(at.clone().add(.5,.5,.5),drop);
+        if(GameRuleCompat.blockDrops(at.getWorld()))for(var drop:event.getItemsHarvested())if(drop!=null&&!drop.isEmpty())at.getWorld().dropItemNaturally(at.clone().add(.5,.5,.5),drop);
         at.getWorld().playSound(at,Sound.BLOCK_CROP_BREAK,SoundCategory.BLOCKS,1,1);return true;
     }
 }

@@ -12,7 +12,7 @@ import org.bukkit.block.BlockState;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
-public final class BannerItemBehavior extends ict.minesunshineone.addons.item.GuardedBlockItemBehavior {
+public final class BannerItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
     private static final class Rejected extends RuntimeException{}
     private static final class Placement{final BlockPlaceContext context;final BlockState previous;ImmutableBlockState placed;Placement(BlockPlaceContext context,BlockState previous){this.context=context;this.previous=previous;}}
     private static final ThreadLocal<Placement> ACTIVE=new ThreadLocal<>();

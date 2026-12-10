@@ -9,7 +9,7 @@ import net.momirealms.craftengine.core.world.World;
 import net.momirealms.craftengine.core.world.context.*;
 import org.bukkit.inventory.EquipmentSlot;
 
-public final class FirecrackerItemBehavior extends ict.minesunshineone.addons.item.GuardedBlockItemBehavior {
+public final class FirecrackerItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
     private final FirecrackerProjectiles projectiles;
     public FirecrackerItemBehavior(FirecrackerProjectiles projectiles){super(Key.of(FirecrackerEffects.ID),Key.of(FirecrackerEffects.ID));this.projectiles=projectiles;}
     @Override public InteractionResult use(World world,Player player,InteractionHand hand){return player!=null&&projectiles.launch((org.bukkit.entity.Player)player.platformPlayer(),player.minecraftPlayer(),hand==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND)?InteractionResult.SUCCESS_AND_CANCEL:InteractionResult.FAIL;}

@@ -16,7 +16,7 @@ import org.bukkit.block.data.Levelled;
 import java.util.*;
 import java.util.function.BooleanSupplier;
 
-public final class CoupletItemBehavior extends ict.minesunshineone.addons.item.GuardedBlockItemBehavior {
+public final class CoupletItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
     private static final class Rejected extends RuntimeException{}
     private static final class Placement{final BlockPlaceContext context;final BlockState previous;BlockState upperPrevious;ImmutableBlockState placed,upper;ict.minesunshineone.chinesefood.block.entity.CoupletController primaryController,upperController;boolean fresh;Placement(BlockPlaceContext context,BlockState previous){this.context=context;this.previous=previous;}}
     private static final ThreadLocal<Placement> ACTIVE=new ThreadLocal<>();private final BooleanSupplier enabled;

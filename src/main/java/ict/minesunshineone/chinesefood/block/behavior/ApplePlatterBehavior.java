@@ -1,6 +1,8 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import ict.minesunshineone.chinesefood.compat.CompatBridge;
+import net.kaleidoscope.lib.compat.GameRuleCompat;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -52,20 +54,19 @@ public final class ApplePlatterBehavior extends BukkitBlockBehavior implements n
         var held=actor.getInventory().getItemInMainHand().clone();var before=actor.getLocation();
         if(!ready(actor,at,state,held,before)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!ready(actor,at,state,held,before))return InteractionResult.FAIL;
         var property=state.<Integer>getProperty("servings");int count=state.get(property);
-        if(count<4&&SourceItems.id(held).equals(serving)) {
+        if(count<4&&Items.id(held).equals(serving)) {
             if(!CraftEngineBlocks.place(at,state.with(property,count+1),false))return InteractionResult.FAIL;
             // Source PlateBlock consumes refills in creative mode too.
             context.getItem().shrink(1);at.getWorld().playSound(at,Sound.ENTITY_ITEM_FRAME_ADD_ITEM,SoundCategory.BLOCKS,1,1);
         } else if(count>0) {
-            var give=SourceItems.create(serving,1);if(give==null)return InteractionResult.FAIL;
+            var give=Items.create(serving,1);if(give==null)return InteractionResult.FAIL;
             if(!CraftEngineBlocks.place(at,state.with(property,count-1),false))return InteractionResult.FAIL;
             if(held.isEmpty())actor.getInventory().addItem(give).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));
             else {
-                net.minecraft.world.level.block.Block.popResourceFromFace(
-                        (net.minecraft.world.level.Level) context.getLevel().minecraftWorld(),
-                        (net.minecraft.core.BlockPos) LocationUtils.toBlockPos(pos),
-                        net.minecraft.core.Direction.UP,
-                        (net.minecraft.world.item.ItemStack) ItemStackUtils.wrap(give).minecraftItem());
+                CompatBridge.get().blocks().popResourceFromFaceUp(
+                        context.getLevel().minecraftWorld(),
+                        LocationUtils.toBlockPos(pos),
+                        ItemStackUtils.wrap(give).minecraftItem());
             }
             at.getWorld().playSound(at,Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM,SoundCategory.BLOCKS,1,1);
         } else {
@@ -75,7 +76,7 @@ public final class ApplePlatterBehavior extends BukkitBlockBehavior implements n
             var position=new WorldPosition(context.getLevel(),at.getX()+.5,at.getY()+.5,at.getZ()+.5);
             var drops=state.getDrops(ContextHolder.builder().withParameter(DirectContextParameters.CUSTOM_BLOCK_STATE,state).withParameter(DirectContextParameters.POSITION,position).build(),context.getLevel(),context.getPlayer());
             if(!CraftEngineBlocks.remove(at.getBlock(),actor,false,false,true))return InteractionResult.FAIL;
-            if(event.isDropItems()&&Boolean.TRUE.equals(at.getWorld().getGameRuleValue(GameRule.DO_TILE_DROPS)))for(var drop:drops)context.getLevel().dropItemNaturally(position,drop);
+            if(event.isDropItems()&&GameRuleCompat.blockDrops(at.getWorld()))for(var drop:drops)context.getLevel().dropItemNaturally(position,drop);
             at.getWorld().sendGameEvent(actor,GameEvent.BLOCK_DESTROY,at.toVector());
         }
         return InteractionResult.SUCCESS_AND_CANCEL;

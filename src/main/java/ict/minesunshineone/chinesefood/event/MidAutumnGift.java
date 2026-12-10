@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.event;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -41,7 +41,7 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
     private boolean give(Player player){
         if(closed||!Bukkit.isOwnedByCurrentRegion(player)||!player.isValid()||player.isDead())return false;
         var date=LocalDate.now(clock);if(!isFestival(date))return false;String today=date.format(DateTimeFormatter.BASIC_ISO_DATE);var data=player.getPersistentDataContainer();String previous=data.get(CLAIM,PersistentDataType.STRING);if(today.equals(previous))return false;
-        var item=SourceItems.create("kaleidoscope_chinesefood:mooncake",1);if(item==null)return false;
+        var item=Items.create("kaleidoscope_chinesefood:mooncake",1);if(item==null)return false;
         data.set(CLAIM,PersistentDataType.STRING,today);boolean delivered=false;
         try{
             var left=player.getInventory().addItem(item);delivered=left.isEmpty();

@@ -1,7 +1,7 @@
 package ict.minesunshineone.chinesefood.recipe;
 
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import io.papermc.paper.event.server.ServerResourcesReloadedEvent;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -43,9 +43,9 @@ public final class PickleJarRecipes extends IdSectionConfigParser implements Lis
         if (section.getBoolean("requires_kitchen", false) && !plugin.getServer().getPluginManager().isPluginEnabled("KaleidoscopeCookeryPlugin")) return;
         var definition = new PickleJarSelectors(id.asString(), section.getStringList("ingredients").stream().map(PickleJarSelectors::parseGroup).toList(),
                 section.getNonNullIdentifier("result").asString(), section.getInt("count", 1), section.getInt("ferment_time", 200));
-        if (SourceItems.create(definition.result(), 1) == null) throw new IllegalArgumentException("Unregistered pickle-jar result: " + definition.result());
+        if (Items.create(definition.result(), 1) == null) throw new IllegalArgumentException("Unregistered pickle-jar result: " + definition.result());
         for (var group : definition.groups()) for (String input : group)
-            if (!input.startsWith("#") && SourceItems.create(input, 1) == null)
+            if (!input.startsWith("#") && Items.create(input, 1) == null)
                 throw new IllegalArgumentException("Unregistered pickle-jar ingredient: " + input);
         pending.put(id, definition);
     }

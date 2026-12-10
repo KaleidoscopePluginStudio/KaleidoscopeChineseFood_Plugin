@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
+import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import ict.minesunshineone.chinesefood.entity.*;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -49,14 +50,14 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
         if (lantern == null) {
             return InteractionResult.FAIL;
         }
-        if (!canCommitLaunch(actor, at, slot, held, state) || !LanternNative.remove(at)) {
+        if (!canCommitLaunch(actor, at, slot, held, state) || !CompatBridge.get().lanterns().removeBlock(at)) {
             lantern.remove();
             return InteractionResult.FAIL;
         }
         if (actor.getGameMode() != GameMode.CREATIVE) {
             actor.damageItemStack(slot, 1);
         }
-        LanternNative.launchSound(at);
+        CompatBridge.get().lanterns().launchSound(at);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 

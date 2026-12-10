@@ -36,7 +36,7 @@ public final class FreezerStructure {
             var controller = controller(other);
             boolean allowed = drops && !placing(location, state);
             if (controller != null && !allowed) controller.suppressDrops(true);
-            boolean body = allowed && bodyDrops && !top(current) && Boolean.TRUE.equals(other.getWorld().getGameRuleValue(GameRules.BLOCK_DROPS));
+            boolean body = allowed && bodyDrops && !top(current) && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(other.getWorld());
             CraftEngineBlocks.remove(block, null, false, body, false);
         } finally { REMOVING.get().remove(key); if (REMOVING.get().isEmpty()) REMOVING.remove(); }
     }

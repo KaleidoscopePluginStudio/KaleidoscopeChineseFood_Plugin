@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 /** Retains the existing ChineseFood parser identity while sharing CE registration ownership. */
-public final class ConditionalCraftingRecipes extends ict.minesunshineone.addons.recipe.ConditionalCraftingRecipes {
+public final class ConditionalCraftingRecipes extends net.kaleidoscope.lib.recipe.ConditionalCraftingRecipes {
     public static final Key TYPE=Key.of("kaleidoscope_chinesefood:conditional_crafting");
     private static final Key CORN=Key.of("c:crops/corn"),INPUT=Key.of("kaleidoscope_chinesefood:corn_ristra");
     public ConditionalCraftingRecipes(){super(TYPE,"chinesefood conditional crafting");}

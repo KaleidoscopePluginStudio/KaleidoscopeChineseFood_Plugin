@@ -1,7 +1,7 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
-import ict.minesunshineone.addons.block.entity.render.ItemDisplaySlots;
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipe;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -59,7 +59,7 @@ public final class PickleJarController extends BlockEntityController {
         changed();
     }
     private PickleJarRecipe recipe() {
-        return plugin.pickles().match(Arrays.stream(stacks).map(stack -> new PickleJarRecipe.Stack(SourceItems.id(stack), stack.getAmount())).toList());
+        return plugin.pickles().match(Arrays.stream(stacks).map(stack -> new PickleJarRecipe.Stack(Items.id(stack), stack.getAmount())).toList());
     }
     private boolean start() {
         var recipe = recipe(); if (recipe == null) return false;
@@ -117,7 +117,7 @@ public final class PickleJarController extends BlockEntityController {
         // Resolve again as upstream does; prepare every output before deleting any ingredient.
         var recipe = recipe();
         if (recipe == null) { progress = maximum = 0; flags(false, false, false); return; }
-        ItemStack base = SourceItems.create(recipe.result(), 1);
+        ItemStack base = Items.create(recipe.result(), 1);
         if (base == null) {
             progress = maximum;
             if (!outputUnavailable) plugin.getLogger().warning("Pickle jar output is unavailable: " + recipe.result() + " at " + blockEntity.pos + "; preserving all ingredients");
@@ -156,7 +156,7 @@ public final class PickleJarController extends BlockEntityController {
     public void suppressDrops(boolean value) { suppressDrops = value; }
     @Override public void onRemove() {
         if (removed) return; removed = true; display.deactivate();
-        if (!suppressDrops && blockEntity.world != null && Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS)))
+        if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))
             for (var stack : stacks) if (!stack.isEmpty()) world().dropItem(location().add(.5, .5, .5), stack);
         Arrays.setAll(stacks, ignored -> ItemStack.empty());
     }

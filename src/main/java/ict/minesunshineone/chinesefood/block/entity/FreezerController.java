@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import ict.minesunshineone.chinesefood.recipe.FreezerProgress;
 import ict.minesunshineone.chinesefood.block.FreezerStructure;
@@ -107,7 +107,7 @@ public final class FreezerController extends BlockEntityController implements In
                 continue;
             }
             if (progress.advance(slot, recipe.baseTime(), stack.count())) {
-                ItemStack result = SourceItems.create(recipe.result(), stack.count());
+                ItemStack result = Items.create(recipe.result(), stack.count());
                 if (result == null || result.getAmount() > result.getMaxStackSize()) {
                     if (missingOutputs.add(recipe.result())) plugin.getLogger().warning("Freezer output unavailable/too small for complete input stack: " + recipe.result() + "; preserving input");
                     continue;
@@ -149,7 +149,7 @@ public final class FreezerController extends BlockEntityController implements In
     }
     @Override public void onRemove() {
         if (removed) return; removed = true; plugin.track(this, false); closeViews();
-        if (!suppressDrops && blockEntity.world != null && Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS)))
+        if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))
             for (var stack : stacks) if (!stack.isEmpty()) world().dropItem(location().add(.5, .5, .5), (ItemStack) stack.platformItem());
         Arrays.setAll(stacks, ignored -> Item.empty());
         if (blockEntity.world != null) FreezerStructure.removeOther(location(), blockEntity.blockState, !suppressDrops, bodyDrops);

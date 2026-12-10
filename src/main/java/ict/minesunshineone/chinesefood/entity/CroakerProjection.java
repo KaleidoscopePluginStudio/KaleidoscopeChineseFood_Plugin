@@ -1,85 +1,353 @@
 package ict.minesunshineone.chinesefood.entity;
 
-import ict.minesunshineone.addons.block.entity.render.ItemDisplaySlots;
-import io.papermc.paper.event.player.*;
+import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import ict.minesunshineone.chinesefood.compat.CompatBridge;
+import io.papermc.paper.event.player.PlayerTrackEntityEvent;
+import io.papermc.paper.event.player.PlayerUntrackEntityEvent;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
+import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.BlockPos;
+import net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
-import org.bukkit.*;
-import org.bukkit.entity.*;
-import org.bukkit.event.*;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Cod;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.joml.Vector3f;
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.*;
 
-/** Native cod owns gameplay. shortcut: client-only overlays/names need verified client-render support for exact parity; two packet meshes cover the tracked body/tail. */
-public final class CroakerProjection implements Listener,AutoCloseable {
+/** Native cod owns gameplay. Two packet meshes cover the tracked body/tail. */
+public final class CroakerProjection implements Listener, AutoCloseable {
     private final JavaPlugin plugin;
-    private final Map<UUID,State> states=new ConcurrentHashMap<>();
-    private final Map<Integer,State> ids=new ConcurrentHashMap<>();
+    private final CompatBridge.CroakerNativeService nativeCroaker;
+    private final Map<UUID, State> states = new ConcurrentHashMap<>();
+    private final Map<Integer, State> ids = new ConcurrentHashMap<>();
     private volatile Item[] models;
     private volatile boolean closed;
-    private final CroakerHooks hooks;
-    public final Consumer<Object> tickCallback=this::tick;
-    public final BiPredicate<Object,Object> metadataCallback=this::metadata;
+    private final AutoCloseable hooks;
+
     private final class State {
-        final Cod fish;final Object raw;final int id;final ItemDisplaySlots display;final Map<UUID,Player> observers=new ConcurrentHashMap<>();BlockPos anchor;volatile byte flags;volatile boolean removed,ready;int lastFrame=Integer.MIN_VALUE;
-        State(Cod fish){this.fish=fish;raw=net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity(fish);id=fish.getEntityId();var at=fish.getLocation();anchor=new BlockPos(at.getBlockX(),at.getBlockY(),at.getBlockZ());display=new ItemDisplaySlots(plugin,anchor,2,2f);boolean ready=false;try{snapshot(true);ready=true;}finally{if(!ready)display.deactivate();}}
-        void snapshot(boolean force){
-            Item[] current=models;if(current==null||removed)return;byte previous=flags;flags=CroakerNative.flags(raw);if((flags&0x20)!=0){display.publish(Arrays.asList(null,null));ready=false;return;}if((previous&0x20)!=0)force=true;int age=fish.getTicksLived();if(!force&&(age==lastFrame||(age&1)!=0))return;
-            var at=fish.getLocation();if(Math.abs(at.getX()-anchor.x())>32||Math.abs(at.getY()-anchor.y())>32||Math.abs(at.getZ()-anchor.z())>32){anchor=new BlockPos(at.getBlockX(),at.getBlockY(),at.getBlockZ());display.relocate(anchor);}
-            var light=fish.getEyeLocation().getBlock();int brightness=(light.getLightFromSky()<<20)|(((flags&1)!=0?15:light.getLightFromBlocks())<<4);
-            var pose=CroakerPose.at(CroakerNative.yaw(raw),age,fish.isInWater(),CroakerNative.death(raw));var position=new Vector3f((float)(at.getX()-anchor.x()-.5),(float)(at.getY()-anchor.y()-.5),(float)(at.getZ()-anchor.z()-.5));
-            display.publish(List.of(new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(current[0],new Vector3f(1),pose.body(),(byte)0,brightness),new Vector3f(position).add(pose.bodyOffset())),new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(current[1],new Vector3f(1),pose.tail(),(byte)0,brightness),new Vector3f(position).add(pose.tailOffset()))));lastFrame=age;ready=true;
+        final Cod fish;
+        final Object raw;
+        final int id;
+        final ItemDisplaySlots display;
+        final Map<UUID, Player> observers = new ConcurrentHashMap<>();
+        BlockPos anchor;
+        volatile byte flags;
+        volatile boolean removed;
+        volatile boolean ready;
+        int lastFrame = Integer.MIN_VALUE;
+
+        State(Cod fish) {
+            this.fish = fish;
+            this.raw = CraftEntityProxy.INSTANCE.getEntity(fish);
+            this.id = fish.getEntityId();
+            Location at = fish.getLocation();
+            this.anchor = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+            this.display = new ItemDisplaySlots(CroakerProjection.this.plugin, this.anchor, 2, 2.0f);
+            boolean initialized = false;
+            try {
+                snapshot(true);
+                initialized = true;
+            } finally {
+                if (!initialized) {
+                    this.display.deactivate();
+                }
+            }
+        }
+
+        void snapshot(boolean force) {
+            Item[] current = CroakerProjection.this.models;
+            if (current == null || this.removed) {
+                return;
+            }
+            byte previous = this.flags;
+            this.flags = CroakerProjection.this.nativeCroaker.flags(this.raw);
+            if ((this.flags & 0x20) != 0) {
+                this.display.publish(Arrays.asList(null, null));
+                this.ready = false;
+                return;
+            }
+            if ((previous & 0x20) != 0) {
+                force = true;
+            }
+            int age = this.fish.getTicksLived();
+            if (!force && (age == this.lastFrame || (age & 1) != 0)) {
+                return;
+            }
+            Location at = this.fish.getLocation();
+            if (Math.abs(at.getX() - this.anchor.x()) > 32
+                    || Math.abs(at.getY() - this.anchor.y()) > 32
+                    || Math.abs(at.getZ() - this.anchor.z()) > 32) {
+                this.anchor = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+                this.display.relocate(this.anchor);
+            }
+            Block light = this.fish.getEyeLocation().getBlock();
+            int brightness = (light.getLightFromSky() << 20) | (((this.flags & 1) != 0 ? 15 : light.getLightFromBlocks()) << 4);
+            CroakerPose.Frame pose = CroakerPose.at(
+                    CroakerProjection.this.nativeCroaker.yaw(this.raw),
+                    age,
+                    this.fish.isInWater(),
+                    CroakerProjection.this.nativeCroaker.death(this.raw));
+            Vector3f position = new Vector3f(
+                    (float) (at.getX() - this.anchor.x() - 0.5),
+                    (float) (at.getY() - this.anchor.y() - 0.5),
+                    (float) (at.getZ() - this.anchor.z() - 0.5));
+            this.display.publish(List.of(
+                    new ItemDisplaySlots.Draw(
+                            new ItemDisplaySlots.Appearance(current[0], new Vector3f(1), pose.body(), (byte) 0, brightness),
+                            new Vector3f(position).add(pose.bodyOffset())),
+                    new ItemDisplaySlots.Draw(
+                            new ItemDisplaySlots.Appearance(current[1], new Vector3f(1), pose.tail(), (byte) 0, brightness),
+                            new Vector3f(position).add(pose.tailOffset()))));
+            this.lastFrame = age;
+            this.ready = true;
         }
     }
-    public CroakerProjection(JavaPlugin plugin){this.plugin=plugin;CroakerNative.warmup();reloadModels();hooks=new CroakerHooks(plugin.getName());plugin.getServer().getPluginManager().registerEvents(this,plugin);}
-    public boolean hasStates(){return !closed&&!ids.isEmpty();}
-    public boolean available(){return !closed&&models!=null;}
-    private void reloadModels(){
-        Item body=Item.byId(Key.of("show:kaleidoscope_chinesefood/yellow_croaker/body")),tail=Item.byId(Key.of("show:kaleidoscope_chinesefood/yellow_croaker/tail"));
-        models=body==null||body.isEmpty()||tail==null||tail.isEmpty()?null:new Item[]{body,tail};
-        if(models==null)for(var state:new ArrayList<>(states.values()))detach(state,true);
+
+    public CroakerProjection(JavaPlugin plugin) {
+        this.plugin = plugin;
+        this.nativeCroaker = CompatBridge.get().croakers();
+        reloadModels();
+        this.hooks = this.nativeCroaker.installHooks(
+                () -> this.plugin.isEnabled() && available(),
+                () -> this.plugin.isEnabled() && hasStates(),
+                this::tick,
+                this::metadata);
+        this.plugin.getServer().getPluginManager().registerEvents(this, this.plugin);
     }
-    @EventHandler public void reload(net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent event){reloadModels();}
-    private State adopt(Cod fish){
-        if(!available()||!Bukkit.isOwnedByCurrentRegion(fish)||CroakerNative.removed(net.momirealms.craftengine.proxy.bukkit.craftbukkit.entity.CraftEntityProxy.INSTANCE.getEntity(fish))||!YellowCroakers.isYellow(fish))return null;
-        State old=states.get(fish.getUniqueId());if(old!=null&&old.fish==fish&&!old.removed)return old;
-        if(old!=null)detach(old,false);var state=new State(fish);states.put(fish.getUniqueId(),state);ids.put(state.id,state);
-        for(Player viewer:fish.getTrackedBy()){state.observers.put(viewer.getUniqueId(),viewer);show(state,viewer,true);}
+
+    public boolean hasStates() {
+        return !this.closed && !this.ids.isEmpty();
+    }
+
+    public boolean available() {
+        return !this.closed && this.models != null;
+    }
+
+    private void reloadModels() {
+        Item body = Item.byId(Key.of("show:kaleidoscope_chinesefood/yellow_croaker/body"));
+        Item tail = Item.byId(Key.of("show:kaleidoscope_chinesefood/yellow_croaker/tail"));
+        this.models = body == null || body.isEmpty() || tail == null || tail.isEmpty() ? null : new Item[] {body, tail};
+        if (this.models == null) {
+            for (State state : new ArrayList<>(this.states.values())) {
+                detach(state, true);
+            }
+        }
+    }
+
+    @EventHandler
+    public void reload(CraftEngineReloadEvent event) {
+        reloadModels();
+    }
+
+    private State adopt(Cod fish) {
+        if (!available() || !Bukkit.isOwnedByCurrentRegion(fish)
+                || this.nativeCroaker.removed(CraftEntityProxy.INSTANCE.getEntity(fish))
+                || !YellowCroakers.isYellow(fish)) {
+            return null;
+        }
+        State old = this.states.get(fish.getUniqueId());
+        if (old != null && old.fish == fish && !old.removed) {
+            return old;
+        }
+        if (old != null) {
+            detach(old, false);
+        }
+        State state = new State(fish);
+        this.states.put(fish.getUniqueId(), state);
+        this.ids.put(state.id, state);
+        for (Player viewer : fish.getTrackedBy()) {
+            state.observers.put(viewer.getUniqueId(), viewer);
+            show(state, viewer, true);
+        }
         return state;
     }
-    private void tick(Object raw){
-        if(!available())return;
-        try{
-            var entity=EntityProxy.INSTANCE.getBukkitEntity(raw);if(!(entity instanceof Cod fish)||!Bukkit.isOwnedByCurrentRegion(fish)||CroakerNative.removed(raw))return;
-            State state=states.get(fish.getUniqueId());if(!YellowCroakers.isYellow(fish)){if(state!=null)detach(state,true);return;}
-            if(state==null){if(fish.getTrackedBy().isEmpty())return;state=adopt(fish);}
-            if(state!=null&&state.raw==raw&&!state.removed)state.snapshot(false);
-        }catch(RuntimeException error){models=null;for(State state:new ArrayList<>(states.values()))detach(state,true);plugin.getLogger().log(java.util.logging.Level.SEVERE,"Cannot project yellow croaker; native cod restored until resource reload",error);}
+
+    private void tick(Object raw) {
+        if (!available()) {
+            return;
+        }
+        try {
+            Entity entity = EntityProxy.INSTANCE.getBukkitEntity(raw);
+            if (!(entity instanceof Cod fish) || !Bukkit.isOwnedByCurrentRegion(fish)
+                    || this.nativeCroaker.removed(raw)) {
+                return;
+            }
+            State state = this.states.get(fish.getUniqueId());
+            if (!YellowCroakers.isYellow(fish)) {
+                if (state != null) {
+                    detach(state, true);
+                }
+                return;
+            }
+            if (state == null) {
+                if (fish.getTrackedBy().isEmpty()) {
+                    return;
+                }
+                state = adopt(fish);
+            }
+            if (state != null && state.raw == raw && !state.removed) {
+                state.snapshot(false);
+            }
+        } catch (RuntimeException error) {
+            this.models = null;
+            for (State state : new ArrayList<>(this.states.values())) {
+                detach(state, true);
+            }
+            this.plugin.getLogger().log(Level.SEVERE,
+                    "Cannot project yellow croaker; native cod restored until resource reload", error);
+        }
     }
-    private boolean metadata(Object packet,Object buffer){int id=CroakerNative.packetId(packet);State state=ids.get(id);if(state==null||state.removed||!state.ready||!available())return false;var original=CroakerNative.values(packet);var values=CroakerNative.hidden(original,state.flags);if(values==original)return false;CroakerNative.write(buffer,id,values);return true;}
-    private void show(State state,Player viewer,boolean retry){
-        if(!available()||state.removed||state.observers.get(viewer.getUniqueId())!=viewer)return;var player=BukkitAdaptor.adapt(viewer);
-        if(player!=null){if(player.platformPlayer()!=viewer){if(removeObserver(state,viewer)&&state.observers.isEmpty())detach(state,false);return;}state.display.show(player);player.sendPacket(CroakerNative.flagsPacket(state.id,state.flags),false);}
-        else if(retry)viewer.getScheduler().runDelayed(plugin,task->show(state,viewer,false),null,1);
+
+    private boolean metadata(Object packet, Object buffer) {
+        int id = this.nativeCroaker.packetId(packet);
+        State state = this.ids.get(id);
+        if (state == null || state.removed || !state.ready || !available()) {
+            return false;
+        }
+        List<Object> original = this.nativeCroaker.values(packet);
+        List<Object> values = this.nativeCroaker.hidden(original, state.flags);
+        if (values == original) {
+            return false;
+        }
+        this.nativeCroaker.write(buffer, id, values);
+        return true;
     }
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void track(PlayerTrackEntityEvent event){
-        if(!(event.getEntity() instanceof Cod fish)||!available())return;Player online=Bukkit.getPlayer(event.getPlayer().getUniqueId());if(online!=null&&online!=event.getPlayer())return;State state=states.get(fish.getUniqueId());if(state==null&&Bukkit.isOwnedByCurrentRegion(fish))state=adopt(fish);if(state!=null){state.observers.put(event.getPlayer().getUniqueId(),event.getPlayer());show(state,event.getPlayer(),true);}
+
+    private void show(State state, Player viewer, boolean retry) {
+        if (!available() || state.removed || state.observers.get(viewer.getUniqueId()) != viewer) {
+            return;
+        }
+        BukkitServerPlayer player = BukkitAdaptor.adapt(viewer);
+        if (player != null) {
+            if (player.platformPlayer() != viewer) {
+                if (removeObserver(state, viewer) && state.observers.isEmpty()) {
+                    detach(state, false);
+                }
+                return;
+            }
+            state.display.show(player);
+            player.sendPacket(this.nativeCroaker.flagsPacket(state.id, state.flags), false);
+        } else if (retry) {
+            viewer.getScheduler().runDelayed(this.plugin, task -> show(state, viewer, false), null, 1);
+        }
     }
-    private boolean removeObserver(State state,Player viewer){boolean[] removed={false};state.observers.computeIfPresent(viewer.getUniqueId(),(id,current)->{if(current!=viewer)return current;removed[0]=true;return null;});return removed[0];}
-    @EventHandler public void untrack(PlayerUntrackEntityEvent event){State state=states.get(event.getEntity().getUniqueId());if(state!=null&&removeObserver(state,event.getPlayer())){var player=BukkitAdaptor.adapt(event.getPlayer());if(player!=null&&player.platformPlayer()==event.getPlayer())state.display.hide(player);if(state.observers.isEmpty())detach(state,false);}}
-    @EventHandler public void removed(com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent event){State state=states.get(event.getEntity().getUniqueId());if(state!=null&&state.fish==event.getEntity())detach(state,false);}
-    @EventHandler public void quit(PlayerQuitEvent event){for(State state:states.values())if(removeObserver(state,event.getPlayer())&&state.observers.isEmpty())detach(state,false);}
-    private void detach(State state,boolean restore){
-        if(!states.remove(state.fish.getUniqueId(),state))return;ids.remove(state.id,state);state.removed=true;state.display.deactivate();
-        if(restore){Object packet=CroakerNative.flagsPacket(state.id,state.flags);for(Player viewer:state.observers.values()){var player=BukkitAdaptor.adapt(viewer);if(player!=null)player.sendPacket(packet,false);}}
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void track(PlayerTrackEntityEvent event) {
+        if (!(event.getEntity() instanceof Cod fish) || !available()) {
+            return;
+        }
+        Player online = Bukkit.getPlayer(event.getPlayer().getUniqueId());
+        if (online != null && online != event.getPlayer()) {
+            return;
+        }
+        State state = this.states.get(fish.getUniqueId());
+        if (state == null && Bukkit.isOwnedByCurrentRegion(fish)) {
+            state = adopt(fish);
+        }
+        if (state != null) {
+            state.observers.put(event.getPlayer().getUniqueId(), event.getPlayer());
+            show(state, event.getPlayer(), true);
+        }
+    }
+
+    private boolean removeObserver(State state, Player viewer) {
+        boolean[] removed = {false};
+        state.observers.computeIfPresent(viewer.getUniqueId(), (id, current) -> {
+            if (current != viewer) {
+                return current;
+            }
+            removed[0] = true;
+            return null;
+        });
+        return removed[0];
+    }
+
+    @EventHandler
+    public void untrack(PlayerUntrackEntityEvent event) {
+        State state = this.states.get(event.getEntity().getUniqueId());
+        if (state != null && removeObserver(state, event.getPlayer())) {
+            BukkitServerPlayer player = BukkitAdaptor.adapt(event.getPlayer());
+            if (player != null && player.platformPlayer() == event.getPlayer()) {
+                state.display.hide(player);
+            }
+            if (state.observers.isEmpty()) {
+                detach(state, false);
+            }
+        }
+    }
+
+    @EventHandler
+    public void removed(EntityRemoveFromWorldEvent event) {
+        State state = this.states.get(event.getEntity().getUniqueId());
+        if (state != null && state.fish == event.getEntity()) {
+            detach(state, false);
+        }
+    }
+
+    @EventHandler
+    public void quit(PlayerQuitEvent event) {
+        for (State state : this.states.values()) {
+            if (removeObserver(state, event.getPlayer()) && state.observers.isEmpty()) {
+                detach(state, false);
+            }
+        }
+    }
+
+    private void detach(State state, boolean restore) {
+        if (!this.states.remove(state.fish.getUniqueId(), state)) {
+            return;
+        }
+        this.ids.remove(state.id, state);
+        state.removed = true;
+        state.display.deactivate();
+        if (restore) {
+            Object packet = this.nativeCroaker.flagsPacket(state.id, state.flags);
+            for (Player viewer : state.observers.values()) {
+                BukkitServerPlayer player = BukkitAdaptor.adapt(viewer);
+                if (player != null) {
+                    player.sendPacket(packet, false);
+                }
+            }
+        }
         state.observers.clear();
     }
-    @Override public void close(){if(closed)return;closed=true;HandlerList.unregisterAll(this);try{hooks.close();}finally{for(State state:new ArrayList<>(states.values()))detach(state,true);}}
+
+    @Override
+    public void close() {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        HandlerList.unregisterAll(this);
+        try {
+            this.hooks.close();
+        } catch (Exception error) {
+            throw new IllegalStateException("Cannot close croaker projection hooks", error);
+        } finally {
+            for (State state : new ArrayList<>(this.states.values())) {
+                detach(state, true);
+            }
+        }
+    }
 }

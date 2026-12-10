@@ -13,7 +13,7 @@ import org.bukkit.*;
 import org.bukkit.block.BlockState;
 import java.util.List;
 
-public final class StrawBedItemBehavior extends ict.minesunshineone.addons.item.GuardedBlockItemBehavior {
+public final class StrawBedItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
     private static final class Rejected extends RuntimeException{}
     private final ThreadLocal<BlockPlaceContext> active=new ThreadLocal<>();
     private final java.util.function.BooleanSupplier enabled;

@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.item.MooncakeRules;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
@@ -45,10 +45,10 @@ public final class MooncakeBehavior extends BukkitBlockBehavior {
         if (!allowed(context) || CraftEngineBlocks.getCustomBlockState(location(context).getBlock()) != state) return InteractionResult.FAIL;
         Player player = (Player) context.getPlayer().platformPlayer();
         var count = state.<Integer>getProperty("stack_count"); int current = state.get(count);
-        var action = MooncakeRules.action(current, SourceItems.id(player.getInventory().getItemInMainHand()).equals(ITEM), player.getInventory().getItemInOffHand().isEmpty());
+        var action = MooncakeRules.action(current, Items.id(player.getInventory().getItemInMainHand()).equals(ITEM), player.getInventory().getItemInOffHand().isEmpty());
         if (action == MooncakeRules.Action.ADD) return append(context, state, true);
         if (action == MooncakeRules.Action.PASS) return InteractionResult.PASS;
-        var give = SourceItems.create(ITEM, 1); if (give == null) return InteractionResult.FAIL;
+        var give = Items.create(ITEM, 1); if (give == null) return InteractionResult.FAIL;
         Location location = location(context);
         boolean changed = current == 0 ? CraftEngineBlocks.remove(location.getBlock()) : CraftEngineBlocks.place(location, state.with(count, current - 1), false);
         if (!changed) return InteractionResult.FAIL;

@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -43,10 +43,10 @@ public final class BambooEggBehavior extends BukkitBlockBehavior {
         var actor=(Player)context.getPlayer().platformPlayer();if(!Bukkit.isOwnedByCurrentRegion(actor))return InteractionResult.FAIL;
         var pos=context.getClickedPos();var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
         var held=actor.getInventory().getItemInMainHand().clone();boolean take=held.isEmpty();var count=state.<Integer>getProperty("count");int current=state.get(count);
-        if(!take&&(!SourceItems.id(held).equals(ID)||current==4))return InteractionResult.PASS;
+        if(!take&&(!Items.id(held).equals(ID)||current==4))return InteractionResult.PASS;
         var before=actor.getLocation();
         if(!ready(actor,at,state,held,before)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!ready(actor,at,state,held,before))return InteractionResult.FAIL;
-        var give=take?SourceItems.create(ID,1):null;if(take&&give==null)return InteractionResult.FAIL;
+        var give=take?Items.create(ID,1):null;if(take&&give==null)return InteractionResult.FAIL;
         var next=take&&current==1?null:state.with(count,current+(take?-1:1));
         if(!(next==null?CraftEngineBlocks.remove(at.getBlock()):CraftEngineBlocks.place(at,next,false)))return InteractionResult.FAIL;
         if(take)actor.getInventory().addItem(give).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));

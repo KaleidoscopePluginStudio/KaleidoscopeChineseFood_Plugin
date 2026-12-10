@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
-import ict.minesunshineone.addons.block.FixedBlockShape;
+import net.kaleidoscope.lib.block.FixedBlockShape;
 
 /** shortcut: the client carrier box differs from the source; complete client collision work before release. */
 public final class MooncakeShape extends FixedBlockShape {

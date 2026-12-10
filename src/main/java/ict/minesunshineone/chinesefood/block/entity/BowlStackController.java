@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -41,7 +41,7 @@ public final class BowlStackController extends BlockEntityController implements 
     public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(location()); }
     private ItemStack stack() { return (ItemStack) bowls.platformItem(); }
-    private static boolean bowl(ItemStack item) { return !item.isEmpty() && SourceItems.id(item).equals("minecraft:bowl"); }
+    private static boolean bowl(ItemStack item) { return !item.isEmpty() && Items.id(item).equals("minecraft:bowl"); }
     private boolean accepts(ItemStack item) {
         return bowl(item) && bowls.count() < Math.min(3, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
     }
@@ -132,7 +132,7 @@ public final class BowlStackController extends BlockEntityController implements 
     @Override public void onRemove() {
         if (removed) return; removed = true;
         ItemStack contents = stack().clone(); bowls = Item.empty();
-        if (!suppressDrops && !contents.isEmpty() && Boolean.TRUE.equals(world().getGameRuleValue(GameRules.BLOCK_DROPS))) world().dropItem(location().add(.5, .5, .5), contents);
+        if (!suppressDrops && !contents.isEmpty() && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())) world().dropItem(location().add(.5, .5, .5), contents);
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
         return createTickerHelper((BlockEntityTicker<BowlStackController>) (level, pos, block, controller) -> controller.tick());

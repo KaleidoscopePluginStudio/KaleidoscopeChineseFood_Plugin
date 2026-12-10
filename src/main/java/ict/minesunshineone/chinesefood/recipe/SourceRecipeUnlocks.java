@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.recipe;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -66,7 +66,7 @@ public final class SourceRecipeUnlocks implements Listener {
     @EventHandler(priority=EventPriority.MONITOR)public void changed(PlayerInventorySlotChangeEvent event){
         var player=event.getPlayer();var stack=event.getNewItemStack();
         if(!plugin.isEnabled()||stack.isEmpty()||!player.isValid()||!Bukkit.isOwnedByCurrentRegion(player))return;
-        var candidates=byItem.get(SourceItems.id(stack));if(candidates==null)return;
+        var candidates=byItem.get(Items.id(stack));if(candidates==null)return;
         for(var rule:candidates){
             var advancement=Bukkit.getAdvancement(rule.advancement);if(advancement==null)continue;
             var progress=player.getAdvancementProgress(advancement);

@@ -1,12 +1,14 @@
 package ict.minesunshineone.chinesefood.bootstrap;
 
-import io.papermc.paper.plugin.bootstrap.*;
-import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import ict.minesunshineone.addons.bootstrap.SourceDataBootstrap;
+import ict.minesunshineone.chinesefood.compat.CompatBridge;
+import io.papermc.paper.plugin.bootstrap.BootstrapContext;
+import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
+import net.kaleidoscope.lib.plugin.SourceDataBootstrap;
 
 public final class ChineseFoodBootstrap implements PluginBootstrap {
-    @Override public void bootstrap(BootstrapContext context){
-        context.getLifecycleManager().registerEventHandler(LifecycleEvents.DATAPACK_DISCOVERY,event->ChefRegistry.install());
+    @Override
+    public void bootstrap(BootstrapContext context) {
+        CompatBridge.get().bootstrapChef(context);
         new SourceDataBootstrap().bootstrap(context);
     }
 }

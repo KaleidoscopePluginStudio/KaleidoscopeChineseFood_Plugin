@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.ui;
 
-import ict.minesunshineone.addons.ui.RecipeGuide;
+import net.kaleidoscope.lib.recipe.RecipeGuide;
 import ict.minesunshineone.chinesefood.recipe.*;
 import java.util.*;
 

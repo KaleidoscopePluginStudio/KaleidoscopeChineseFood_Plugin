@@ -24,9 +24,7 @@ public final class BambooBenchShape implements BlockShape, Listener, AutoCloseab
         for (String facing : List.of("north", "east", "south", "west")) {
             for (int position = 0; position < 4; position++) {
                 double[][] boxes = BambooBenchRules.boxes(facing, position);
-                sourceShapes.put(facing + position, net.minecraft.world.phys.shapes.Shapes.or(
-                        (net.minecraft.world.phys.shapes.VoxelShape) shape(boxes[0]),
-                        (net.minecraft.world.phys.shapes.VoxelShape) shape(boxes[1])));
+                sourceShapes.put(facing + position, ShapesProxy.INSTANCE.or(shape(boxes[0]), shape(boxes[1])));
             }
         }
     }

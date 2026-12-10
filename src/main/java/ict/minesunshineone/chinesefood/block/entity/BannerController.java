@@ -2,13 +2,8 @@ package ict.minesunshineone.chinesefood.block.entity;
 
 import ict.minesunshineone.chinesefood.block.BannerGroups;
 import ict.minesunshineone.chinesefood.block.entity.render.BannerTextDisplay;
-import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.registry.data.dialog.*;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
-import io.papermc.paper.registry.data.dialog.input.DialogInput;
-import io.papermc.paper.registry.data.dialog.type.DialogType;
+import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.key.Key;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -21,7 +16,6 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.joml.Vector3f;
-import java.time.Duration;
 import java.util.function.Consumer;
 
 public class BannerController extends BlockEntityController {
@@ -51,15 +45,8 @@ public class BannerController extends BlockEntityController {
     }
     public void edit(Player actor){
         if(!allowed(actor))return;long expected=revision;int limit=maxChars();
-        var options=ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(2)).build();
-        var confirm=DialogAction.customClick((response,audience)->{
-            if(audience!=actor)return;String value=response.getText("value");if(value==null)return;
-            actor.getScheduler().run(plugin,task->{if(expected==revision&&allowed(actor))submit(actor,value);},null);
-        },options);
-        actor.showDialog(Dialog.create(builder->builder.empty().base(DialogBase.builder(Component.text(editorTitle()))
-            .canCloseWithEscape(true).inputs(java.util.List.of(DialogInput.text("value",Component.text("最多 "+limit+" 个字符"))
-                .initial(text.substring(0,Math.min(text.length(),limit))).maxLength(limit).build())).build())
-            .type(DialogType.confirmation(ActionButton.create(Component.text("确认"),null,100,confirm),ActionButton.create(Component.text("取消"),null,100,null)))));
+        CompatBridge.get().blocks().openBannerEditor(plugin,actor,editorTitle(),text,limit,
+                ()->expected==revision&&allowed(actor),value->submit(actor,value));
     }
     protected boolean allowed(Player actor){return BannerGroups.allowed(actor,this);}
     protected int maxChars(){return width*4;}

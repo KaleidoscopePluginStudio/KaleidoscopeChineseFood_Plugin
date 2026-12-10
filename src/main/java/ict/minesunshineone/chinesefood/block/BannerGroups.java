@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
-import ict.minesunshineone.addons.util.SourceItems;
+import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.entity.BannerController;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -35,7 +35,7 @@ public final class BannerGroups {
     }
     private static void parts(List<BannerController> all){for(int i=0;i<all.size();i++){var member=all.get(i);var state=CraftEngineBlocks.getCustomBlockState(member.location().getBlock());String part=all.size()==1?"single":i==0?"left":i==all.size()-1?"right":"middle";if(!state.get(state.<String>getProperty("part")).equals(part))CraftEngineBlocks.place(member.location(),state.with(state.<String>getProperty("part"),part),false);}}
     public static void detach(BannerController clicked,boolean drops){var list=members(clicked);if(list.isEmpty())return;int index=list.indexOf(clicked);if(index<0)return;
-        if(list.size()==3&&index==1){for(var member:list)if(member!=clicked)CraftEngineBlocks.remove(member.location().getBlock(),null,false,false,false);if(drops&&Boolean.TRUE.equals(clicked.location().getWorld().getGameRuleValue(GameRules.BLOCK_DROPS)))clicked.location().getWorld().dropItem(clicked.location().add(.5,.5,.5),SourceItems.create(ID,2));return;}
+        if(list.size()==3&&index==1){for(var member:list)if(member!=clicked)CraftEngineBlocks.remove(member.location().getBlock(),null,false,false,false);if(drops&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(clicked.location().getWorld()))clicked.location().getWorld().dropItem(clicked.location().add(.5,.5,.5),Items.create(ID,2));return;}
         var remaining=new ArrayList<>(list);remaining.remove(clicked);if(remaining.isEmpty())return;var old=list.getFirst();var master=remaining.getFirst();String text=old.text();boolean glow=old.glowing();for(var member:remaining){member.group(master.pos(),remaining.size());member.content(member==master?text:"",member==master&&glow);}parts(remaining);
     }
 }
