@@ -77,6 +77,7 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
     private static final FluidState WATER_STATE = ((BlockState) BlockStateUtils.blockDataToBlockState(
             Material.WATER.createBlockData())).getFluidState();
     private static final MethodHandle CAN_PLACE_LIQUID;
+    private static final MethodHandle MAY_INTERACT;
     private static final Object PLACED_BLOCK_TRIGGER;
     private static final MethodHandle TRIGGER_PLACED_BLOCK;
     private static final boolean HAS_PAPER_DIALOG;
@@ -96,12 +97,42 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
             CAN_PLACE_LIQUID = MethodHandles.publicLookup().unreflect(canPlace)
                     .asType(MethodType.methodType(boolean.class, Object.class, Object.class, Object.class, Object.class, Object.class, Object.class));
 
+            Method mayInteract = null;
+            for (Class<?> actorType : new Class<?>[] {
+                    net.minecraft.world.entity.Entity.class,
+                    net.minecraft.world.entity.player.Player.class}) {
+                try {
+                    mayInteract = Level.class.getMethod("mayInteract", actorType, BlockPos.class);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // try next MC version signature
+                }
+            }
+            if (mayInteract == null) {
+                throw new NoSuchMethodException("Level.mayInteract");
+            }
+            MAY_INTERACT = MethodHandles.publicLookup().unreflect(mayInteract)
+                    .asType(MethodType.methodType(boolean.class, Object.class, Object.class, Object.class));
+
             Class<?> criteriaClass = EntityClassResolver.criteriaTriggers();
             PLACED_BLOCK_TRIGGER = criteriaClass.getField("PLACED_BLOCK").get(null);
-            Method trigger = PLACED_BLOCK_TRIGGER.getClass().getMethod("trigger",
-                    ServerPlayer.class, BlockPos.class, ItemStack.class);
+            Method trigger = null;
+            for (Class<?> itemType : new Class<?>[] {
+                    EntityClassResolver.itemInstanceOrStack(),
+                    ItemStack.class}) {
+                try {
+                    trigger = PLACED_BLOCK_TRIGGER.getClass().getMethod("trigger",
+                            ServerPlayer.class, BlockPos.class, itemType);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // try next MC version signature
+                }
+            }
+            if (trigger == null) {
+                throw new NoSuchMethodException("CriteriaTriggers.PLACED_BLOCK.trigger");
+            }
             TRIGGER_PLACED_BLOCK = MethodHandles.publicLookup().unreflect(trigger)
-                    .asType(MethodType.methodType(void.class, Object.class, ServerPlayer.class, BlockPos.class, ItemStack.class));
+                    .asType(MethodType.methodType(void.class, Object.class, Object.class, Object.class, Object.class));
         } catch (ReflectiveOperationException error) {
             throw new ExceptionInInitializerError(error);
         }
@@ -159,7 +190,7 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
         ItemStack nativeHeld = (ItemStack) ItemStackUtils.wrap(inHand).minecraftItem();
         if (!canPlaceLiquid(container, actor, level, pos, state)
                 || !target.getWorld().getWorldBorder().isInside(location)
-                || !level.mayInteract(actor, pos)
+                || !mayInteract(level, actor, pos)
                 || !actor.mayUseItemAt(adjacent, direction, nativeHeld)
                 || !BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.PLACE, location)
                 || !unchanged(player, hand, input, target, before, ce, level, pos, state)) {
@@ -198,7 +229,7 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
             target.getWorld().sendGameEvent(player, GameEvent.FLUID_PLACE, center.toVector());
         }
         try {
-            TRIGGER_PLACED_BLOCK.invokeExact(PLACED_BLOCK_TRIGGER, actor, pos, nativeHeld);
+            TRIGGER_PLACED_BLOCK.invokeExact(PLACED_BLOCK_TRIGGER, (Object) actor, (Object) pos, (Object) nativeHeld);
         } catch (Throwable error) {
             throw new IllegalStateException("Cannot trigger PLACED_BLOCK criterion", error);
         }
@@ -208,6 +239,14 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
             ItemStack out = ItemUtils.createFilledResult(
                     nativeHeld, actor, (ItemStack) ItemStackUtils.wrap(returned).minecraftItem());
             player.getInventory().setItem(hand, ItemStackUtils.asCraftMirror(out));
+        }
+    }
+
+    private static boolean mayInteract(Level level, ServerPlayer actor, BlockPos pos) {
+        try {
+            return (boolean) MAY_INTERACT.invokeExact((Object) level, (Object) actor, (Object) pos);
+        } catch (Throwable error) {
+            throw new IllegalStateException("Cannot test Level.mayInteract", error);
         }
     }
 

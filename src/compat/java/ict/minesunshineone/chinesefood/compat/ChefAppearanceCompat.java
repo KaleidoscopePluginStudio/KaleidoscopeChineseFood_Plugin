@@ -1,10 +1,10 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import io.netty.buffer.Unpooled;
 import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.Set;
@@ -21,8 +21,6 @@ import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +33,8 @@ import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
+import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.ClientboundCustomPayloadPacketProxy;
+import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.custom.DiscardedPayloadProxy;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -49,12 +49,10 @@ final class ChefAppearanceCompat implements AutoCloseable {
     static final String KEY_READ_DATA = "chinesefood:chef_appearance_read_data";
 
     private static final Object CHANNEL = IdentifierCompat.of("ict_kaleidoscope", "chef_appearance/tracked_v1");
-    private static final Constructor<?> DISCARDED_CTOR;
     private static final MethodHandle SEND_TO_TRACKING;
 
     static {
         try {
-            DISCARDED_CTOR = DiscardedPayload.class.getConstructor(IdentifierCompat.nativeClass(), byte[].class);
             Method sendMethod = null;
             for (String candidate : new String[] {"sendToTrackingPlayers", "broadcast"}) {
                 try {
@@ -175,11 +173,9 @@ final class ChefAppearanceCompat implements AutoCloseable {
     }
 
     private static ClientboundCustomPayloadPacket payload(byte[] body) {
-        try {
-            return new ClientboundCustomPayloadPacket((CustomPacketPayload) DISCARDED_CTOR.newInstance(CHANNEL, body));
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Cannot construct chef appearance payload", error);
-        }
+        Object discarded = DiscardedPayloadProxy.CONSTRUCTOR.newInstance(
+                CHANNEL, DiscardedPayloadProxy.PAPER_PATCH ? body : Unpooled.wrappedBuffer(body));
+        return (ClientboundCustomPayloadPacket) ClientboundCustomPayloadPacketProxy.INSTANCE.newInstance(discarded);
     }
 
     private void unbind() {

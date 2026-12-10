@@ -65,6 +65,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     private static final boolean POS_TAKES_DOUBLE;
     private static final MethodHandle LEGACY_SLEEP;
     private static final MethodHandle LEGACY_CAN_SET_SPAWN;
+    private static final MethodHandle PROBLEM_MESSAGE;
 
     static {
         try {
@@ -104,6 +105,21 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                 // 26.1+ uses BedRule in Bed26_1
             }
             LEGACY_CAN_SET_SPAWN = canSetSpawn;
+
+            Method msgMethod = null;
+            for (String candidate : new String[] {"message", "getMessage"}) {
+                try {
+                    msgMethod = Player.BedSleepingProblem.class.getMethod(candidate);
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // try next MC version name
+                }
+            }
+            if (msgMethod == null) {
+                throw new NoSuchMethodException("BedSleepingProblem.message / getMessage");
+            }
+            PROBLEM_MESSAGE = MethodHandles.publicLookup().unreflect(msgMethod)
+                    .asType(MethodType.methodType(net.minecraft.network.chat.Component.class, Player.BedSleepingProblem.class));
         } catch (ReflectiveOperationException error) {
             throw new ExceptionInInitializerError(error);
         }
@@ -183,7 +199,12 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         if (problem == null) {
             return null;
         }
-        net.minecraft.network.chat.Component text = problem.message();
+        net.minecraft.network.chat.Component text;
+        try {
+            text = (net.minecraft.network.chat.Component) PROBLEM_MESSAGE.invokeExact(problem);
+        } catch (Throwable error) {
+            throw new IllegalStateException("Cannot read BedSleepingProblem message", error);
+        }
         if (text == null) {
             return null;
         }
@@ -267,6 +288,15 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         NativeHookInstaller.bind(serverLoader, KEY_FACING, boundFacing);
         NativeHookInstaller.bind(serverLoader, KEY_TICK, boundTick);
 
+        boolean startReturnsBoolean;
+        boolean posReturnsBoolean;
+        try {
+            startReturnsBoolean = LivingEntity.class.getDeclaredMethod("startSleeping", BlockPos.class).getReturnType() == boolean.class;
+            posReturnsBoolean = LivingEntity.class.getDeclaredMethod("setPosToBed", BlockPos.class).getReturnType() == boolean.class;
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Native straw-bed LivingEntity signatures changed", error);
+        }
+
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicInteger applied = new AtomicInteger();
@@ -287,7 +317,10 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                 })
                 .type(named("net.minecraft.world.entity.LivingEntity"))
                 .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(Start.class).on(named("startSleeping").or(named("setPosToBed")).and(takesArguments(1))))
+                        .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
+                                .on(named("startSleeping").and(takesArguments(1))))
+                        .visit(Advice.to(posReturnsBoolean ? Start.class : VoidStart.class)
+                                .on(named("setPosToBed").and(takesArguments(1))))
                         .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
                         .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0)))))
                 .type(named("net.minecraft.world.entity.player.Player"))
@@ -362,6 +395,16 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
             if (result != null) {
                 returned = result;
             }
+        }
+    }
+
+    public static final class VoidStart {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public static boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @Advice.Origin("#m") String method) {
+            Object callback = NativeHookRegistry.get(
+                    "startSleeping".equals(method) ? "chinesefood:straw_bed_start" : "chinesefood:straw_bed_position");
+            return callback instanceof BiFunction fn && fn.apply(raw, pos) != null;
         }
     }
 
