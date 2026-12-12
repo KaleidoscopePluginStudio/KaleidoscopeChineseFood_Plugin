@@ -169,7 +169,7 @@ public final class FreezerController extends BlockEntityController implements In
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("size", stacks.length);
         for (int slot = 0; slot < stacks.length; slot++) {
-            if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, Base64.getEncoder().encodeToString(((ItemStack) stacks[slot].platformItem()).serializeAsBytes()));
+            if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes((ItemStack) stacks[slot].platformItem()));
             data.putInt("progress_" + slot, progress.progress(slot)); data.putInt("total_" + slot, progress.total(slot));
         }
         tag.put("kaleidoscope_chinesefood:freezer", data);
@@ -180,8 +180,7 @@ public final class FreezerController extends BlockEntityController implements In
         Item[] prepared = new Item[stacks.length]; var loaded = new FreezerProgress(top);
         for (int slot = 0; slot < prepared.length; slot++) {
             String encoded = data.getString("slot_" + slot, "");
-            if (encoded.length() > 2_800_000) throw new IllegalArgumentException("Oversized freezer item data");
-            prepared[slot] = encoded.isEmpty() ? Item.empty() : ItemStackUtils.wrap(ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded)));
+            prepared[slot] = encoded.isEmpty() ? Item.empty() : ItemStackUtils.wrap(net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000));
             if (prepared[slot].count() < 0 || prepared[slot].count() > Math.min(64, prepared[slot].maxStackSize())) throw new IllegalArgumentException("Invalid freezer stack size");
             loaded.restore(slot, data.getInt("progress_" + slot, 0), data.getInt("total_" + slot, 0));
         }

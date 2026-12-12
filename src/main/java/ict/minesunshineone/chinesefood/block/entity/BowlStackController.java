@@ -139,14 +139,14 @@ public final class BowlStackController extends BlockEntityController implements 
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("cooldown", clock.remaining());
-        if (!bowls.isEmpty()) data.putString("bowls", Base64.getEncoder().encodeToString(stack().serializeAsBytes()));
+        if (!bowls.isEmpty()) data.putString("bowls", net.kaleidoscope.lib.item.Items.encodeBytes(stack()));
         tag.put("kaleidoscope_chinesefood:bowl_stack", data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
         var data = tag.getCompound("kaleidoscope_chinesefood:bowl_stack"); if (data == null) return;
         if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported bowl rack inventory version");
-        String encoded = data.getString("bowls", ""); if (encoded.length() > 2_800_000) throw new IllegalArgumentException("Oversized bowl rack item");
-        ItemStack loaded = encoded.isEmpty() ? ItemStack.empty() : ItemStack.deserializeBytes(Base64.getDecoder().decode(encoded));
+        String encoded = data.getString("bowls", "");
+        ItemStack loaded = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000);
         if (!loaded.isEmpty() && (!bowl(loaded) || loaded.getAmount() > Math.min(3, loaded.getMaxStackSize()))) throw new IllegalArgumentException("Invalid saved bowl rack stack");
         clock.restore(data.getInt("cooldown", 0)); bowls = ItemStackUtils.wrap(loaded); dirty = true;
     }

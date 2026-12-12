@@ -244,19 +244,7 @@ recipes:
       count: 1
     ingredients:
       - minecraft:stick
-      -   - minecraft:acacia_planks
-          - minecraft:bamboo_planks
-          - minecraft:birch_planks
-          - minecraft:cherry_planks
-          - minecraft:crimson_planks
-          - minecraft:dark_oak_planks
-          - minecraft:jungle_planks
-          - minecraft:mangrove_planks
-          - minecraft:oak_planks
-          - minecraft:pale_oak_planks
-          - minecraft:poplar_planks
-          - minecraft:spruce_planks
-          - minecraft:warped_planks
+      - '#minecraft:planks'
     unlock_on_ingredient_obtained: false
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/pickle_jar:
     type: shaped

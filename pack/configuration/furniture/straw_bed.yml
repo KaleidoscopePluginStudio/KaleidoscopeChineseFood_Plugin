@@ -1,12 +1,22 @@
 block_state_mappings:
-  minecraft:straw_bed[facing=north,part=foot,occupied=true]: minecraft:straw_bed[facing=north,part=foot,occupied=false]
-  minecraft:straw_bed[facing=south,part=foot,occupied=true]: minecraft:straw_bed[facing=south,part=foot,occupied=false]
-  minecraft:straw_bed[facing=west,part=foot,occupied=true]: minecraft:straw_bed[facing=west,part=foot,occupied=false]
-  minecraft:straw_bed[facing=east,part=foot,occupied=true]: minecraft:straw_bed[facing=east,part=foot,occupied=false]
-  minecraft:straw_bed[facing=north,part=head,occupied=true]: minecraft:straw_bed[facing=north,part=head,occupied=false]
-  minecraft:straw_bed[facing=south,part=head,occupied=true]: minecraft:straw_bed[facing=south,part=head,occupied=false]
-  minecraft:straw_bed[facing=west,part=head,occupied=true]: minecraft:straw_bed[facing=west,part=head,occupied=false]
-  minecraft:straw_bed[facing=east,part=head,occupied=true]: minecraft:straw_bed[facing=east,part=head,occupied=false]
+  $$>=26.3:
+    minecraft:straw_bed[facing=north,part=foot,occupied=true]: minecraft:straw_bed[facing=north,part=foot,occupied=false]
+    minecraft:straw_bed[facing=south,part=foot,occupied=true]: minecraft:straw_bed[facing=south,part=foot,occupied=false]
+    minecraft:straw_bed[facing=west,part=foot,occupied=true]: minecraft:straw_bed[facing=west,part=foot,occupied=false]
+    minecraft:straw_bed[facing=east,part=foot,occupied=true]: minecraft:straw_bed[facing=east,part=foot,occupied=false]
+    minecraft:straw_bed[facing=north,part=head,occupied=true]: minecraft:straw_bed[facing=north,part=head,occupied=false]
+    minecraft:straw_bed[facing=south,part=head,occupied=true]: minecraft:straw_bed[facing=south,part=head,occupied=false]
+    minecraft:straw_bed[facing=west,part=head,occupied=true]: minecraft:straw_bed[facing=west,part=head,occupied=false]
+    minecraft:straw_bed[facing=east,part=head,occupied=true]: minecraft:straw_bed[facing=east,part=head,occupied=false]
+  $$<26.3:
+    minecraft:brown_bed[facing=north,part=foot,occupied=true]: minecraft:brown_bed[facing=north,part=foot,occupied=false]
+    minecraft:brown_bed[facing=south,part=foot,occupied=true]: minecraft:brown_bed[facing=south,part=foot,occupied=false]
+    minecraft:brown_bed[facing=west,part=foot,occupied=true]: minecraft:brown_bed[facing=west,part=foot,occupied=false]
+    minecraft:brown_bed[facing=east,part=foot,occupied=true]: minecraft:brown_bed[facing=east,part=foot,occupied=false]
+    minecraft:brown_bed[facing=north,part=head,occupied=true]: minecraft:brown_bed[facing=north,part=head,occupied=false]
+    minecraft:brown_bed[facing=south,part=head,occupied=true]: minecraft:brown_bed[facing=south,part=head,occupied=false]
+    minecraft:brown_bed[facing=west,part=head,occupied=true]: minecraft:brown_bed[facing=west,part=head,occupied=false]
+    minecraft:brown_bed[facing=east,part=head,occupied=true]: minecraft:brown_bed[facing=east,part=head,occupied=false]
 blocks:
   kaleidoscope_chinesefood:straw_bed:
     settings:
@@ -46,42 +56,58 @@ blocks:
           default: false
       appearances:
         facing=north,part=foot:
-          state: minecraft:straw_bed[facing=north,part=foot,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=north,part=foot,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=north,part=foot,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 180
         facing=south,part=foot:
-          state: minecraft:straw_bed[facing=south,part=foot,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=south,part=foot,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=south,part=foot,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 0
         facing=west,part=foot:
-          state: minecraft:straw_bed[facing=west,part=foot,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=west,part=foot,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=west,part=foot,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 90
         facing=east,part=foot:
-          state: minecraft:straw_bed[facing=east,part=foot,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=east,part=foot,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=east,part=foot,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 270
         facing=north,part=head:
-          state: minecraft:straw_bed[facing=north,part=head,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=north,part=head,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=north,part=head,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 180
         facing=south,part=head:
-          state: minecraft:straw_bed[facing=south,part=head,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=south,part=head,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=south,part=head,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 0
         facing=west,part=head:
-          state: minecraft:straw_bed[facing=west,part=head,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=west,part=head,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=west,part=head,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 90
         facing=east,part=head:
-          state: minecraft:straw_bed[facing=east,part=head,occupied=true]
+          state:
+            $$>=26.3: minecraft:straw_bed[facing=east,part=head,occupied=true]
+            $$<26.3: minecraft:brown_bed[facing=east,part=head,occupied=true]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 270

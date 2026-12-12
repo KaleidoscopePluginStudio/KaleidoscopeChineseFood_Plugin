@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kaleidoscope.lib.effect.EffectCategory;
+import net.kaleidoscope.lib.effect.EffectDefinition;
 import net.kaleidoscope.lib.effect.EffectService;
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
@@ -55,12 +56,15 @@ public final class MooncakeFood implements Listener {
     private void reload() {
         Map<String, Choice> available = new TreeMap<>();
         for (PotionEffectType type : Registry.EFFECT) {
-            if (type.getEffectCategory() == PotionEffectType.Category.BENEFICIAL) {
+            if (type.getEffectCategory() == PotionEffectType.Category.BENEFICIAL && !type.isInstant()) {
                 available.put(type.getKey().toString(), new Choice(type.getKey().toString(), type));
             }
         }
         for (String id : EffectService.instance().idsByCategory(EffectCategory.BENEFICIAL)) {
-            available.putIfAbsent(id, new Choice(id, null));
+            EffectDefinition definition = EffectService.instance().definition(id);
+            if (definition != null && !definition.instant()) {
+                available.putIfAbsent(id, new Choice(id, null));
+            }
         }
         this.positive = List.copyOf(available.values());
     }

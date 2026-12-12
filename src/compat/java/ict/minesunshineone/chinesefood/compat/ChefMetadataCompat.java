@@ -31,6 +31,7 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** Registry entries live for the JVM; keep their vanilla-client wire translation for the same lifetime. */
 final class ChefMetadataCompat implements AutoCloseable {
     static final String KEY_METADATA = "chinesefood:chef_metadata";
+    private static final String KEY_METADATA_INSTALLED = "chinesefood:chef_metadata_installed";
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.PARAMETER)
@@ -61,36 +62,53 @@ final class ChefMetadataCompat implements AutoCloseable {
         NativeHookInstaller.bindSlot(serverLoader, slot, this.callback);
         Class<?> villagerDataClass = VillagerDataCompat.dataClass();
 
-        this.agent = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicBoolean applied = new AtomicBoolean();
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
+        synchronized (serverLoader) {
+            if (isTransformerInstalled(serverLoader)) {
+                this.agent = null;
+                this.transformer = null;
+                return;
+            }
+            this.agent = NativeHookInstaller.instrumentation();
+            AtomicReference<Throwable> failure = new AtomicReference<>();
+            AtomicBoolean applied = new AtomicBoolean();
+            this.transformer = new AgentBuilder.Default()
+                    .disableClassFormatChanges()
+                    .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
+                    .with(new AgentBuilder.Listener.Adapter() {
+                        @Override
+                        public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
+                            failure.compareAndSet(null, error);
+                        }
 
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.set(true);
-                    }
-                })
-                .type(named("net.minecraft.network.syncher.SynchedEntityData$DataValue"))
-                .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.withCustomMapping()
-                                .bind(HookSlot.class, slot)
-                                .bind(TargetClass.class, villagerDataClass)
-                                .to(Wire.class)
-                                .on(named("write").and(takesArguments(1)))))
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.get()) {
-            NativeHookInstaller.unbindSlot(serverLoader, slot, this.callback);
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Chef client metadata hook failed", failure.get());
+                        @Override
+                        public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
+                                                     boolean loaded, DynamicType dynamic) {
+                            applied.set(true);
+                        }
+                    })
+                    .type(named("net.minecraft.network.syncher.SynchedEntityData$DataValue"))
+                    .transform((builder, type, loader, module, domain) ->
+                            builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, slot)
+                                    .bind(TargetClass.class, villagerDataClass)
+                                    .to(Wire.class)
+                                    .on(named("write").and(takesArguments(1)))))
+                    .installOn(this.agent);
+            if (failure.get() != null || !applied.get()) {
+                NativeHookInstaller.unbindSlot(serverLoader, slot, this.callback);
+                this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+                throw new IllegalStateException("Chef client metadata hook failed", failure.get());
+            }
+            NativeHookInstaller.bind(serverLoader, KEY_METADATA_INSTALLED, Boolean.TRUE);
+        }
+    }
+
+    private static boolean isTransformerInstalled(ClassLoader serverLoader) {
+        try {
+            Class<?> registry = NativeHookInstaller.ensureRegistryInjected(serverLoader);
+            return registry.getMethod("get", String.class).invoke(null, KEY_METADATA_INSTALLED) != null;
+        } catch (ReflectiveOperationException error) {
+            throw new IllegalStateException("Cannot inspect NativeHookRegistry installation state", error);
         }
     }
 

@@ -144,6 +144,7 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
         HAS_PAPER_DIALOG = hasDialog;
     }
 
+    private static volatile JavaPlugin chatFallbackOwner;
     private static volatile ChatFallback chatFallback;
 
     @Override
@@ -291,14 +292,15 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
 
     private static ChatFallback ensureChatFallback(JavaPlugin plugin) {
         ChatFallback current = chatFallback;
-        if (current != null) {
+        if (current != null && chatFallbackOwner == plugin) {
             return current;
         }
         synchronized (BlockUtilCompat.class) {
-            if (chatFallback == null) {
+            if (chatFallback == null || chatFallbackOwner != plugin) {
                 ChatFallback created = new ChatFallback();
                 plugin.getServer().getPluginManager().registerEvents(created, plugin);
                 chatFallback = created;
+                chatFallbackOwner = plugin;
             }
             return chatFallback;
         }

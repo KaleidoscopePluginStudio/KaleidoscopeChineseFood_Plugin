@@ -73,41 +73,26 @@ final class FirecrackerCompat implements CompatBridge.FirecrackerService {
         Predicate<Object> boundSkip = raw -> enabled.getAsBoolean() && skipEntityHit.test(raw);
         NativeHookInstaller.bind(serverLoader, KEY_HIT, boundHit);
         NativeHookInstaller.bind(serverLoader, KEY_SKIP_ENTITY, boundSkip);
-
-        Instrumentation instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicBoolean applied = new AtomicBoolean();
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.set(true);
-                    }
-                })
-                .type(named(snowballName))
-                .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(Hit.class).on(named("onHit").and(takesArguments(1))))
-                        .visit(Advice.to(EntityHit.class).on(named("onHitEntity").and(takesArguments(1)))))
-                .installOn(instrumentation);
-        if (failure.get() != null || !applied.get()) {
+        NativeHookInstaller.InstalledHook hook;
+        try {
+            hook = NativeHookInstaller.retransform(
+                    "Native firecracker hit",
+                    named(snowballName),
+                    1,
+                    (builder, type, loader, module, domain) -> builder
+                            .visit(Advice.to(Hit.class).on(named("onHit").and(takesArguments(1))))
+                            .visit(Advice.to(EntityHit.class).on(named("onHitEntity").and(takesArguments(1)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbind(serverLoader, KEY_HIT, boundHit);
             NativeHookInstaller.unbind(serverLoader, KEY_SKIP_ENTITY, boundSkip);
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native firecracker hit hook not installed", failure.get());
+            throw error;
         }
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_HIT, boundHit);
-            NativeHookInstaller.unbind(serverLoader, KEY_SKIP_ENTITY, boundSkip);
-            if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Native firecracker reset rejected");
+            try {
+                hook.close();
+            } finally {
+                NativeHookInstaller.unbind(serverLoader, KEY_HIT, boundHit);
+                NativeHookInstaller.unbind(serverLoader, KEY_SKIP_ENTITY, boundSkip);
             }
         };
     }

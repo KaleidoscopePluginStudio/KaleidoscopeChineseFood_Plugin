@@ -69,16 +69,15 @@ import ict.minesunshineone.chinesefood.recipe.ConditionalCraftingRecipes;
 import ict.minesunshineone.chinesefood.recipe.FreezerRecipes;
 import ict.minesunshineone.chinesefood.recipe.OptionalShapelessSerializer;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipes;
-import ict.minesunshineone.chinesefood.recipe.RiceBowlNativeRecipes;
-import ict.minesunshineone.chinesefood.recipe.RiceBowlRecipe;
 import ict.minesunshineone.chinesefood.recipe.SourceRecipeUnlocks;
 import ict.minesunshineone.chinesefood.ui.ChineseFoodRecipeGuide;
+import ict.minesunshineone.cookery.ricebowl.RiceBowlNativeRecipes;
+import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.cookery.api.CookeryExtensionRegistry;
-import net.kaleidoscope.lib.block.StateBlockShape;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.InstantSmeltingPolicy;
@@ -95,48 +94,15 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
+    private static final Key RICE_BOWL_ID = Key.of("kaleidoscope_chinesefood:rice_bowl");
     private final Set<FreezerController> loadedFreezers = ConcurrentHashMap.newKeySet();
 
-    private AutoCloseable chefMetadata;
-    private AutoCloseable chefWorkplaces;
-    private AutoCloseable chefAppearance;
-    private AutoCloseable croakerSpawns;
-    private AutoCloseable croakerGameplay;
-    private CroakerProjection croakers;
-    private StrawBedSleep bedSleep;
-    private AutoCloseable bedHooks;
-    private StateBlockShape bedShape;
-    private StateBlockShape bannerShape;
-    private StateBlockShape coupletShape;
-    private RiceBowlNativeRecipes riceBowlNative;
-    private StateBlockShape firecrackerShape;
-    private StateBlockShape lanternShape;
-    private KongmingLanterns lanterns;
-    private AutoCloseable lanternHooks;
-    private AutoCloseable firecrackerHooks;
     private LavaSwimEffects effects;
-    private AutoCloseable lavaHooks;
     private FoodEffectProfiles foodEffects;
-    private BambooBenchShape benchShape;
-    private BambooTableShape tableShape;
-    private CornStringShape cornShape;
-    private FuUpdates fuUpdates;
-    private StateBlockShape fuShape;
     private PickleJarRecipes pickles;
-    private PickleJarShape shape;
     private FreezerRecipes freezers;
-    private ConditionalCraftingRecipes conditionalCrafting;
-    private ChefTrades chefTrades;
     private BowlContainers bowlContainers;
-    private BowlStackShape bowlShape;
-    private MidAutumnGift midAutumn;
-    private MooncakeShape mooncakeShape;
     private MooncakeFood mooncakeFood;
-    private StateBlockShape eggplantShape;
-    private StateBlockShape saltShape;
-    private StateBlockShape bambooEggShape;
-    private StateBlockShape goldenPlateShape;
-    private StateBlockShape enchantedPlateShape;
 
     @Override
     public String namespace() {
@@ -221,7 +187,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     @Override
     public void onEnable() {
         CompatBridge compat = CompatBridge.get();
-        this.chefMetadata = compat.createChefMetadata();
+        manage(compat.createChefMetadata());
         super.onEnable();
 
         InstantSmeltingPolicy.instance().registerBlockBudgetOverride(this, this::isEnabled);
@@ -237,25 +203,24 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         });
         ConsumptionService.instance().registerAfter(this, this::onFoodAfterConsumed);
 
-        this.chefWorkplaces = compat.createChefWorkplaces(this);
+        manage(compat.createChefWorkplaces(this));
         getServer().getPluginManager().registerEvents(new SourceRecipeUnlocks(this), this);
         getServer().getPluginManager().registerEvents(new YellowCroakers(), this);
-        this.croakerGameplay = compat.createCroakerGameplay(this);
-        this.croakerSpawns = compat.createCroakerSpawns(this);
-        this.croakers = new CroakerProjection(this);
+        manage(compat.createCroakerGameplay(this));
+        manage(compat.createCroakerSpawns(this));
+        manage(new CroakerProjection(this));
 
-        Key riceBowlId = RiceBowlRecipe.ID;
-        if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(riceBowlId) == null) {
-            RecipeSerializers.register(riceBowlId, new RiceBowlRecipe.Serializer());
+        if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(RICE_BOWL_ID) == null) {
+            RecipeSerializers.register(RICE_BOWL_ID, new RiceBowlRecipe.Serializer(RICE_BOWL_ID));
         }
-        this.riceBowlNative = new RiceBowlNativeRecipes(this);
-        getServer().getPluginManager().registerEvents(this.riceBowlNative, this);
+        RiceBowlNativeRecipes riceBowlNative = manage(new RiceBowlNativeRecipes(this, RICE_BOWL_ID));
+        getServer().getPluginManager().registerEvents(riceBowlNative, this);
 
-        this.fuUpdates = new FuUpdates(this);
+        FuUpdates fuUpdates = manage(new FuUpdates(this));
         Key coupletId = Key.of(CoupletGroups.ID);
-        BlockBehaviors.register(coupletId, (block, section) -> new CoupletBehavior(block, this, this.fuUpdates));
+        BlockBehaviors.register(coupletId, (block, section) -> new CoupletBehavior(block, this, fuUpdates));
         ItemBehaviors.register(coupletId, (pack, path, id, section) -> new CoupletItemBehavior(this::isEnabled));
-        this.coupletShape = new StateBlockShape(coupletId.asString(), state -> {
+        registerBlockShape(coupletId.asString(), state -> {
             Direction facing = state.get(state.<Direction>getProperty("facing"));
             return switch (facing) {
                 case NORTH -> new double[][] {{4, 0, 15.9, 12, 16, 16}};
@@ -265,36 +230,28 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 default -> throw new IllegalStateException("Couplet facing");
             };
         }, false);
-        getServer().getPluginManager().registerEvents(this.coupletShape, this);
-        this.coupletShape.bind();
         getServer().getPluginManager().registerEvents(new CoupletListener(), this);
 
-        this.lanterns = new KongmingLanterns(this);
-        this.lanternHooks = compat.lanterns().installDispenserHooks(this::isEnabled, this.lanterns::dispense);
-        getServer().getPluginManager().registerEvents(this.lanterns, this);
+        KongmingLanterns lanterns = manage(new KongmingLanterns(this));
+        manage(compat.lanterns().installDispenserHooks(this::isEnabled, lanterns::dispense));
+        getServer().getPluginManager().registerEvents(lanterns, this);
         Key lanternId = Key.of(KongmingLanterns.ID);
-        BlockBehaviors.register(lanternId, (block, section) -> new KongmingLanternBehavior(block, this, this.lanterns));
+        BlockBehaviors.register(lanternId, (block, section) -> new KongmingLanternBehavior(block, this, lanterns));
         ItemBehaviors.register(lanternId, (pack, path, id, section) ->
                 new net.kaleidoscope.lib.block.GuardedBlockItemBehavior(lanternId, lanternId));
-        this.lanternShape = new StateBlockShape(lanternId.asString(),
-                state -> new double[][] {{2, 0, 2, 14, 16, 14}}, true);
-        getServer().getPluginManager().registerEvents(this.lanternShape, this);
-        this.lanternShape.bind();
+        registerBlockShape(lanternId.asString(), state -> new double[][] {{2, 0, 2, 14, 16, 14}}, true);
 
         FirecrackerProjectiles firecrackers = new FirecrackerProjectiles(this);
-        this.firecrackerHooks = compat.firecrackers().installHooks(
-                this::isEnabled, firecrackers::hit, firecrackers::skipNativeHit);
+        manage(compat.firecrackers().installHooks(
+                this::isEnabled, firecrackers::hit, firecrackers::skipNativeHit));
         Key firecrackerId = Key.of(FirecrackerEffects.ID);
         BlockBehaviors.register(firecrackerId, (block, section) -> new FirecrackerBehavior(block, this));
         ItemBehaviors.register(firecrackerId, (pack, path, id, section) -> new FirecrackerItemBehavior(firecrackers));
-        this.firecrackerShape = new StateBlockShape(firecrackerId.asString(),
-                state -> new double[][] {{6, 0, 6, 10, 8, 10}}, true);
-        getServer().getPluginManager().registerEvents(this.firecrackerShape, this);
-        this.firecrackerShape.bind();
+        registerBlockShape(firecrackerId.asString(), state -> new double[][] {{6, 0, 6, 10, 8, 10}}, true);
 
-        BlockBehaviors.register(Key.of(BannerGroups.ID), (block, section) -> new BannerBehavior(block, this, this.fuUpdates));
+        BlockBehaviors.register(Key.of(BannerGroups.ID), (block, section) -> new BannerBehavior(block, this, fuUpdates));
         ItemBehaviors.register(Key.of(BannerGroups.ID), (pack, path, id, section) -> new BannerItemBehavior(this::isEnabled));
-        this.bannerShape = new StateBlockShape(BannerGroups.ID, state -> {
+        registerBlockShape(BannerGroups.ID, state -> {
             Direction facing = state.get(state.<Direction>getProperty("facing"));
             return switch (facing) {
                 case NORTH -> new double[][] {{0, 2, 15.9, 16, 10, 16}};
@@ -304,77 +261,58 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 default -> throw new IllegalStateException("Banner facing");
             };
         }, false);
-        getServer().getPluginManager().registerEvents(this.bannerShape, this);
-        this.bannerShape.bind();
         getServer().getPluginManager().registerEvents(new BannerListener(), this);
 
-        this.bedSleep = new StrawBedSleep(this);
-        BlockBehaviors.register(Key.of(StrawBedStructure.ID), (block, section) -> new StrawBedBehavior(block, this.bedSleep));
+        StrawBedSleep bedSleep = manage(new StrawBedSleep(this));
+        BlockBehaviors.register(Key.of(StrawBedStructure.ID), (block, section) -> new StrawBedBehavior(block, bedSleep));
         ItemBehaviors.register(Key.of(StrawBedStructure.ID), (pack, path, id, section) -> new StrawBedItemBehavior(this::isEnabled));
-        getServer().getPluginManager().registerEvents(this.bedSleep, this);
-        this.bedHooks = compat.strawBed().installHooks(
+        getServer().getPluginManager().registerEvents(bedSleep, this);
+        manage(compat.strawBed().installHooks(
                 this::isEnabled,
-                this.bedSleep::hasOrientation,
-                this.bedSleep::hasSleepers,
-                this.bedSleep::start,
-                this.bedSleep::position,
-                this.bedSleep::valid,
-                this.bedSleep::orientation,
-                this.bedSleep::tick);
-        this.bedShape = new StateBlockShape(StrawBedStructure.ID, StrawBedStructure::boxes, true);
-        getServer().getPluginManager().registerEvents(this.bedShape, this);
-        this.bedShape.bind();
+                bedSleep::hasOrientation,
+                bedSleep::hasSleepers,
+                bedSleep::start,
+                bedSleep::position,
+                bedSleep::valid,
+                bedSleep::orientation,
+                bedSleep::tick));
+        registerBlockShape(StrawBedStructure.ID, StrawBedStructure::boxes, true);
 
         this.bowlContainers = new BowlContainers();
         for (String plate : List.of(ApplePlatterBehavior.GOLDEN, ApplePlatterBehavior.ENCHANTED)) {
             BlockBehaviors.register(Key.of(plate), (block, section) ->
                     new ApplePlatterBehavior(block, plate.equals(ApplePlatterBehavior.ENCHANTED)));
             ItemBehaviors.register(Key.of(plate), (pack, path, id, section) -> new GuardedBlockItemBehavior(Key.of(plate)));
-            StateBlockShape plateShape = new StateBlockShape(plate,
+            registerBlockShape(plate,
                     state -> new double[][] {{4, 0, 4, 12, 2, 12}, {6, 2, 6, 10, 4, 10}, {1, 4, 1, 15, 6, 15}}, true);
-            if (plate.equals(ApplePlatterBehavior.GOLDEN)) {
-                this.goldenPlateShape = plateShape;
-            } else {
-                this.enchantedPlateShape = plateShape;
-            }
-            getServer().getPluginManager().registerEvents(plateShape, this);
-            plateShape.bind();
         }
 
         String bambooEgg = BambooEggBehavior.ID;
         BlockBehaviors.register(Key.of(bambooEgg), (block, section) -> new BambooEggBehavior(block));
         ItemBehaviors.register(Key.of(bambooEgg), (pack, path, id, section) -> new GuardedBlockItemBehavior(Key.of(bambooEgg)));
-        this.bambooEggShape = new StateBlockShape(bambooEgg,
+        registerBlockShape(bambooEgg,
                 state -> BambooEggRules.boxes(state.get(state.<Integer>getProperty("count")),
                         state.get(state.<Direction>getProperty("facing"))),
                 true);
-        getServer().getPluginManager().registerEvents(this.bambooEggShape, this);
-        this.bambooEggShape.bind();
 
-        BlockBehaviors.register(Key.of(FuBehavior.ID), (block, section) -> new FuBehavior(block, this.fuUpdates));
+        BlockBehaviors.register(Key.of(FuBehavior.ID), (block, section) -> new FuBehavior(block, fuUpdates));
         ItemBehaviors.register(Key.of(FuBehavior.ID), (pack, path, id, section) -> new FuItemBehavior());
-        this.fuShape = new StateBlockShape(FuBehavior.ID,
+        getServer().getPluginManager().registerEvents(fuUpdates, this);
+        registerBlockShape(FuBehavior.ID,
                 state -> FuRules.boxes(state.get(state.<String>getProperty("fu_state")),
                         state.get(state.<Direction>getProperty("facing"))),
                 false);
-        getServer().getPluginManager().registerEvents(this.fuUpdates, this);
-        getServer().getPluginManager().registerEvents(this.fuShape, this);
-        this.fuShape.bind();
 
         getServer().getPluginManager().registerEvents(new WallDecorationBucket(this), this);
         BlockBehaviors.register(Key.of(EggplantBehavior.ID), EggplantBehavior::new);
         BlockBehaviors.register(Key.of(SaltBehavior.ID), (block, section) -> new SaltBehavior(block));
         ItemBehaviors.register(Key.of(SaltBehavior.ITEM), (pack, path, id, section) -> new SaltItemBehavior());
-        this.eggplantShape = new StateBlockShape(EggplantBehavior.ID,
+        registerBlockShape(EggplantBehavior.ID,
                 state -> new double[][] {{0, 0, 0, 16, state.get(state.<Integer>getProperty("age")) + 2, 16}}, false);
-        this.saltShape = new StateBlockShape(SaltBehavior.ID,
+        registerBlockShape(SaltBehavior.ID,
                 state -> SaltRules.boxes(state.get(state.<Integer>getProperty("stack_count")),
                         state.get(state.<Direction>getProperty("facing")).name().toLowerCase(Locale.ROOT)),
                 true);
-        getServer().getPluginManager().registerEvents(this.eggplantShape, this);
-        this.eggplantShape.bind();
-        getServer().getPluginManager().registerEvents(this.saltShape, this);
-        this.saltShape.bind();
 
         Plugin kitchen = getServer().getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
         if (kitchen != null && kitchen.isEnabled()) {
@@ -382,42 +320,43 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         }
 
         Key optionalRecipe = OptionalShapelessSerializer.ID;
-        this.conditionalCrafting = new ConditionalCraftingRecipes();
-        registerManagedParser(this.conditionalCrafting);
-        getServer().getPluginManager().registerEvents(this.conditionalCrafting, this);
+        ConditionalCraftingRecipes conditionalCrafting = manage(new ConditionalCraftingRecipes());
+        registerManagedParser(conditionalCrafting);
+        getServer().getPluginManager().registerEvents(conditionalCrafting, this);
 
-        this.chefAppearance = compat.createChefAppearance();
-        this.chefTrades = new ChefTrades(this);
-        registerManagedParser(this.chefTrades);
-        getServer().getPluginManager().registerEvents(this.chefTrades, this);
+        manage(compat.createChefAppearance());
+        ChefTrades chefTrades = manage(new ChefTrades(this));
+        registerManagedParser(chefTrades);
+        getServer().getPluginManager().registerEvents(chefTrades, this);
         if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(optionalRecipe) == null) {
             RecipeSerializers.register(optionalRecipe, new OptionalShapelessSerializer());
         }
 
         this.effects = new LavaSwimEffects(this);
-        this.lavaHooks = compat.lavaSwim().installHooks(
+        manage(this.effects::close);
+        manage(compat.lavaSwim().installHooks(
                 () -> isEnabled() && this.effects != null && this.effects.needed(),
-                this.effects::nativeOverride);
+                this.effects::nativeOverride));
         this.effects.start();
 
-        this.midAutumn = new MidAutumnGift(this);
-        getServer().getPluginManager().registerEvents(this.midAutumn, this);
-        this.midAutumn.start();
+        MidAutumnGift midAutumn = manage(new MidAutumnGift(this));
+        getServer().getPluginManager().registerEvents(midAutumn, this);
+        midAutumn.start();
 
         MooncakeMold mold = new MooncakeMold();
         ConsumptionService.instance().registerReplacement(this, 50, mold::replace);
         getServer().getPluginManager().registerEvents(mold, this);
 
-        this.shape = new PickleJarShape();
-        this.bowlShape = new BowlStackShape();
-        this.mooncakeShape = new MooncakeShape();
+        PickleJarShape jarShape = manage(new PickleJarShape());
+        BowlStackShape bowlShape = manage(new BowlStackShape());
+        MooncakeShape mooncakeShape = manage(new MooncakeShape());
 
         this.pickles = new PickleJarRecipes(this);
         registerManagedParser(this.pickles);
         BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:pickle_jar"), (block, section) -> new PickleJarBehavior(block, this));
         getServer().getPluginManager().registerEvents(new PickleJarListener(), this);
-        getServer().getPluginManager().registerEvents(this.shape, this);
-        this.shape.bind();
+        getServer().getPluginManager().registerEvents(jarShape, this);
+        jarShape.bind();
 
         this.freezers = new FreezerRecipes(this);
         registerManagedParser(this.freezers);
@@ -429,113 +368,43 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
         BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:bowl_stack"), (block, section) -> new BowlStackBehavior(block, this));
         getServer().getPluginManager().registerEvents(new BowlStackListener(), this);
-        getServer().getPluginManager().registerEvents(this.bowlShape, this);
-        this.bowlShape.bind();
+        getServer().getPluginManager().registerEvents(bowlShape, this);
+        bowlShape.bind();
 
         BlockBehaviors.register(Key.of(MooncakeBehavior.BLOCK), (block, section) -> new MooncakeBehavior(block));
         ItemBehaviors.register(Key.of(MooncakeBehavior.ITEM), (pack, path, id, section) -> new MooncakeItemBehavior());
-        getServer().getPluginManager().registerEvents(this.mooncakeShape, this);
-        this.mooncakeShape.bind();
+        getServer().getPluginManager().registerEvents(mooncakeShape, this);
+        mooncakeShape.bind();
 
         this.mooncakeFood = new MooncakeFood(this);
         getServer().getPluginManager().registerEvents(this.mooncakeFood, this);
 
-        this.benchShape = new BambooBenchShape();
+        BambooBenchShape benchShape = manage(new BambooBenchShape());
         BlockBehaviors.register(Key.of(BambooBenchBehavior.ID), (block, section) -> new BambooBenchBehavior(block));
-        getServer().getPluginManager().registerEvents(this.benchShape, this);
-        this.benchShape.bind();
+        getServer().getPluginManager().registerEvents(benchShape, this);
+        benchShape.bind();
 
-        this.tableShape = new BambooTableShape();
+        BambooTableShape tableShape = manage(new BambooTableShape());
         BlockBehaviors.register(Key.of(BambooTableStructure.ID), (block, section) -> new BambooTableBehavior(block, this));
         ItemBehaviors.register(Key.of(BambooTableStructure.ID), (pack, path, id, section) -> new BambooTableItemBehavior());
         getServer().getPluginManager().registerEvents(new BambooTableListener(), this);
-        getServer().getPluginManager().registerEvents(this.tableShape, this);
-        this.tableShape.bind();
+        getServer().getPluginManager().registerEvents(tableShape, this);
+        tableShape.bind();
 
-        this.cornShape = new CornStringShape();
-        getServer().getPluginManager().registerEvents(this.cornShape, this);
-        this.cornShape.bind();
-    }
-
-    private static void safeClose(AutoCloseable resource) {
-        if (resource == null) {
-            return;
-        }
-        try {
-            resource.close();
-        } catch (RuntimeException error) {
-            throw error;
-        } catch (Exception error) {
-            throw new IllegalStateException("Cannot close chinesefood resource", error);
-        }
+        CornStringShape cornShape = manage(new CornStringShape());
+        getServer().getPluginManager().registerEvents(cornShape, this);
+        cornShape.bind();
     }
 
     @Override
     public void onDisable() {
         RuntimeException failure = null;
-        AutoCloseable[] resources = new AutoCloseable[] {
-                this.chefAppearance,
-                this.chefWorkplaces,
-                this.chefTrades,
-                this.croakers,
-                this.croakerSpawns,
-                this.croakerGameplay,
-                this.midAutumn,
-                this.conditionalCrafting,
-                this.lanternHooks,
-                this.lanterns,
-                this.lanternShape,
-                this.firecrackerHooks,
-                this.bedHooks,
-                this.bedSleep,
-                this.bedShape,
-                this.riceBowlNative,
-                this.coupletShape,
-                this.firecrackerShape,
-                this.bannerShape,
-                this.mooncakeShape,
-                this.bowlShape,
-                this.shape,
-                this.benchShape,
-                this.tableShape,
-                this.cornShape,
-                this.goldenPlateShape,
-                this.enchantedPlateShape,
-                this.bambooEggShape,
-                this.fuUpdates,
-                this.fuShape,
-                this.saltShape,
-                this.eggplantShape,
-                this.lavaHooks
-        };
         try {
             BannerTextDisplay.close(this);
             this.loadedFreezers.forEach(FreezerController::closeViews);
             this.loadedFreezers.clear();
         } catch (RuntimeException error) {
             failure = error;
-        }
-        for (AutoCloseable resource : resources) {
-            try {
-                safeClose(resource);
-            } catch (RuntimeException error) {
-                if (failure == null) {
-                    failure = error;
-                } else {
-                    failure.addSuppressed(error);
-                }
-            }
-        }
-        try {
-            if (this.effects != null) {
-                this.effects.close();
-            }
-        } catch (RuntimeException error) {
-            if (failure == null) {
-                failure = error;
-            } else {
-                failure.addSuppressed(error);
-            }
         }
         try {
             LegacyMigrationRegistry.instance().unregisterAll(this);

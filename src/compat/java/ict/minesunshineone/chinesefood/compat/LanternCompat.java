@@ -155,38 +155,23 @@ final class LanternCompat implements CompatBridge.LanternService {
         BiFunction<Object, Object, Object> bound = (source, stack) ->
                 enabled.getAsBoolean() ? dispense.apply(source, stack) : null;
         NativeHookInstaller.bind(serverLoader, KEY_DISPENSE, bound);
-
-        Instrumentation instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicBoolean applied = new AtomicBoolean();
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.set(true);
-                    }
-                })
-                .type(named("net.minecraft.core.dispenser.DefaultDispenseItemBehavior"))
-                .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.to(Dispense.class).on(named("dispense").and(takesArguments(2)))))
-                .installOn(instrumentation);
-        if (failure.get() != null || !applied.get()) {
+        NativeHookInstaller.InstalledHook hook;
+        try {
+            hook = NativeHookInstaller.retransform(
+                    "Native lantern dispenser",
+                    named("net.minecraft.core.dispenser.DefaultDispenseItemBehavior"),
+                    1,
+                    (builder, type, loader, module, domain) ->
+                            builder.visit(Advice.to(Dispense.class).on(named("dispense").and(takesArguments(2)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbind(serverLoader, KEY_DISPENSE, bound);
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native lantern dispenser hook not installed", failure.get());
+            throw error;
         }
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_DISPENSE, bound);
-            if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Native lantern dispenser reset rejected");
+            try {
+                hook.close();
+            } finally {
+                NativeHookInstaller.unbind(serverLoader, KEY_DISPENSE, bound);
             }
         };
     }
