@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import java.util.Optional;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -27,7 +28,7 @@ final class ChefEquipmentTradeCompat {
                                int basePrice, int uses, int xp, float multiplier) {
         RandomSource rng = (RandomSource) rawRandom;
         int budget = 5 + rng.nextInt(15);
-        Optional<HolderSet.Named<Enchantment>> allowed = registry.lookupOrThrow(Registries.ENCHANTMENT)
+        Optional<HolderSet.Named<Enchantment>> allowed = ((HolderLookup.Provider) registry).lookupOrThrow(Registries.ENCHANTMENT)
                 .get(EnchantmentTags.ON_TRADED_EQUIPMENT);
         ItemStack enchanted = EnchantmentHelper.enchantItem(rng, ((ItemStack) rawResult).copy(), budget, registry, allowed);
         return new MerchantOffer(new ItemCost(Items.EMERALD, Math.min(basePrice + budget, 64)), enchanted, uses, xp, multiplier);

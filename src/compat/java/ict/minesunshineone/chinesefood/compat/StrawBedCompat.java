@@ -16,6 +16,7 @@ import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.kyori.adventure.text.Component;
@@ -33,7 +34,6 @@ import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.ComponentUtils;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -49,9 +49,10 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 
 /**
  * Multi-version StrawBed native adapter supporting MC 1.21.1-26.3:
- * - MC 26.1+: BedRule + 5-arg ServerPlayer.startSleepInBed
- * - MC 1.21.1-1.21.11: BedBlock.canSetSpawn(Level) + 1-arg ServerPlayer.startSleepInBed(BlockPos)
- * - LivingEntity.setPosToBed: 2-arg (double, BlockPos) on 26.3+ vs 1-arg (BlockPos) on <26.3
+ * - MC 26.3+: AbstractBedBlock + BedRule.destroyOnUse() + 5-arg ServerPlayer.startSleepInBed
+ * - MC 1.21.11-26.2: EnvironmentAttributes.BED_RULE + BedRule.explodes() + 1-arg ServerPlayer.startSleepInBed(BlockPos)
+ * - MC 1.21.1-1.21.10: BedBlock.canSetSpawn(Level) + 1-arg ServerPlayer.startSleepInBed(BlockPos)
+ * - LivingEntity.setPosToBed: 2-arg (double, BlockPos) on 26.3+ vs 1-arg (BlockPos) on &lt;26.3
  */
 final class StrawBedCompat implements CompatBridge.StrawBedService {
     static final String KEY_START = "chinesefood:straw_bed_start";
@@ -59,6 +60,11 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     static final String KEY_VALID = "chinesefood:straw_bed_valid";
     static final String KEY_FACING = "chinesefood:straw_bed_facing";
     static final String KEY_TICK = "chinesefood:straw_bed_tick";
+
+    private static final boolean HAS_ABSTRACT_BED =
+            EntityClassResolver.resolveOptional("net.minecraft.world.level.block.AbstractBedBlock") != null;
+    private static final boolean HAS_BED_RULE =
+            EntityClassResolver.resolveOptional("net.minecraft.world.attribute.BedRule") != null;
 
     private static final Statistic SLEEP_STAT = resolveSleepStat();
     private static final MethodHandle POS_HANDLE;
@@ -135,24 +141,33 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
 
     @Override
     public Object rule(Object level, Object pos) {
-        if (VersionHelper.isOrAbove26_1) {
-            return Bed26_1.rule(level, pos);
+        if (HAS_ABSTRACT_BED) {
+            return Bed26_3.rule(level, pos);
+        }
+        if (HAS_BED_RULE) {
+            return Bed1_21_11.rule(level, pos);
         }
         return level;
     }
 
     @Override
     public boolean destroyOnUse(Object rule) {
-        if (VersionHelper.isOrAbove26_1) {
-            return Bed26_1.destroyOnUse(rule);
+        if (HAS_ABSTRACT_BED) {
+            return Bed26_3.destroyOnUse(rule);
+        }
+        if (HAS_BED_RULE) {
+            return Bed1_21_11.destroyOnUse(rule);
         }
         return !legacyCanSetSpawn((Level) rule);
     }
 
     @Override
     public boolean canSleep(Object rule, Object level) {
-        if (VersionHelper.isOrAbove26_1) {
-            return Bed26_1.canSleep(rule, level);
+        if (HAS_ABSTRACT_BED) {
+            return Bed26_3.canSleep(rule, level);
+        }
+        if (HAS_BED_RULE) {
+            return Bed1_21_11.canSleep(rule, level);
         }
         Level mcLevel = (Level) level;
         return legacyCanSetSpawn(mcLevel) && (mcLevel.isThundering() || isNight(mcLevel));
@@ -176,8 +191,8 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
 
     @Override
     public Object sleep(Object rawPlayer, Direction facing, Object level, Object pos, Object rule) {
-        if (VersionHelper.isOrAbove26_1) {
-            return Bed26_1.sleep(rawPlayer, facing, level, pos, rule);
+        if (HAS_ABSTRACT_BED) {
+            return Bed26_3.sleep(rawPlayer, facing, level, pos, rule);
         }
         try {
             return LEGACY_SLEEP.invokeExact((ServerPlayer) rawPlayer, (BlockPos) pos);
@@ -216,7 +231,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public void begin(Object raw, Object pos) {
         try {
             LivingEntity living = (LivingEntity) raw;
-            org.bukkit.entity.Player actor = (org.bukkit.entity.Player) living.getBukkitEntity();
+            org.bukkit.entity.Player actor = (org.bukkit.entity.Player) ((net.minecraft.world.entity.Entity) living).getBukkitEntity();
             if (actor.isInsideVehicle()) {
                 actor.leaveVehicle();
             }
@@ -348,8 +363,40 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         };
     }
 
-    /** Isolated MC 26.1+ BedRule helper. Never loaded on MC 1.21.1-1.21.11. */
-    private static final class Bed26_1 {
+    /** Isolated MC 1.21.11-26.2 BedRule helper. Never loaded on MC 1.21.1-1.21.10 or 26.3+. */
+    private static final class Bed1_21_11 {
+        private static final MethodHandle EXPLODES;
+
+        static {
+            try {
+                Method method = net.minecraft.world.attribute.BedRule.class.getMethod("explodes");
+                EXPLODES = MethodHandles.publicLookup().unreflect(method)
+                        .asType(MethodType.methodType(boolean.class, Object.class));
+            } catch (ReflectiveOperationException error) {
+                throw new ExceptionInInitializerError(error);
+            }
+        }
+
+        static Object rule(Object level, Object pos) {
+            return ((Level) level).environmentAttributes().getValue(
+                    net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE, (BlockPos) pos);
+        }
+
+        static boolean destroyOnUse(Object rule) {
+            try {
+                return (boolean) EXPLODES.invokeExact(rule);
+            } catch (Throwable error) {
+                throw new IllegalStateException("Cannot call BedRule.explodes", error);
+            }
+        }
+
+        static boolean canSleep(Object rule, Object level) {
+            return ((net.minecraft.world.attribute.BedRule) rule).canSleep((Level) level);
+        }
+    }
+
+    /** Isolated MC 26.3+ AbstractBedBlock / BedRule helper. Never loaded on MC 1.21.1-26.2. */
+    private static final class Bed26_3 {
         private static final net.minecraft.world.level.block.AbstractBedBlock BED =
                 (net.minecraft.world.level.block.AbstractBedBlock) BlockStateUtils.getBlockOwner(
                         BlockStateUtils.blockDataToBlockState(Bukkit.createBlockData("minecraft:brown_bed")));

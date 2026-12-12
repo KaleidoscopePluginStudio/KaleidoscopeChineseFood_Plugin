@@ -22,7 +22,6 @@ import java.util.function.Predicate;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
-import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
 import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
@@ -66,7 +65,8 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         this.career = new ChefCareerCompat();
         Class<?> villagerClass = EntityClassResolver.villager();
         String villagerName = villagerClass.getName();
-        boolean is26_3 = VersionHelper.isOrAbove26_3;
+        boolean usesVillagerTrade = ChefTradeServiceImpl.usesVillagerTrade();
+        boolean needsDeferredCareer = !hasUpdateMerchantTimer(villagerClass);
         boolean hasTwoArgAiStep = hasTwoArgCustomServerAiStep(villagerClass);
 
         Set<String> targets = new HashSet<>();
@@ -75,7 +75,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         targets.add("net.minecraft.server.level.ServerPlayer");
 
         String abstractVillagerName = null;
-        if (is26_3) {
+        if (usesVillagerTrade) {
             Class<?> abstractVillagerClass = EntityClassResolver.abstractVillager();
             abstractVillagerName = abstractVillagerClass.getName();
             try {
@@ -96,7 +96,9 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         }
         try {
             villagerClass.getDeclaredMethod("updateSpecialPrices", Class.forName("net.minecraft.world.entity.player.Player"));
-            villagerClass.getDeclaredMethod("rewardTradeXp", Class.forName("net.minecraft.world.item.trading.MerchantOffer"));
+            if (needsDeferredCareer) {
+                villagerClass.getDeclaredMethod("rewardTradeXp", Class.forName("net.minecraft.world.item.trading.MerchantOffer"));
+            }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native chef pricing or promotion changed", error);
         }
@@ -178,14 +180,17 @@ final class ChefTradeHooksCompat implements AutoCloseable {
                         DynamicType.Builder<?> next = builder.visit(Advice.withCustomMapping()
                                 .bind(HookSlot.class, boundSlot).to(RestockPrice.class)
                                 .on(named("updateSpecialPrices").and(takesArguments(1)).and(returns(void.class))));
-                        if (hasTwoArgAiStep) {
-                            next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick2.class)
-                                    .on(named("customServerAiStep").and(takesArguments(2)).and(takesArgument(1, boolean.class))));
-                        } else {
-                            next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick0.class)
-                                    .on(named("customServerAiStep").and(takesArguments(0))));
+                        if (needsDeferredCareer) {
+                            if (hasTwoArgAiStep) {
+                                next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick2.class)
+                                        .on(named("customServerAiStep").and(takesArguments(2)).and(takesArgument(1, boolean.class))));
+                            } else {
+                                next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick0.class)
+                                        .on(named("customServerAiStep").and(takesArguments(0))));
+                            }
+                            next = ChefCareerWeaveCompat.apply(next, boundSlot);
                         }
-                        return ChefCareerWeaveCompat.apply(next, boundSlot);
+                        return next;
                     }
                     if (name.endsWith(".VillagerTrade")) {
                         return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Offer.class)
@@ -222,6 +227,15 @@ final class ChefTradeHooksCompat implements AutoCloseable {
     private static Boolean invokeCost(BooleanSupplier active, BooleanSupplier hasCosts, CompatBridge.ChefCostCallback cb,
                                       Object offer, Object first, Object second) {
         return (active.getAsBoolean() || hasCosts.getAsBoolean()) ? cb.test(offer, first, second) : null;
+    }
+
+    private static boolean hasUpdateMerchantTimer(Class<?> villagerClass) {
+        try {
+            villagerClass.getDeclaredField("updateMerchantTimer");
+            return true;
+        } catch (NoSuchFieldException absentOn26_3) {
+            return false;
+        }
     }
 
     private static boolean hasTwoArgCustomServerAiStep(Class<?> villagerClass) {
