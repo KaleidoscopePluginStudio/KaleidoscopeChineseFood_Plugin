@@ -121,10 +121,7 @@ public final class WallDecorationBucket implements Listener {
                 || !input.equals(player.getInventory().getItem(hand))) {
             return false;
         }
-        Attribute rangeAttr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("block_interaction_range"));
-        if (rangeAttr == null) {
-            rangeAttr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft("player.block_interaction_range"));
-        }
+        Attribute rangeAttr = net.kaleidoscope.lib.compat.RegistryCompat.attribute("block_interaction_range", "player.block_interaction_range");
         AttributeInstance range = rangeAttr == null ? null : player.getAttribute(rangeAttr);
         double reach = (range == null ? 4.5 : range.getValue()) + 0.25;
         return player.getEyeLocation().distanceSquared(hit) <= reach * reach;

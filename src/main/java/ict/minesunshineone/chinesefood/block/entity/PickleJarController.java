@@ -174,7 +174,7 @@ public final class PickleJarController extends BlockEntityController {
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("progress", progress); data.putInt("maximum", maximum);
-        for (int slot = 0; slot < 4; slot++) if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, Base64.getEncoder().encodeToString(stacks[slot].serializeAsBytes()));
+        for (int slot = 0; slot < 4; slot++) if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes(stacks[slot]));
         tag.put("kaleidoscope_chinesefood:pickle_jar", data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
@@ -185,8 +185,7 @@ public final class PickleJarController extends BlockEntityController {
         ItemStack[] prepared = new ItemStack[4];
         for (int slot = 0; slot < 4; slot++) {
             String value = data.getString("slot_" + slot, "");
-            if (value.length() > 2_800_000) throw new IllegalArgumentException("Oversized pickle jar item");
-            prepared[slot] = value.isEmpty() ? ItemStack.empty() : ItemStack.deserializeBytes(Base64.getDecoder().decode(value));
+            prepared[slot] = value.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(value, 2_800_000);
             if (prepared[slot].getAmount() < 0 || prepared[slot].getAmount() > Math.min(4, prepared[slot].getMaxStackSize())) throw new IllegalArgumentException("Invalid pickle jar stack size");
         }
         System.arraycopy(prepared, 0, stacks, 0, 4); maximum = loadedMaximum; progress = loadedProgress;

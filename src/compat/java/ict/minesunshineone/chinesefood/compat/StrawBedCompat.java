@@ -96,7 +96,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
             try {
                 Method method = ServerPlayer.class.getMethod("startSleepInBed", BlockPos.class);
                 oneArgSleep = MethodHandles.publicLookup().unreflect(method)
-                        .asType(MethodType.methodType(Either.class, ServerPlayer.class, BlockPos.class));
+                        .asType(MethodType.methodType(Object.class, ServerPlayer.class, BlockPos.class));
             } catch (NoSuchMethodException ignored) {
                 // 26.1+ uses 5-arg overload in Bed26_1
             }
