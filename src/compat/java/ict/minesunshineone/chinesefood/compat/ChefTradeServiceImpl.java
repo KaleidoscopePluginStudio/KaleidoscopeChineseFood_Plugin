@@ -4,20 +4,27 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.Item;
-import net.momirealms.craftengine.core.util.VersionHelper;
 import org.bukkit.entity.Villager;
 
 /** Implements {@link CompatBridge.ChefTradeService} across MC 1.21.1-26.3. */
 final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
+    private static final boolean USES_VILLAGER_TRADE =
+            EntityClassResolver.resolveOptional("net.minecraft.world.item.trading.VillagerTrade") != null;
+
     private final ChefTradePreviewCompat preview = new ChefTradePreviewCompat();
+
+    static boolean usesVillagerTrade() {
+        return USES_VILLAGER_TRADE;
+    }
 
     @Override
     public CompatBridge.BuiltTrade buildTrade(Item input, Item output, int maxUses, int xp, float multiplier) {
-        if (VersionHelper.isOrAbove26_3) {
+        if (USES_VILLAGER_TRADE) {
             return ChefTrade26_3.build(input, output, maxUses, xp, multiplier);
         }
         return ChefTradeLegacy.build(input, output, maxUses, xp, multiplier);
@@ -68,7 +75,7 @@ final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
 
     @Override
     public void syncLegacyTrades(List<CompatBridge.ChefTradeSpec> entries, Consumer<Object> onOfferCreated) {
-        if (!VersionHelper.isOrAbove26_3) {
+        if (!USES_VILLAGER_TRADE) {
             ChefTradeLegacy.syncTrades(entries, onOfferCreated);
         }
     }

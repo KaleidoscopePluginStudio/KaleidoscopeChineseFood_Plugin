@@ -11,6 +11,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
@@ -120,14 +122,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
     CroakerGameplayCompat(JavaPlugin plugin) {
         this.plugin = plugin;
         Class<?> fish = EntityClassResolver.abstractSchoolingFish();
-        String lambdaName;
+        String[] lambdaNames;
         Class<?> goalClass;
         try {
             goalClass = Class.forName("net.minecraft.world.entity.ai.goal.FollowFlockLeaderGoal");
             goalClass.getDeclaredField("mob");
             goalClass.getDeclaredMethod("canUse");
             goalClass.getDeclaredMethod("canContinueToUse");
-            lambdaName = findFlockLambda(goalClass, fish);
+            lambdaNames = findFlockLambdas(goalClass, fish);
             Class.forName("net.minecraft.world.entity.Mob").getDeclaredMethod("getPickResult");
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native fish gameplay signatures changed", error);
@@ -174,7 +176,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
                                         .to(Scope.class).on(named("canUse").and(takesArguments(0))))
                                 .visit(Advice.withCustomMapping()
                                         .bind(HookSlot.class, boundSlot)
-                                        .to(Candidate.class).on(named(lambdaName).and(takesArguments(1))))
+                                        .to(Candidate.class).on(namedOneOf(lambdaNames).and(takesArguments(1))))
                                 .visit(Advice.withCustomMapping()
                                         .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
                                         .to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))))
@@ -186,16 +188,20 @@ final class CroakerGameplayCompat implements AutoCloseable {
         }
     }
 
-    private static String findFlockLambda(Class<?> goalClass, Class<?> fishClass) throws NoSuchMethodException {
+    private static String[] findFlockLambdas(Class<?> goalClass, Class<?> fishClass) throws NoSuchMethodException {
+        List<String> names = new ArrayList<>();
         for (Method method : goalClass.getDeclaredMethods()) {
             if (method.getName().startsWith("lambda$canUse$")
                     && method.getParameterCount() == 1
                     && method.getParameterTypes()[0] == fishClass
                     && method.getReturnType() == boolean.class) {
-                return method.getName();
+                names.add(method.getName());
             }
         }
-        throw new NoSuchMethodException("FollowFlockLeaderGoal canUse predicate lambda");
+        if (names.isEmpty()) {
+            throw new NoSuchMethodException("FollowFlockLeaderGoal canUse predicate lambda");
+        }
+        return names.toArray(String[]::new);
     }
 
     private static boolean cod(Object raw) {

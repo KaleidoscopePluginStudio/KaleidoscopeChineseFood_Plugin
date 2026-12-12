@@ -20,14 +20,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.momirealms.craftengine.core.util.VersionHelper;
 
 /**
  * Multi-version (1.21.1-26.3) Chef VillagerProfession and Stove PoiType bootstrap registry.
- * Handles 3-tier VillagerProfession constructors:
- * - 1.21.1-1.21.4: (String, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent)
- * - 1.21.5-26.2:   (Component, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent)
- * - 26.3+:         (Component, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent, Int2ObjectMap)
+ * Handles 3-tier VillagerProfession constructors dynamically:
+ * - 1.21.1-1.21.4:  (String, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent)
+ * - 1.21.5-1.21.11: (Component, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent)
+ * - 26.1+:          (Component, Predicate, Predicate, ImmutableSet, ImmutableSet, SoundEvent, Int2ObjectMap)
  */
 public final class ChefRegistryCompat {
     public static final String CHEF_ID = "kaleidoscope_cookery:chef";
@@ -114,20 +113,18 @@ public final class ChefRegistryCompat {
     private static Object constructProfession(Object butcher, Predicate<Holder<PoiType>> job) throws ReflectiveOperationException {
         Class<?> profClass = EntityClassResolver.villagerProfession();
         SoundEvent workSound = (SoundEvent) profClass.getMethod("workSound").invoke(butcher);
-        if (VersionHelper.isOrAbove26_3) {
-            Object tradeSets = profClass.getMethod("tradeSetsByLevel").invoke(butcher);
-            for (Constructor<?> ctor : profClass.getDeclaredConstructors()) {
-                if (ctor.getParameterCount() == 7) {
-                    ctor.setAccessible(true);
-                    return ctor.newInstance(
-                            Component.translatableWithFallback(NAME, "Chef"),
-                            job,
-                            job,
-                            ImmutableSet.of(),
-                            ImmutableSet.of(),
-                            workSound,
-                            tradeSets);
-                }
+        for (Constructor<?> ctor : profClass.getDeclaredConstructors()) {
+            if (ctor.getParameterCount() == 7) {
+                Object tradeSets = profClass.getMethod("tradeSetsByLevel").invoke(butcher);
+                ctor.setAccessible(true);
+                return ctor.newInstance(
+                        Component.translatableWithFallback(NAME, "Chef"),
+                        job,
+                        job,
+                        ImmutableSet.of(),
+                        ImmutableSet.of(),
+                        workSound,
+                        tradeSets);
             }
         }
         for (Constructor<?> ctor : profClass.getDeclaredConstructors()) {

@@ -23,7 +23,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.momirealms.craftengine.core.util.Key;
-import net.momirealms.craftengine.core.util.VersionHelper;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -110,13 +109,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     CroakerSpawnsCompat(JavaPlugin plugin) {
         try {
             Object codType = RegistryCompat.getValue(BuiltInRegistries.ENTITY_TYPE, Key.of("minecraft:cod"));
-            if (VersionHelper.isOrAbove26_3) {
-                this.entry = createSpawnerData26_3(codType);
-            } else if (VersionHelper.isOrAbove1_21_5) {
-                this.entry = createSpawnerData1_21_5(codType);
-            } else {
-                this.entry = createSpawnerData1_21_1(codType);
-            }
+            this.entry = createSpawnerData(codType);
             Class<?> weightedListClass = EntityClassResolver.resolveOptional("net.minecraft.util.random.WeightedList");
             if (weightedListClass != null) {
                 this.usesWeightedList = true;
@@ -144,26 +137,18 @@ final class CroakerSpawnsCompat implements AutoCloseable {
                 this::member);
     }
 
-    private static Object createSpawnerData26_3(Object codType) throws ReflectiveOperationException {
+    private static Object createSpawnerData(Object codType) throws ReflectiveOperationException {
         for (Constructor<?> ctor : MobSpawnSettings.SpawnerData.class.getConstructors()) {
             if (ctor.getParameterCount() == 2) {
                 return ctor.newInstance(codType, UniformInt.of(3, 6));
             }
         }
-        throw new NoSuchMethodException("SpawnerData(EntityType, UniformInt)");
-    }
-
-    private static Object createSpawnerData1_21_5(Object codType) throws ReflectiveOperationException {
         for (Constructor<?> ctor : MobSpawnSettings.SpawnerData.class.getConstructors()) {
             Class<?>[] params = ctor.getParameterTypes();
             if (params.length == 3 && params[1] == int.class && params[2] == int.class) {
                 return ctor.newInstance(codType, 3, 6);
             }
         }
-        throw new NoSuchMethodException("SpawnerData(EntityType, int, int)");
-    }
-
-    private static Object createSpawnerData1_21_1(Object codType) throws ReflectiveOperationException {
         for (Constructor<?> ctor : MobSpawnSettings.SpawnerData.class.getConstructors()) {
             Class<?>[] params = ctor.getParameterTypes();
             if (params.length == 4 && params[1] == int.class && params[2] == int.class && params[3] == int.class) {
@@ -180,7 +165,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
                 }
             }
         }
-        throw new NoSuchMethodException("SpawnerData(EntityType, weight, int, int)");
+        throw new NoSuchMethodException("No compatible MobSpawnSettings.SpawnerData constructor found");
     }
 
     private void select(Object value) {
