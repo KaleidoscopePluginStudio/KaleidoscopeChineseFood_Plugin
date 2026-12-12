@@ -84,8 +84,10 @@
   "tooltip.kaleidoscope_chinesefood.stuffed_eggplant.maxim": "茄肉软绵，内嵌肉馅咸香多汁，酱汁浓郁醇厚",
   "block.kaleidoscope_chinesefood.golden_apple_platter": "金苹果拼盘",
   "tooltip.kaleidoscope_cookery.golden_apple_platter": "一盘金灿灿的苹果",
+  "tooltip.kaleidoscope_chinesefood.golden_apple_platter": "一盘金灿灿的苹果",
   "block.kaleidoscope_chinesefood.enchanted_golden_apple_platter": "附魔金苹果拼盘",
   "tooltip.kaleidoscope_cookery.enchanted_golden_apple_platter": "一盘幻彩流光的苹果",
+  "tooltip.kaleidoscope_chinesefood.enchanted_golden_apple_platter": "一盘幻彩流光的苹果",
   "item.kaleidoscope_chinesefood.mooncake_block": "月饼",
   "block.kaleidoscope_chinesefood.mooncake_block": "月饼",
   "item.kaleidoscope_chinesefood.mooncake.tooltip": "可放置",
@@ -101,7 +103,7 @@
   "item.kaleidoscope_chinesefood.salt.tooltip": "可放置",
   "block.kaleidoscope_chinesefood.firecracker": "鞭炮",
   "item.kaleidoscope_chinesefood.firecracker": "鞭炮",
-  "item.kaleidoscope_chinesefood.firecracker.tooltip": "可直接扔出，或放置后用打火石点燃",
+  "item.kaleidoscope_chinesefood.firecracker.tooltip": "可直接扔出，或潜行放置后点燃",
   "block.kaleidoscope_chinesefood.kongming_lantern": "孔明灯",
   "item.kaleidoscope_chinesefood.kongming_lantern": "孔明灯",
   "entity.kaleidoscope_chinesefood.kongming_lantern": "孔明灯",
@@ -186,5 +188,7 @@
   "category.kaleidoscope_chinesefood.foods": "食物与茶饮",
   "category.kaleidoscope_chinesefood.others": "其他物品",
   "category.kaleidoscope_chinesefood.dolls": "玩偶",
+  "tooltip.kaleidoscope_chinesefood.placeable": "可放置",
+  "tooltip.kaleidoscope_chinesefood.placeable_sneak": "[潜行 + 右键] 放置",
   "entity.kaleidoscope_chinesefood.source_chef": "厨师"
 }

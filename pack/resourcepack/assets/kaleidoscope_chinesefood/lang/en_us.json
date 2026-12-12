@@ -86,8 +86,10 @@
   "tooltip.kaleidoscope_chinesefood.stuffed_eggplant.maxim": "Eggplant flesh infused with savory gravy",
   "block.kaleidoscope_chinesefood.golden_apple_platter": "Golden Apple Platter",
   "tooltip.kaleidoscope_cookery.golden_apple_platter": "A plate of shiny golden apples",
+  "tooltip.kaleidoscope_chinesefood.golden_apple_platter": "A plate of shiny golden apples",
   "block.kaleidoscope_chinesefood.enchanted_golden_apple_platter": "Enchanted Golden Apple Platter",
   "tooltip.kaleidoscope_cookery.enchanted_golden_apple_platter": "A platter of iridescent glowing apples",
+  "tooltip.kaleidoscope_chinesefood.enchanted_golden_apple_platter": "A platter of iridescent glowing apples",
   "item.kaleidoscope_chinesefood.mooncake_block": "Mooncake",
   "block.kaleidoscope_chinesefood.mooncake_block": "Mooncake",
   "item.kaleidoscope_chinesefood.mooncake.tooltip": "Placeable",
@@ -103,7 +105,7 @@
   "item.kaleidoscope_chinesefood.salt.tooltip": "Placeable",
   "block.kaleidoscope_chinesefood.firecracker": "Firecracker",
   "item.kaleidoscope_chinesefood.firecracker": "Firecracker",
-  "item.kaleidoscope_chinesefood.firecracker.tooltip": "Throw directly, or place and ignite with flint & steel",
+  "item.kaleidoscope_chinesefood.firecracker.tooltip": "Throw directly, or sneak-place and ignite with flint & steel",
   "block.kaleidoscope_chinesefood.kongming_lantern": "Sky Lantern",
   "item.kaleidoscope_chinesefood.kongming_lantern": "Sky Lantern",
   "entity.kaleidoscope_chinesefood.kongming_lantern": "Sky Lantern",
@@ -188,5 +190,7 @@
   "category.kaleidoscope_chinesefood.foods": "Food and Tea",
   "category.kaleidoscope_chinesefood.others": "Other Items",
   "category.kaleidoscope_chinesefood.dolls": "Dolls",
+  "tooltip.kaleidoscope_chinesefood.placeable": "Placeable",
+  "tooltip.kaleidoscope_chinesefood.placeable_sneak": "[Sneak + Right-click] Place",
   "entity.kaleidoscope_chinesefood.source_chef": "Chef"
 }

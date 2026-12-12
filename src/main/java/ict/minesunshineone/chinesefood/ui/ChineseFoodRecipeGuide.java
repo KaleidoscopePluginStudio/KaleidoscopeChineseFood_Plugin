@@ -21,8 +21,6 @@ import net.kaleidoscope.lib.recipe.RecipeGuide;
 import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.ui.GuiIcons;
 import net.momirealms.craftengine.core.item.recipe.AbstractFixedResultRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomCookingRecipe;
-import net.momirealms.craftengine.core.item.recipe.CustomShapedRecipe;
 import net.momirealms.craftengine.core.item.recipe.Ingredient;
 import net.momirealms.craftengine.core.item.recipe.Recipe;
 import net.momirealms.craftengine.core.item.recipe.RecipeManager;
@@ -42,7 +40,6 @@ public final class ChineseFoodRecipeGuide {
     public static final String STATION_MOONCAKE_MOLD = "mooncake_mold";
     public static final String STATION_CHEF_TRADES = "chef_trades";
     public static final String STATION_SPECIAL_CRAFTING = "special_crafting";
-    public static final String STATION_CRAFTING = "crafting";
 
     private ChineseFoodRecipeGuide() { }
 
@@ -81,13 +78,7 @@ public final class ChineseFoodRecipeGuide {
                         "盖饭与条件合成",
                         "kaleidoscope_chinesefood:twice_cooked_pork_rice",
                         List.of("盖饭合成（继承菜品最高品质）", "以及随外部玉米标签动态激活的玉米串合成与拆解"),
-                        () -> specialCraftingEntries(conditionalCrafting)),
-                RecipeHub.Station.of(
-                        STATION_CRAFTING,
-                        "工作台与炉具",
-                        "minecraft:crafting_table",
-                        List.of("中华美食工作台、熔炉、烟熏炉与营火配方", "炒锅/汤锅/砧板/蒸笼/石磨/茶具请前往厨房 /kcrecipe 查阅"),
-                        () -> craftingAndSmeltingEntries(conditionalCrafting))
+                        () -> specialCraftingEntries(conditionalCrafting))
         );
     }
 
@@ -228,7 +219,7 @@ public final class ChineseFoodRecipeGuide {
 
             ChefTrades.SourceRecipeInfo recipeInfo = trade.sourceRecipe();
             if (recipeInfo != null) {
-                String dishName = GuiIcons.plainDisplayName(recipeInfo.dish());
+                String dishName = GuiIcons.itemReference(recipeInfo.dish().asString());
                 String applianceName = applianceName(recipeInfo.appliance());
                 customResultName = "菜谱：" + dishName;
                 resultLore.add("厨具：" + applianceName + " | 菜品：" + dishName);
@@ -314,67 +305,6 @@ public final class ChineseFoodRecipeGuide {
         return entries;
     }
 
-    private static List<RecipeEntry> craftingAndSmeltingEntries(ConditionalCraftingRecipes conditionalCrafting) {
-        RecipeManager manager = CraftEngine.instance().recipeManager();
-        if (manager == null) {
-            return List.of();
-        }
-        Set<Key> conditionalIds = conditionalCrafting == null ? Set.of() : conditionalCrafting.activeIds();
-        List<Recipe> collected = new ArrayList<>();
-        for (RecipeType type : List.of(
-                RecipeType.CRAFTING,
-                RecipeType.SMELTING,
-                RecipeType.SMOKING,
-                RecipeType.CAMPFIRE_COOKING,
-                RecipeType.BLASTING)) {
-            for (Recipe recipe : manager.recipesByType(type)) {
-                if (!NAMESPACE.equals(recipe.id().namespace())) {
-                    continue;
-                }
-                if (recipe instanceof RiceBowlRecipe || conditionalIds.contains(recipe.id())) {
-                    continue;
-                }
-                if (recipe instanceof AbstractFixedResultRecipe) {
-                    collected.add(recipe);
-                }
-            }
-        }
-        collected.sort(Comparator
-                .comparing((Recipe r) -> r.type().ordinal())
-                .thenComparing(r -> r.id().asString()));
-
-        List<RecipeEntry> entries = new ArrayList<>(collected.size());
-        for (Recipe recipe : collected) {
-            AbstractFixedResultRecipe fixed = (AbstractFixedResultRecipe) recipe;
-            RecipeEntry.Builder builder = startFixedRecipe(fixed);
-            if (builder == null) {
-                continue;
-            }
-            if (recipe instanceof CustomCookingRecipe cooking) {
-                String furnaceType = switch (recipe.type()) {
-                    case SMELTING -> "熔炉烧炼";
-                    case SMOKING -> "烟熏炉熏制";
-                    case CAMPFIRE_COOKING -> "营火烤制";
-                    case BLASTING -> "高炉熔炼";
-                    default -> recipe.type().id();
-                };
-                builder.note("制作方式：" + furnaceType)
-                        .note("耗时：" + formatSeconds(cooking.cookingTime()) + " | 经验：" + formatFloat(cooking.experience()))
-                        .searchTerm(furnaceType);
-            } else if (recipe instanceof CustomShapedRecipe) {
-                builder.note("制作方式：工作台有序合成")
-                        .searchTerm("工作台")
-                        .searchTerm("有序合成");
-            } else {
-                builder.note("制作方式：工作台无序合成")
-                        .searchTerm("工作台")
-                        .searchTerm("无序合成");
-            }
-            entries.add(builder.build());
-        }
-        return entries;
-    }
-
     private static RecipeEntry.Builder startFixedRecipe(AbstractFixedResultRecipe recipe) {
         if (recipe.result() == null || recipe.result().item() == null) {
             return null;
@@ -424,7 +354,7 @@ public final class ChineseFoodRecipeGuide {
         }
         List<String> parts = new ArrayList<>(counts.size());
         for (Map.Entry<Key, Integer> entry : counts.entrySet()) {
-            String name = GuiIcons.plainDisplayName(entry.getKey());
+            String name = GuiIcons.itemReference(entry.getKey().asString());
             parts.add(entry.getValue() > 1 ? name + "×" + entry.getValue() : name);
         }
         return String.join(" + ", parts);
@@ -462,12 +392,5 @@ public final class ChineseFoodRecipeGuide {
             return ((long) Math.rint(seconds)) + " 秒";
         }
         return String.format(java.util.Locale.ROOT, "%.1f 秒", seconds);
-    }
-
-    private static String formatFloat(float value) {
-        if (Math.abs(value - Math.rint(value)) < 1e-6) {
-            return String.valueOf((int) Math.rint(value));
-        }
-        return String.format(java.util.Locale.ROOT, "%.2f", value);
     }
 }

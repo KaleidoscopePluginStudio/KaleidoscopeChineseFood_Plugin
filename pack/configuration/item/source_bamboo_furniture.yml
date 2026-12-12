@@ -3,6 +3,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/stripped_bamboo_bench
     behavior:
       type: block_item
@@ -11,6 +13,8 @@ items:
     material: minecraft:paper
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.stripped_bamboo_eight_immortals_table>
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/stripped_bamboo_eight_immortals_table
     behavior:
       type: kaleidoscope_chinesefood:stripped_bamboo_eight_immortals_table
