@@ -38,12 +38,30 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     public static final Key TYPE = Key.of("kaleidoscope_chinesefood:chef_trades");
     public static final String CHEF_ID = "kaleidoscope_cookery:chef";
 
+    public record SourceRecipeInfo(ApplianceType appliance, Key dish, List<Key> ingredients) { }
+
+    public record TradeView(
+            Key id,
+            String profession,
+            int level,
+            Key input,
+            int inputCount,
+            Key result,
+            int resultCount,
+            int maxUses,
+            int xp,
+            float multiplier,
+            boolean enchanted,
+            SourceRecipeInfo sourceRecipe) { }
+
     private final JavaPlugin plugin;
     private final CompatBridge.ChefTradeService nativeTrades;
     private final AutoCloseable hooks;
     private final LoadingStage stage = new LoadingStage("chinesefood chef trades");
     private final List<ChefTradeSpec> pending = new ArrayList<>();
+    private final List<TradeView> pendingViews = new ArrayList<>();
     private volatile List<ChefTradeSpec> entries = List.of();
+    private volatile List<TradeView> views = List.of();
     private final Map<Object, ChefTradeSpec> costs = Collections.synchronizedMap(new WeakHashMap<>());
     private final AtomicBoolean previewLogged = new AtomicBoolean();
 
@@ -65,6 +83,10 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
 
     public boolean hasCosts() {
         return !this.costs.isEmpty();
+    }
+
+    public List<TradeView> snapshot() {
+        return this.views;
     }
 
     @Override
@@ -95,6 +117,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     @Override
     public void preProcess() {
         this.pending.clear();
+        this.pendingViews.clear();
         clearIdToPath();
     }
 
@@ -123,6 +146,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         }
         output = output.copyWithCount(resultCount);
         ConfigSection book = section.getSection("source-recipe");
+        SourceRecipeInfo recipeInfo = null;
         if (book != null) {
             Plugin kitchen = Bukkit.getPluginManager().getPlugin("KaleidoscopeCookeryPlugin");
             if (kitchen == null || !kitchen.isEnabled()) {
@@ -141,6 +165,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
             ItemStack stack = ItemStackUtils.getBukkitStack(output);
             RecipeUtils.setSourceRecipeItem(stack, appliance, dish, ingredients);
             output = ItemStackUtils.wrap(stack);
+            recipeInfo = new SourceRecipeInfo(appliance, dish, List.copyOf(ingredients));
         }
         boolean enchanted = section.getBoolean("source-enchanted-equipment", false);
         if (enchanted && (!input.equals(Key.of("minecraft:emerald")) || resultCount != 1)) {
@@ -150,12 +175,16 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         this.pending.add(new ChefTradeSpec(
                 id, profession, level, input, inputCount, result, resultCount, maxUses, xp, multiplier,
                 built.trade(), built.holder(), built.costStack(), built.resultStack(), enchanted));
+        this.pendingViews.add(new TradeView(
+                id, profession, level, input, inputCount, result, resultCount, maxUses, xp, multiplier,
+                enchanted, recipeInfo));
     }
 
     @Override
     public void postProcess() {
         List<ChefTradeSpec> snapshot = List.copyOf(this.pending);
         this.entries = snapshot;
+        this.views = List.copyOf(this.pendingViews);
         this.nativeTrades.syncLegacyTrades(snapshot, pair -> {
             if (pair instanceof Object[] items && items.length == 2 && items[1] instanceof ChefTradeSpec spec) {
                 this.costs.put(items[0], spec);
@@ -275,7 +304,9 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     @Override
     public void close() {
         this.entries = List.of();
+        this.views = List.of();
         this.costs.clear();
+        this.nativeTrades.clearLegacyTrades();
         HandlerList.unregisterAll(this);
         try {
             this.hooks.close();

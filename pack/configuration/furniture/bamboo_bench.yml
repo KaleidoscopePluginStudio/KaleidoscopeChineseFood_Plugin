@@ -6,6 +6,7 @@ blocks:
       resistance: 3
       burnable: true
       instrument: bass
+      push_reaction: immoveable
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
@@ -40,193 +41,193 @@ blocks:
           default: false
       appearances:
         '0':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 180
         '1':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/left
             yaw: 180
         '2':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/middle
             yaw: 180
         '3':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/right
             yaw: 180
         '4':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 270
         '5':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/right
             yaw: 270
         '6':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/middle
             yaw: 270
         '7':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/left
             yaw: 270
         '8':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 0
         '9':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/right
             yaw: 0
         '10':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/middle
             yaw: 0
         '11':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/left
             yaw: 0
         '12':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 90
         '13':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/left
             yaw: 90
         '14':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/middle
             yaw: 90
         '15':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/right
             yaw: 90
         '16':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 180
         '17':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 180
         '18':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 180
         '19':
-          state: minecraft:oak_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 180
         '20':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 270
         '21':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 270
         '22':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 270
         '23':
-          state: minecraft:oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 270
         '24':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 0
         '25':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 0
         '26':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 0
         '27':
-          state: minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 0
         '28':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 90
         '29':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 90
         '30':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single
             yaw: 90
         '31':
-          state: minecraft:oak_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bench/single

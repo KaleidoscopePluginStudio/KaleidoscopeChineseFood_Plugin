@@ -24,6 +24,7 @@ import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
@@ -69,9 +70,11 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     private static final Statistic SLEEP_STAT = resolveSleepStat();
     private static final MethodHandle POS_HANDLE;
     private static final boolean POS_TAKES_DOUBLE;
+    private static final MethodHandle MARK_SYNC;
     private static final MethodHandle LEGACY_SLEEP;
     private static final MethodHandle LEGACY_CAN_SET_SPAWN;
     private static final MethodHandle PROBLEM_MESSAGE;
+    private static final ThreadLocal<Boolean> IN_POS_OVERRIDE = new ThreadLocal<>();
 
     static {
         try {
@@ -91,6 +94,22 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                         MethodType.methodType(void.class, BlockPos.class));
                 POS_TAKES_DOUBLE = false;
             }
+
+            MethodHandles.Lookup entityLookup = MethodHandles.privateLookupIn(Entity.class, MethodHandles.lookup());
+            MethodHandle syncSetter = null;
+            for (String fieldName : new String[] {"needsSync", "hasImpulse"}) {
+                try {
+                    syncSetter = entityLookup.findSetter(Entity.class, fieldName, boolean.class)
+                            .asType(MethodType.methodType(void.class, LivingEntity.class, boolean.class));
+                    break;
+                } catch (NoSuchFieldException ignored) {
+                    // 1.21.5+ uses Entity.needsSync; 1.21.1-1.21.4 uses Entity.hasImpulse
+                }
+            }
+            if (syncSetter == null) {
+                throw new NoSuchFieldException("Entity.needsSync / Entity.hasImpulse");
+            }
+            MARK_SYNC = syncSetter;
 
             MethodHandle oneArgSleep = null;
             try {
@@ -240,7 +259,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
             living.setPose(Pose.SLEEPING);
             living.setSleepingPos(blockPos);
             living.setDeltaMovement(Vec3.ZERO);
-            living.needsSync = true;
+            MARK_SYNC.invokeExact(living, true);
         } catch (Throwable error) {
             throw new IllegalStateException("Cannot start CE straw-bed pose", error);
         }
@@ -256,10 +275,15 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     }
 
     private static void invokePosToBed(LivingEntity living, BlockPos pos) throws Throwable {
-        if (POS_TAKES_DOUBLE) {
-            POS_HANDLE.invokeExact(living, 0.25d, pos);
-        } else {
-            POS_HANDLE.invokeExact(living, pos);
+        IN_POS_OVERRIDE.set(Boolean.TRUE);
+        try {
+            if (POS_TAKES_DOUBLE) {
+                POS_HANDLE.invokeExact(living, 0.25d, pos);
+            } else {
+                POS_HANDLE.invokeExact(living, pos);
+            }
+        } finally {
+            IN_POS_OVERRIDE.remove();
         }
     }
 
@@ -286,7 +310,9 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         ClassLoader serverLoader = LivingEntity.class.getClassLoader();
         BiFunction<Object, Object, Boolean> boundStart = (raw, pos) -> enabled.getAsBoolean() ? start.apply(raw, pos) : null;
         BiFunction<Object, Object, Boolean> boundPos = (raw, pos) ->
-                enabled.getAsBoolean() && hasOrientation.getAsBoolean() ? position.apply(raw, pos) : null;
+                Boolean.TRUE.equals(IN_POS_OVERRIDE.get())
+                        ? null
+                        : (enabled.getAsBoolean() && hasOrientation.getAsBoolean() ? position.apply(raw, pos) : null);
         Function<Object, Boolean> boundValid = raw ->
                 enabled.getAsBoolean() && hasOrientation.getAsBoolean() ? valid.apply(raw) : null;
         Function<Object, Object> boundFacing = raw ->
@@ -304,13 +330,34 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         NativeHookInstaller.bind(serverLoader, KEY_TICK, boundTick);
 
         boolean startReturnsBoolean;
-        boolean posReturnsBoolean;
+        boolean hasOneArgPos = false;
+        boolean posOneArgReturnsBoolean = false;
+        boolean hasTwoArgPos = false;
+        boolean posTwoArgReturnsBoolean = false;
         try {
             startReturnsBoolean = LivingEntity.class.getDeclaredMethod("startSleeping", BlockPos.class).getReturnType() == boolean.class;
-            posReturnsBoolean = LivingEntity.class.getDeclaredMethod("setPosToBed", BlockPos.class).getReturnType() == boolean.class;
+            try {
+                posOneArgReturnsBoolean = LivingEntity.class.getDeclaredMethod("setPosToBed", BlockPos.class).getReturnType() == boolean.class;
+                hasOneArgPos = true;
+            } catch (NoSuchMethodException ignored) {
+                // Only 2-arg overload present on future versions
+            }
+            try {
+                posTwoArgReturnsBoolean = LivingEntity.class.getDeclaredMethod("setPosToBed", double.class, BlockPos.class).getReturnType() == boolean.class;
+                hasTwoArgPos = true;
+            } catch (NoSuchMethodException ignored) {
+                // <26.3 only defines 1-arg setPosToBed(BlockPos)
+            }
+            if (!hasOneArgPos && !hasTwoArgPos) {
+                throw new NoSuchMethodException("LivingEntity.setPosToBed");
+            }
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native straw-bed LivingEntity signatures changed", error);
         }
+        boolean weaveOneArgPos = hasOneArgPos;
+        boolean weaveOneArgBoolean = posOneArgReturnsBoolean;
+        boolean weaveTwoArgPos = hasTwoArgPos;
+        boolean weaveTwoArgBoolean = posTwoArgReturnsBoolean;
 
         Instrumentation instrumentation = NativeHookInstaller.instrumentation();
         AtomicReference<Throwable> failure = new AtomicReference<>();
@@ -331,13 +378,22 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                     }
                 })
                 .type(named("net.minecraft.world.entity.LivingEntity"))
-                .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
-                                .on(named("startSleeping").and(takesArguments(1))))
-                        .visit(Advice.to(posReturnsBoolean ? Start.class : VoidStart.class)
-                                .on(named("setPosToBed").and(takesArguments(1))))
-                        .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
-                        .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0)))))
+                .transform((builder, type, loader, module, domain) -> {
+                    DynamicType.Builder<?> current = builder
+                            .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
+                                    .on(named("startSleeping").and(takesArguments(1))))
+                            .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
+                            .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0))));
+                    if (weaveOneArgPos) {
+                        current = current.visit(Advice.to(weaveOneArgBoolean ? Start.class : VoidStart.class)
+                                .on(named("setPosToBed").and(takesArguments(1))));
+                    }
+                    if (weaveTwoArgPos) {
+                        current = current.visit(Advice.to(weaveTwoArgBoolean ? PosTwoArg.class : VoidPosTwoArg.class)
+                                .on(named("setPosToBed").and(takesArguments(2))));
+                    }
+                    return current;
+                })
                 .type(named("net.minecraft.world.entity.player.Player"))
                 .transform((builder, type, loader, module, domain) ->
                         builder.visit(Advice.to(Tick.class).on(named("tick").and(takesArguments(0)))))
@@ -451,6 +507,31 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         public static boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @Advice.Origin("#m") String method) {
             Object callback = NativeHookRegistry.get(
                     "startSleeping".equals(method) ? "chinesefood:straw_bed_start" : "chinesefood:straw_bed_position");
+            return callback instanceof BiFunction fn && fn.apply(raw, pos) != null;
+        }
+    }
+
+    public static final class PosTwoArg {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos) {
+            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_position");
+            return callback instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
+        }
+
+        @Advice.OnMethodExit
+        public static void exit(@Advice.Enter Boolean result, @Advice.Return(readOnly = false) boolean returned) {
+            if (result != null) {
+                returned = result;
+            }
+        }
+    }
+
+    public static final class VoidPosTwoArg {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public static boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos) {
+            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_position");
             return callback instanceof BiFunction fn && fn.apply(raw, pos) != null;
         }
     }

@@ -202,19 +202,29 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
     }
 
     private void clear(Flight flight, Location at) {
-        if (flight.owner != null) {
-            Player actor = Bukkit.getPlayer(flight.owner);
-            if (actor == null || !Bukkit.isOwnedByCurrentRegion(actor) || actor.getWorld() != at.getWorld()
-                    || !BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.BREAK, at)) {
-                return;
-            }
+        // Dispenser-launched or ownerless lanterns must never destroy blocks; extinguish on obstruction.
+        if (flight.owner == null) {
+            flight.display.remove();
+            return;
+        }
+        if (!this.nativeLantern.canClearBlock(at)) {
+            return;
+        }
+        Player actor = Bukkit.getPlayer(flight.owner);
+        if (actor == null || !Bukkit.isOwnedByCurrentRegion(actor) || actor.getWorld() != at.getWorld()
+                || !BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.BREAK, at)) {
+            return;
         }
         BlockData before = at.getBlock().getBlockData();
         Object container = this.nativeLantern.blockEntity(at);
+        if (container != null) {
+            return;
+        }
         EntityChangeBlockEvent event = new EntityChangeBlockEvent(flight.display, at.getBlock(), Material.AIR.createBlockData());
         if (!event.callEvent() || !flight.display.isValid() || !Bukkit.isOwnedByCurrentRegion(flight.display)
                 || !known(at) || !at.getBlock().getBlockData().equals(before)
-                || this.nativeLantern.blockEntity(at) != container) {
+                || this.nativeLantern.blockEntity(at) != null
+                || !this.nativeLantern.canClearBlock(at)) {
             return;
         }
         this.nativeLantern.removeBlock(at);

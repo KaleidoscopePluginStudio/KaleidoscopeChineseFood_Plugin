@@ -71,7 +71,8 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         return switch (method) {
             case "isInWater" -> true;
             case "isSwimming" -> moving(nativeActor, actor);
-            case "getFluidHeight" -> (double) fluid.getHeight(world, pos);
+            case "getFluidHeight:water" -> (double) fluid.getHeight(world, pos);
+            case "getFluidHeight:lava" -> 0.0d;
             case "tick" -> {
                 actor.setFallDistance(0);
                 yield null;
@@ -172,12 +173,22 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
     public static final class HeightAdvice {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Double enter(@Advice.This Object actor, @NativeHookInstaller.HookSlot int slot) {
+        public static Double enter(@Advice.This Object actor,
+                                   @Advice.Argument(0) Object tag,
+                                   @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
+            String key;
+            if (tag == FluidTags.WATER) {
+                key = "getFluidHeight:water";
+            } else if (tag == FluidTags.LAVA) {
+                key = "getFluidHeight:lava";
+            } else {
+                return null;
+            }
             Object callback = NativeHookRegistry.getSlot(slot);
-            return callback instanceof BiFunction function ? (Double) function.apply(actor, "getFluidHeight") : null;
+            return callback instanceof BiFunction function ? (Double) function.apply(actor, key) : null;
         }
 
         @Advice.OnMethodExit

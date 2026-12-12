@@ -80,7 +80,9 @@ public final class MooncakeMold implements Listener {
             player.sendActionBar(Component.text("生月饼尚未由 CraftEngine 加载，材料已保留"));
             return used;
         }
-        dough(player, hand).subtract(1);
+        if (player.getGameMode() != GameMode.CREATIVE) {
+            dough(player, hand).subtract(1);
+        }
         player.getInventory().addItem(output).values()
                 .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
         player.getWorld().playSound(player.getLocation(), Sound.BLOCK_WOOD_PLACE, SoundCategory.PLAYERS, 1.0f, 1.2f);

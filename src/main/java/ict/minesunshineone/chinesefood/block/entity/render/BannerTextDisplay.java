@@ -15,7 +15,6 @@ import org.bukkit.plugin.Plugin;
 import org.joml.Vector3f;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.lang.invoke.*;
 
 /** One tracked frame per owner; at most thirteen virtual labels, with no server entities or ticker. */
 public final class BannerTextDisplay implements BlockEntityElement {

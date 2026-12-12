@@ -39,13 +39,20 @@ public final class FreezerController extends BlockEntityController implements In
     private final Inventory inventory;
     private final Object container;
     private record Viewer(HumanEntity player, boolean active, String overlay) { }
+    private static final int PROGRESS_SYNC_INTERVAL = 5;
     private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
     private final Set<String> missingOutputs = new HashSet<>();
+    private final int[] currentLevels;
+    private final int[] cachedLevels;
+    private String cachedOverlay = "";
+    private int viewSyncTick;
     private boolean removed, unloaded, suppressDrops, bodyDrops = true;
     private long dropPolicyRevision;
     public FreezerController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
         super(entity); this.plugin = plugin; top = entity.blockState.get(entity.blockState.<Boolean>getProperty("top"), false);
         progress = new FreezerProgress(top); stacks = new Item[progress.size()]; Arrays.setAll(stacks, ignored -> Item.empty());
+        currentLevels = new int[stacks.length]; cachedLevels = new int[stacks.length];
+        Arrays.fill(currentLevels, -1); Arrays.fill(cachedLevels, -1);
         container = CraftEngine.instance().platform().createContainer(new FreezerInventory());
         inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
     }
@@ -63,7 +70,7 @@ public final class FreezerController extends BlockEntityController implements In
     public boolean open(Player player) {
         if (!accessible(player)) return false;
         var view = player.openInventory(inventory);
-        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); viewerOpen(player); refreshViews(); }
+        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); viewerOpen(player); refreshViews(true); }
         return view != null;
     }
     private void dirty() { if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos); }
@@ -111,11 +118,12 @@ public final class FreezerController extends BlockEntityController implements In
     public void tick() {
         if (!owned()) return;
         boolean changed = false;
+        boolean completed = false;
         for (int slot = 0; slot < stacks.length; slot++) {
             Item stack = stacks[slot];
             var recipe = stack.isEmpty() ? null : plugin.freezers().match(top, stack.id());
             if (recipe == null) {
-                if (progress.progress(slot) != 0 || progress.total(slot) != 0) { progress.clear(slot); changed = true; }
+                if (progress.progress(slot) != 0 || progress.total(slot) != 0) { progress.clear(slot); changed = true; completed = true; }
                 continue;
             }
             if (progress.advance(slot, recipe.baseTime(), stack.count())) {
@@ -124,18 +132,34 @@ public final class FreezerController extends BlockEntityController implements In
                     if (missingOutputs.add(recipe.result())) plugin.getLogger().warning("Freezer output unavailable/too small for complete input stack: " + recipe.result() + "; preserving input");
                     continue;
                 }
-                stacks[slot] = ItemStackUtils.wrap(result); progress.clear(slot);
+                stacks[slot] = ItemStackUtils.wrap(result); progress.clear(slot); completed = true;
             }
             changed = true;
         }
         if (changed) dirty();
-        refreshViews();
+        if (!viewers.isEmpty()) {
+            this.viewSyncTick++;
+            if (completed || (changed && this.viewSyncTick >= PROGRESS_SYNC_INTERVAL)) {
+                refreshViews(completed);
+            }
+        }
     }
-    private void refreshViews() {
+    private void refreshViews(boolean immediate) {
         if (viewers.isEmpty()) return;
-        int[] levels = new int[stacks.length];
-        for (int slot = 0; slot < levels.length; slot++) levels[slot] = stacks[slot].isEmpty() ? -1 : FreezerTitle.pixels(progress.progress(slot), progress.total(slot));
-        String overlay = FreezerTitle.overlay(top, levels);
+        boolean levelsChanged = false;
+        for (int slot = 0; slot < currentLevels.length; slot++) {
+            int next = stacks[slot].isEmpty() ? -1 : FreezerTitle.pixels(progress.progress(slot), progress.total(slot));
+            currentLevels[slot] = next;
+            if (next != cachedLevels[slot]) {
+                levelsChanged = true;
+            }
+        }
+        if (levelsChanged) {
+            System.arraycopy(currentLevels, 0, cachedLevels, 0, currentLevels.length);
+            cachedOverlay = FreezerTitle.overlay(top, cachedLevels);
+        }
+        String overlay = cachedOverlay;
+        boolean syncedAny = false;
         for (var entry : viewers.entrySet()) {
             Viewer viewer = entry.getValue();
             if (overlay.equals(viewer.overlay) || !(viewer.player instanceof Player player) || !Bukkit.isOwnedByCurrentRegion(player)) continue;
@@ -145,6 +169,10 @@ public final class FreezerController extends BlockEntityController implements In
             // Open-screen updates reset client slots; immediately resend the same native contents and cursor.
             player.updateInventory();
             viewers.replace(entry.getKey(), viewer, new Viewer(player, viewer.active, overlay));
+            syncedAny = true;
+        }
+        if (syncedAny || immediate) {
+            this.viewSyncTick = 0;
         }
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {

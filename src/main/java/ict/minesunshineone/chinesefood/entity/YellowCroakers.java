@@ -27,10 +27,10 @@ public final class YellowCroakers implements Listener {
     @EventHandler(priority=EventPriority.LOWEST) public void death(EntityDeathEvent event){
         if(!isYellow(event.getEntity()))return;
         var result=Item.byId(Key.of(ID));if(result==null||result.isEmpty())return;
-        // Native cod already rolls the same independent 5% bone-meal pool; retain it and other plugins' drops.
+        // Retain vanilla cooked cod when killed by fire (no cooked yellow croaker item exists), and keep bone-meal / other drops.
         var drops=event.getDrops();for(int i=0;i<drops.size();i++){
             var drop=drops.get(i);
-            if((drop.getType()==Material.COD||drop.getType()==Material.COOKED_COD)&&!drop.hasItemMeta())drops.set(i,ItemStackUtils.getBukkitStack(result.copyWithCount(drop.getAmount())));
+            if(drop.getType()==Material.COD&&!drop.hasItemMeta())drops.set(i,ItemStackUtils.getBukkitStack(result.copyWithCount(drop.getAmount())));
         }
     }
 }

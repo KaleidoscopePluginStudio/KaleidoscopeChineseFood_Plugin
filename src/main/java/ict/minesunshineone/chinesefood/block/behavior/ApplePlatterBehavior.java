@@ -21,7 +21,6 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
-import java.lang.invoke.*;
 
 /** Kitchen PlateBlock semantics; only CE state and actual interactions perform work. */
 public final class ApplePlatterBehavior extends BukkitBlockBehavior implements net.momirealms.craftengine.core.block.behavior.PathFindingBlock {
