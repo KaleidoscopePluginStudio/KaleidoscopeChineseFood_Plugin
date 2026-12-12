@@ -81,6 +81,13 @@ final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
     }
 
     @Override
+    public void clearLegacyTrades() {
+        if (!USES_VILLAGER_TRADE) {
+            ChefTradeLegacy.clearTrades();
+        }
+    }
+
+    @Override
     public AutoCloseable installHooks(
             BooleanSupplier active,
             BooleanSupplier hasCosts,

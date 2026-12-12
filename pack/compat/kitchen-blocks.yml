@@ -61,16 +61,5 @@ blocks:
           conditions:
             - type: survives_explosion
           entries:
-            - type: alternatives
-              children:
-                - type: item
-                  item: kaleidoscopecookery:red_chili
-                  conditions:
-                    - type: match_block_property
-                      properties:
-                        sheared: 'true'
-                  functions:
-                    - type: set_count
-                      count: 3
-                - type: item
-                  item: kaleidoscope_chinesefood:corn_ristra
+            - type: item
+              item: kaleidoscope_chinesefood:corn_ristra

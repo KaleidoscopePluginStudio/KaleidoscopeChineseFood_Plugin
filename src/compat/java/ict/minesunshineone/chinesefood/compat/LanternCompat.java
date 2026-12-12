@@ -1,34 +1,28 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import ict.minesunshineone.chinesefood.entity.LanternMotion;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import org.bukkit.Location;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -91,10 +85,32 @@ final class LanternCompat implements CompatBridge.LanternService {
         entity.setDeltaMovement(x * 0.95, y * 0.98, z * 0.95);
     }
 
+    private static boolean canClearBlock(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !state.getFluidState().isEmpty() || level.getBlockEntity(pos) != null) {
+            return false;
+        }
+        float destroySpeed = state.getDestroySpeed(level, pos);
+        if (destroySpeed < 0.0f) {
+            return false;
+        }
+        return state.canBeReplaced() || destroySpeed == 0.0f || state.is(BlockTags.LEAVES);
+    }
+
+    @Override
+    public boolean canClearBlock(Location at) {
+        Level level = (Level) BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();
+        return canClearBlock(level, new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()));
+    }
+
     @Override
     public boolean removeBlock(Location at) {
         Level level = (Level) BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();
-        return level.removeBlock(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()), false);
+        BlockPos pos = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
+        if (!canClearBlock(level, pos)) {
+            return false;
+        }
+        return level.removeBlock(pos, false);
     }
 
     @Override

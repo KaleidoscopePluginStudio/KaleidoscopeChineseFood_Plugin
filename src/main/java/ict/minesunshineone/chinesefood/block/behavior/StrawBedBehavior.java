@@ -7,6 +7,7 @@ import net.momirealms.craftengine.core.block.*;
 import net.momirealms.craftengine.core.block.behavior.PrioritizedFallOnHandler;
 import net.momirealms.craftengine.core.entity.player.*;
 import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.block.BlocksProxy;
@@ -38,5 +39,11 @@ public final class StrawBedBehavior extends BukkitBlockBehavior implements Prior
         if(StrawBedStructure.bed(state))sleep.destroyOther(new Location(LevelProxy.INSTANCE.getWorld(args[0]),pos.x(),pos.y(),pos.z()),state,args[3]);
         return args[2];
     }
-    @Override public void fallOn(Object block,Object[] args){var half=args.clone();half[4]=(double)(((Number)args[4]).floatValue()*.5f);super.fallOn(block,half);}
+    @Override
+    public void fallOn(Object block, Object[] args) {
+        Object[] half = args.clone();
+        double distance = ((Number) args[4]).doubleValue() * 0.5d;
+        half[4] = VersionHelper.isOrAbove1_21_5 ? Double.valueOf(distance) : Float.valueOf((float) distance);
+        super.fallOn(block, half);
+    }
 }

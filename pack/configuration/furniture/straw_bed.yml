@@ -23,6 +23,7 @@ blocks:
       item: kaleidoscope_chinesefood:straw_bed
       hardness: 0.2
       resistance: 0.2
+      push_reaction: immoveable
       bounce_restitution: 0.66
       tags:
         - minecraft:beds

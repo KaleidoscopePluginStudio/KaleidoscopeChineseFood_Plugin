@@ -26,6 +26,6 @@ dependencies:
       join-classpath: true
 permissions:
   kaleidoscope_chinesefood.recipe.browse:
-    default: true
+    default: op
   kaleidoscope_chinesefood.admin:
     default: op

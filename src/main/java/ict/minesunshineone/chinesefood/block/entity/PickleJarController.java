@@ -33,6 +33,7 @@ public final class PickleJarController extends BlockEntityController {
     private final Inventory inventory;
     private int progress, maximum, lastSignal = -1;
     private long recipeRevision = -1;
+    private long suppressRevision;
     private boolean dirty = true, recipeDirty = true, removed, unloaded, suppressDrops;
     private boolean open, fermenting;
     private boolean outputUnavailable;
@@ -91,24 +92,35 @@ public final class PickleJarController extends BlockEntityController {
         if (!this.open) return false;
         ItemStack held = player.getInventory().getItemInMainHand();
         boolean empty = held.isEmpty();
+        boolean acted = false;
         if (empty) {
             for (int slot = 3; slot >= 0; slot--) if (!stacks[slot].isEmpty()) {
                 ItemStack give = stacks[slot]; stacks[slot] = ItemStack.empty(); changed();
-                player.getInventory().addItem(give).values().forEach(left -> world().dropItem(player.getLocation(), left)); break;
+                player.getInventory().addItem(give).values().forEach(left -> world().dropItem(player.getLocation(), left));
+                acted = true;
+                break;
             }
         } else {
+            int maxSlot = Math.min(4, Math.max(1, held.getMaxStackSize()));
             int inserted = 0;
-            for (int slot = 0; slot < 4 && inserted < 4; slot++) {
+            for (int slot = 0; slot < 4 && inserted < maxSlot; slot++) {
                 if (stacks[slot].isEmpty() || !stacks[slot].isSimilar(held)) continue;
-                int count = Math.min(Math.min(held.getAmount() - inserted, 4 - inserted), 4 - stacks[slot].getAmount());
+                int count = Math.min(Math.min(held.getAmount() - inserted, maxSlot - inserted), maxSlot - stacks[slot].getAmount());
                 if (count > 0) { stacks[slot].add(count); inserted += count; }
             }
             if (inserted == 0) for (int slot = 0; slot < 4; slot++) if (stacks[slot].isEmpty()) {
-                inserted = Math.min(held.getAmount(), 4); stacks[slot] = held.asQuantity(inserted); break;
+                inserted = Math.min(held.getAmount(), maxSlot); stacks[slot] = held.asQuantity(inserted); break;
             }
-            if (inserted > 0) { if (player.getGameMode() != GameMode.CREATIVE) held.subtract(inserted); changed(); }
+            if (inserted > 0) {
+                if (player.getGameMode() != GameMode.CREATIVE) held.subtract(inserted);
+                changed();
+                acted = true;
+            }
         }
-        world().playSound(location(), empty ? Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM : Sound.ENTITY_ITEM_FRAME_ADD_ITEM, .8f, 1.1f); return true;
+        if (acted) {
+            world().playSound(location(), empty ? Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM : Sound.ENTITY_ITEM_FRAME_ADD_ITEM, .8f, 1.1f);
+        }
+        return true;
     }
     public void tick() {
         if (!owned()) return;
@@ -134,9 +146,19 @@ public final class PickleJarController extends BlockEntityController {
         }
         outputUnavailable = false;
         ItemStack[] prepared = {ItemStack.empty(), ItemStack.empty(), ItemStack.empty(), ItemStack.empty()};
+        int perSlot = Math.min(4, Math.max(1, base.getMaxStackSize()));
         int remaining = recipe.totalOutput();
-        for (int slot = 0; slot < 4 && remaining > 0; slot++) { int count = Math.min(4, remaining); prepared[slot] = base.asQuantity(count); remaining -= count; }
+        for (int slot = 0; slot < 4 && remaining > 0; slot++) {
+            int count = Math.min(perSlot, remaining);
+            prepared[slot] = base.asQuantity(count);
+            remaining -= count;
+        }
         System.arraycopy(prepared, 0, stacks, 0, 4);
+        while (remaining > 0) {
+            int dropCount = Math.min(Math.max(1, base.getMaxStackSize()), remaining);
+            world().dropItem(location().add(0.5, 0.5, 0.5), base.asQuantity(dropCount));
+            remaining -= dropCount;
+        }
         progress = maximum = 0; flags(false, false, true);
         // A configured output can itself be a complete next recipe, just like the original callback.
         start();
@@ -162,7 +184,17 @@ public final class PickleJarController extends BlockEntityController {
     @Override public void onLoad() { unloaded = false; syncStateFlags(blockEntity.blockState); display.activate(); dirty = recipeDirty = true; render(); }
     @Override public void onUnload() { unloaded = true; display.deactivate(); }
     @Override public void preBlockStateChange(ImmutableBlockState state) { syncStateFlags(state); dirty = true; }
-    public void suppressDrops(boolean value) { suppressDrops = value; }
+    public void suppressDrops(boolean value) {
+        this.suppressDrops = value;
+        long revision = ++this.suppressRevision;
+        if (value && this.blockEntity.world != null && this.plugin.isEnabled()) {
+            Bukkit.getRegionScheduler().run(this.plugin, location(), task -> {
+                if (!this.removed && this.suppressRevision == revision) {
+                    this.suppressDrops = false;
+                }
+            });
+        }
+    }
     @Override public void onRemove() {
         if (removed) return; removed = true; display.deactivate();
         if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))

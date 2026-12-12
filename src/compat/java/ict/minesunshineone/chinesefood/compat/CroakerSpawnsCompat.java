@@ -50,10 +50,15 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         }
     }
 
-    /** Per-thread reusable scope state: zero boolean[], zero lambda, zero ThreadLocalMap$Entry churn. */
+    /** Per-thread scope state: removes ThreadLocal entry as soon as outermost scope exits. */
     private static final class ScopeState implements AutoCloseable {
+        private final ThreadLocal<ScopeState> owner;
         int depth;
         int selectedMask;
+
+        ScopeState(ThreadLocal<ScopeState> owner) {
+            this.owner = owner;
+        }
 
         void enter() {
             if (this.depth < 32) {
@@ -92,6 +97,9 @@ final class CroakerSpawnsCompat implements AutoCloseable {
                     this.selectedMask &= ~(1 << this.depth);
                 }
             }
+            if (this.depth == 0) {
+                this.owner.remove();
+            }
         }
     }
 
@@ -102,7 +110,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     private final Method wrapPoolMethod;
     private final Map<Object, Object> pools = new WeakHashMap<>();
     private final Map<Holder<Biome>, Boolean> oceanCache = new ConcurrentHashMap<>();
-    private final ThreadLocal<ScopeState> scopeState = ThreadLocal.withInitial(ScopeState::new);
+    private final ThreadLocal<ScopeState> scopeState = new ThreadLocal<>();
     private final CroakerSpawnHooksCompat hooks;
     private volatile boolean closed;
 
@@ -169,7 +177,10 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     }
 
     private void select(Object value) {
-        this.scopeState.get().setSelected(value == this.entry);
+        ScopeState state = this.scopeState.get();
+        if (state != null) {
+            state.setSelected(value == this.entry);
+        }
     }
 
     private boolean member(Object entryArg, Object levelArg, Object posArg) {
@@ -229,6 +240,10 @@ final class CroakerSpawnsCompat implements AutoCloseable {
 
     private AutoCloseable scope() {
         ScopeState state = this.scopeState.get();
+        if (state == null) {
+            state = new ScopeState(this.scopeState);
+            this.scopeState.set(state);
+        }
         state.enter();
         return state;
     }
@@ -237,7 +252,8 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         if (this.closed || raw == null || raw.getClass() != COD_CLASS) {
             return;
         }
-        if (!this.scopeState.get().consumeSelected()) {
+        ScopeState state = this.scopeState.get();
+        if (state == null || !state.consumeSelected()) {
             return;
         }
         ((Entity) raw).getBukkitEntity().getPersistentDataContainer()

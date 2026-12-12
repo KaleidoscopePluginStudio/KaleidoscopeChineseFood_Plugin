@@ -33,6 +33,6 @@ public final class FirecrackerBehavior extends BukkitBlockBehavior implements En
         var controller=FirecrackerController.at(at);if(controller==null||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR||actor.getWorld()!=at.getWorld()||actor.getLocation().distanceSquared(at.clone().add(.5,.5,.5))>64)return InteractionResult.FAIL;
         var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;var held=actor.getInventory().getItem(slot);if(held.getType()!=Material.FLINT_AND_STEEL)return InteractionResult.PASS;
         if(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at))return InteractionResult.FAIL;
-        controller.ignite();at.getWorld().playSound(at,Sound.ITEM_FLINTANDSTEEL_USE,SoundCategory.BLOCKS,1,1);if(actor.getGameMode()!=GameMode.CREATIVE)actor.damageItemStack(slot,1);return InteractionResult.SUCCESS_AND_CANCEL;
+        if(!controller.ignite())return InteractionResult.FAIL;at.getWorld().playSound(at,Sound.ITEM_FLINTANDSTEEL_USE,SoundCategory.BLOCKS,1,1);if(actor.getGameMode()!=GameMode.CREATIVE)actor.damageItemStack(slot,1);return InteractionResult.SUCCESS_AND_CANCEL;
     }
 }

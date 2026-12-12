@@ -77,10 +77,15 @@ final class CroakerGameplayCompat implements AutoCloseable {
         }
     }
 
-    /** Per-thread reusable schooling scope state: zero lambda/Boolean/ThreadLocalMap$Entry churn. */
+    /** Per-thread schooling scope state: clears ThreadLocal entry when outermost scope exits. */
     private static final class SchoolState implements AutoCloseable {
+        private final ThreadLocal<SchoolState> owner;
         int depth;
         int markMask;
+
+        SchoolState(ThreadLocal<SchoolState> owner) {
+            this.owner = owner;
+        }
 
         void enter(boolean mark) {
             if (this.depth < 32) {
@@ -107,11 +112,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
             if (this.depth > 0) {
                 this.depth--;
             }
+            if (this.depth == 0) {
+                this.owner.remove();
+            }
         }
     }
 
     private final JavaPlugin plugin;
-    private final ThreadLocal<SchoolState> school = ThreadLocal.withInitial(SchoolState::new);
+    private final ThreadLocal<SchoolState> school = new ThreadLocal<>();
     private final Instrumentation agent;
     private final ResettableClassFileTransformer transformer;
     private final ClassLoader serverLoader;
@@ -250,6 +258,10 @@ final class CroakerGameplayCompat implements AutoCloseable {
             }
         }
         SchoolState state = this.school.get();
+        if (state == null) {
+            state = new SchoolState(this.school);
+            this.school.set(state);
+        }
         state.enter(mark);
         return state;
     }
@@ -259,7 +271,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
             return true;
         }
         SchoolState state = this.school.get();
-        return !state.active() || !cod(raw) || (owned(raw) && yellow(raw) == state.currentMark());
+        return state == null || !state.active() || !cod(raw) || (owned(raw) && yellow(raw) == state.currentMark());
     }
 
     private boolean sameLeader(Object raw) {

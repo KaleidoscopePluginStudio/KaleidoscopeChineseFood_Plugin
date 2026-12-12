@@ -143,6 +143,8 @@ public interface CompatBridge {
 
         void syncLegacyTrades(List<ChefTradeSpec> entries, Consumer<Object> onOfferCreated);
 
+        void clearLegacyTrades();
+
         AutoCloseable installHooks(
                 BooleanSupplier active,
                 BooleanSupplier hasCosts,
@@ -198,6 +200,8 @@ public interface CompatBridge {
         void velocity(Object raw, double x, double y, double z);
 
         void move(Object raw, double riseSpeed);
+
+        boolean canClearBlock(Location at);
 
         boolean removeBlock(Location at);
 

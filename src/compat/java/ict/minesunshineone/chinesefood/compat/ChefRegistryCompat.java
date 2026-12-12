@@ -4,10 +4,15 @@ import com.google.common.collect.ImmutableSet;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
 import net.kaleidoscope.lib.compat.RegistryCompat;
@@ -20,6 +25,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Villager;
 
 /**
  * Multi-version (1.21.1-26.3) Chef VillagerProfession and Stove PoiType bootstrap registry.
@@ -105,6 +113,7 @@ public final class ChefRegistryCompat {
             }
             chefValue = chefHolder.value();
             ownsChef = readProfessionName(chefValue).contains(NAME);
+            syncBukkitProfession();
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot register source Chef profession/stove before world loading", error);
         }
@@ -164,8 +173,125 @@ public final class ChefRegistryCompat {
             }
             chefValue = chefHolder.value();
             ownsChef = readProfessionName(chefValue).contains(NAME);
+            syncBukkitProfession();
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot load Chef registry entries", error);
         }
+    }
+
+    /**
+     * Ensures Bukkit's Registry.VILLAGER_PROFESSION exposes the custom Chef profession on Paper 1.21.1
+     * when registration occurred after bootstrap or when CraftRegistry / SimpleRegistry cached entries early.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void syncBukkitProfession() {
+        if (chefHolder == null || chefValue == null) {
+            return;
+        }
+        try {
+            if (Bukkit.getServer() == null) {
+                return;
+            }
+            org.bukkit.Registry<Villager.Profession> bukkitRegistry = org.bukkit.Registry.VILLAGER_PROFESSION;
+            NamespacedKey key = NamespacedKey.fromString(CHEF_ID);
+            if (bukkitRegistry == null || key == null) {
+                return;
+            }
+            if (bukkitRegistry.get(key) != null) {
+                return;
+            }
+            // Clear any cached negative entry on CraftRegistry and retry native lookup first.
+            Field cacheField = findField(bukkitRegistry.getClass(), "cache");
+            if (cacheField != null) {
+                Object cacheObj = cacheField.get(bukkitRegistry);
+                if (cacheObj instanceof Map map) {
+                    map.remove(key);
+                }
+                if (bukkitRegistry.get(key) != null) {
+                    return;
+                }
+            }
+            // Fallback: build CraftProfession and register into CraftRegistry.cache or SimpleRegistry.map.
+            Villager.Profession created = createBukkitProfession(bukkitRegistry, key, chefHolder, chefValue);
+            if (created == null) {
+                return;
+            }
+            Field targetField = cacheField != null ? cacheField : findField(bukkitRegistry.getClass(), "map");
+            if (targetField != null) {
+                Object rawMap = targetField.get(bukkitRegistry);
+                if (rawMap instanceof Map existing) {
+                    try {
+                        existing.put(key, created);
+                    } catch (UnsupportedOperationException immutable) {
+                        Map<Object, Object> replacement = new LinkedHashMap<>(existing);
+                        replacement.put(key, created);
+                        targetField.set(bukkitRegistry, replacement);
+                    }
+                }
+            }
+        } catch (Throwable error) {
+            Logger.getLogger(ChefRegistryCompat.class.getName()).log(
+                    Level.WARNING, "Unable to sync Bukkit Registry.VILLAGER_PROFESSION for " + CHEF_ID, error);
+        }
+    }
+
+    private static Field findField(Class<?> type, String name) {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            try {
+                Field field = current.getDeclaredField(name);
+                field.setAccessible(true);
+                return field;
+            } catch (NoSuchFieldException ignored) {
+                // walk superclass
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Villager.Profession createBukkitProfession(
+            org.bukkit.Registry<Villager.Profession> bukkitRegistry,
+            NamespacedKey key,
+            Holder<?> holder,
+            Object nmsValue) {
+        try {
+            Method createBukkit = bukkitRegistry.getClass().getMethod("createBukkit", Holder.class);
+            Object built = createBukkit.invoke(bukkitRegistry, holder);
+            if (built instanceof Villager.Profession profession) {
+                return profession;
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // try CraftRegistry mapper or CraftProfession constructors below
+        }
+        try {
+            Field mapperField = findField(bukkitRegistry.getClass(), "minecraftToBukkit");
+            if (mapperField != null) {
+                Object mapper = mapperField.get(bukkitRegistry);
+                if (mapper instanceof BiFunction fn) {
+                    Object built = fn.apply(key, nmsValue);
+                    if (built instanceof Villager.Profession profession) {
+                        return profession;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // fall through to direct CraftProfession construction
+        }
+        try {
+            Class<?> craftProf = Class.forName("org.bukkit.craftbukkit.entity.CraftVillager$CraftProfession");
+            for (Constructor<?> ctor : craftProf.getDeclaredConstructors()) {
+                ctor.setAccessible(true);
+                Class<?>[] params = ctor.getParameterTypes();
+                if (params.length == 2 && params[0] == NamespacedKey.class && params[1].isInstance(nmsValue)) {
+                    return (Villager.Profession) ctor.newInstance(key, nmsValue);
+                }
+                if (params.length == 2 && params[0] == NamespacedKey.class && Holder.class.isAssignableFrom(params[1])) {
+                    return (Villager.Profession) ctor.newInstance(key, holder);
+                }
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // unavailable on non-CraftBukkit implementation
+        }
+        return null;
     }
 }

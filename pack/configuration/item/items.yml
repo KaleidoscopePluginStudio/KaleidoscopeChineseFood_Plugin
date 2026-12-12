@@ -15,8 +15,9 @@ items:
         id: minecraft:bamboo
       lore:
         - <dark_gray><i><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg.tooltip>
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
     model: kaleidoscope_chinesefood:item/bamboo_steamed_egg
     behavior:
       type: kaleidoscope_chinesefood:bamboo_steamed_egg
@@ -34,8 +35,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.beef_with_scrambled_eggs.maxim>
     model: kaleidoscope_chinesefood:item/beef_with_scrambled_eggs
@@ -53,8 +55,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.beef_with_scrambled_eggs_rice.maxim>
     model: kaleidoscope_chinesefood:item/beef_with_scrambled_eggs_rice
@@ -72,8 +75,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.big_plate_chicken.maxim>
     model: kaleidoscope_chinesefood:item/big_plate_chicken
@@ -91,8 +95,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.big_plate_chicken_noodles.maxim>
     model: kaleidoscope_chinesefood:item/big_plate_chicken_noodles
@@ -119,8 +124,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.century_egg.maxim>
     model: kaleidoscope_chinesefood:item/century_egg
@@ -138,8 +144,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.century_egg_congee.maxim>
     model: kaleidoscope_chinesefood:item/century_egg_congee
@@ -155,8 +162,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.chinese_sauerkraut.maxim>
     model: kaleidoscope_chinesefood:item/chinese_sauerkraut
@@ -188,6 +196,12 @@ items:
           consume_seconds: 1.6
           animation: drink
           sound: minecraft:item.honey_bottle.drink
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 1.6
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dianhong_tea.maxim>
     model: kaleidoscope_chinesefood:item/dianhong_tea
@@ -210,8 +224,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.ported.douzhi.maxim.0>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.ported.douzhi.maxim.1>
@@ -230,8 +245,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_chicken.maxim>
     model: kaleidoscope_chinesefood:item/dry_pot_chicken
@@ -249,8 +265,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_potatoes.maxim>
     model: kaleidoscope_chinesefood:item/dry_pot_potatoes
@@ -268,8 +285,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dry_pot_spare_ribs.maxim>
     model: kaleidoscope_chinesefood:item/dry_pot_spare_ribs
@@ -285,8 +303,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-        minecraft:compostable:
-          layers: minecraft:compostable/medium
+        $$>=26.1:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium
     model: kaleidoscope_chinesefood:item/eggplant
     settings:
       compost_probability: 0.65
@@ -295,8 +314,9 @@ items:
     data:
       item_name: <!i><lang:item.kaleidoscope_chinesefood.eggplant_seed>
       components:
-        minecraft:compostable:
-          layers: minecraft:compostable/low
+        $$>=26.1:
+          minecraft:compostable:
+            layers: minecraft:compostable/low
     model: kaleidoscope_chinesefood:item/eggplant_seed
     behavior:
       type: block_item
@@ -336,8 +356,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -441,6 +462,12 @@ items:
           consume_seconds: 1.6
           animation: drink
           sound: minecraft:item.honey_bottle.drink
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 1.6
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.hk_milk_tea.maxim>
     model: kaleidoscope_chinesefood:item/hk_milk_tea
@@ -476,8 +503,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.lamb_pilaf.maxim>
     model: kaleidoscope_chinesefood:item/lamb_pilaf
@@ -495,8 +523,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.maocai.maxim>
     model: kaleidoscope_chinesefood:item/maocai
@@ -514,8 +543,9 @@ items:
           animation: eat
       lore:
         - <!i><dark_gray><lang:item.kaleidoscope_chinesefood.mooncake.tooltip>
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
     model: kaleidoscope_chinesefood:item/mooncake
     behavior:
       type: kaleidoscope_chinesefood:mooncake
@@ -530,6 +560,12 @@ items:
           animation: bow
           has_consume_particles: false
           sound: minecraft:intentionally_empty
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 1
       lore:
         - <!i><dark_gray><lang:item.kaleidoscope_chinesefood.mooncake_mold.tooltip>
     model: kaleidoscope_chinesefood:item/mooncake_mold
@@ -561,8 +597,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.pork_chili_noodles.maxim>
     model: kaleidoscope_chinesefood:item/pork_chili_noodles
@@ -580,8 +617,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.pumpkin_porridge.maxim>
     model: kaleidoscope_chinesefood:item/pumpkin_porridge
@@ -613,8 +651,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -650,8 +689,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.salted_egg.maxim>
     model: kaleidoscope_chinesefood:item/salted_egg
@@ -669,8 +709,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sauerkraut_beef_noodles.maxim>
     model: kaleidoscope_chinesefood:item/sauerkraut_beef_noodles
@@ -688,8 +729,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.seaweed_egg_drop_soup.maxim>
     model: kaleidoscope_chinesefood:item/seaweed_egg_drop_soup
@@ -706,8 +748,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -726,8 +769,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -747,8 +791,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_wonton.maxim>
     model: kaleidoscope_chinesefood:item/sichuan_wonton
@@ -765,8 +810,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -786,8 +832,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables.maxim>
     model: kaleidoscope_chinesefood:item/stir_fried_three_fresh_vegetables
@@ -805,8 +852,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_three_fresh_vegetables_rice.maxim>
     model: kaleidoscope_chinesefood:item/stir_fried_three_fresh_vegetables_rice
@@ -824,8 +872,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_yellow_beef.maxim>
     model: kaleidoscope_chinesefood:item/stir_fried_yellow_beef
@@ -843,8 +892,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stir_fried_yellow_beef_rice.maxim>
     model: kaleidoscope_chinesefood:item/stir_fried_yellow_beef_rice
@@ -854,8 +904,9 @@ items:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.straw_bed>
       components:
         minecraft:max_stack_size: 16
-        minecraft:compostable:
-          layers: minecraft:compostable/medium
+        $$>=26.1:
+          minecraft:compostable:
+            layers: minecraft:compostable/medium
       lore:
         - <i><dark_gray><lang:item.kaleidoscope_chinesefood.straw_bed.tooltip>
     model: kaleidoscope_chinesefood:item/straw_bed
@@ -891,8 +942,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -912,8 +964,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.tomato_egg_drop_soup.maxim>
     model: kaleidoscope_chinesefood:item/tomato_egg_drop_soup
@@ -931,8 +984,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.tomato_egg_noodles.maxim>
     model: kaleidoscope_chinesefood:item/tomato_egg_noodles
@@ -950,8 +1004,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.twice_cooked_pork.maxim>
     model: kaleidoscope_chinesefood:item/twice_cooked_pork
@@ -969,8 +1024,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.twice_cooked_pork_rice.maxim>
     model: kaleidoscope_chinesefood:item/twice_cooked_pork_rice
@@ -988,8 +1044,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.wonton_noodles.maxim>
     model: kaleidoscope_chinesefood:item/wonton_noodles
@@ -1007,8 +1064,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yangrou_paomo.maxim>
     model: kaleidoscope_chinesefood:item/yangrou_paomo
@@ -1026,8 +1084,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yangzhou_fried_rice.maxim>
     model: kaleidoscope_chinesefood:item/yangzhou_fried_rice
@@ -1043,8 +1102,9 @@ items:
         minecraft:consumable:
           consume_seconds: 1.6
           animation: eat
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
     model: kaleidoscope_chinesefood:item/yellow_croaker
   kaleidoscope_chinesefood:yellow_croaker_bucket:
     material: minecraft:cod_bucket
@@ -1072,8 +1132,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:flower_pot
       lore:
@@ -1109,8 +1170,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 16
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       use_remainder:
         id: minecraft:bowl
       lore:
@@ -1129,8 +1191,9 @@ items:
           consume_seconds: 1.6
           animation: eat
         minecraft:max_stack_size: 64
-      remove_components:
-        - minecraft:compostable
+      $$>=26.1:
+        remove_components:
+          - minecraft:compostable
       lore:
         - <dark_gray><i><lang:item.kaleidoscope_twilight.frozen_bun.tooltip>
     model: kaleidoscope_twilight:item/frozen_bun
@@ -1171,6 +1234,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_0
     behavior:
       type: kaleidoscope_chinesefood:entity_doll
@@ -1208,6 +1277,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_1
     behavior:
       type: kaleidoscope_chinesefood:entity_doll
@@ -1245,6 +1320,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_2
     behavior:
       type: kaleidoscope_chinesefood:entity_doll
@@ -1282,6 +1363,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_3
     behavior:
       type: kaleidoscope_chinesefood:entity_doll
@@ -1319,6 +1406,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_4
     behavior:
       type: kaleidoscope_chinesefood:entity_doll
@@ -1356,6 +1449,12 @@ items:
           consume_seconds: 3600
           animation: bow
           has_consume_particles: false
+        $$<1.21.2:
+          minecraft:food:
+            nutrition: 0
+            saturation: 0
+            can_always_eat: true
+            eat_seconds: 3600
     model: kaleidoscope_chinesefood:item/doll_5
     behavior:
       type: kaleidoscope_chinesefood:entity_doll

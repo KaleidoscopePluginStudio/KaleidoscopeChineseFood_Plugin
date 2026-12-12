@@ -73,6 +73,10 @@ import ict.minesunshineone.chinesefood.recipe.SourceRecipeUnlocks;
 import ict.minesunshineone.chinesefood.ui.ChineseFoodRecipeGuide;
 import ict.minesunshineone.cookery.ricebowl.RiceBowlNativeRecipes;
 import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -82,6 +86,7 @@ import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.InstantSmeltingPolicy;
 import net.kaleidoscope.lib.plugin.LegacyMigrationRegistry;
+import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.item.recipe.RecipeSerializers;
@@ -90,6 +95,7 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
@@ -101,6 +107,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     private FoodEffectProfiles foodEffects;
     private PickleJarRecipes pickles;
     private FreezerRecipes freezers;
+    private ChefTrades chefTrades;
+    private ConditionalCraftingRecipes conditionalCrafting;
     private BowlContainers bowlContainers;
     private MooncakeFood mooncakeFood;
 
@@ -157,6 +165,23 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     public PickleJarRecipes pickles() {
         return this.pickles;
+    }
+
+    @Override
+    protected Set<String> additionalStations() {
+        return Set.of(
+                ChineseFoodRecipeGuide.STATION_PICKLE_JAR,
+                ChineseFoodRecipeGuide.STATION_FREEZER,
+                ChineseFoodRecipeGuide.STATION_MOONCAKE_MOLD,
+                ChineseFoodRecipeGuide.STATION_CHEF_TRADES,
+                ChineseFoodRecipeGuide.STATION_SPECIAL_CRAFTING,
+                ChineseFoodRecipeGuide.STATION_CRAFTING);
+    }
+
+    @Override
+    protected List<String> additionalRecipeDescriptions(String station) {
+        return ChineseFoodRecipeGuide.textDescriptions(
+                station, this.pickles, this.freezers, this.chefTrades, this.conditionalCrafting);
     }
 
     @Override
@@ -320,14 +345,14 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         }
 
         Key optionalRecipe = OptionalShapelessSerializer.ID;
-        ConditionalCraftingRecipes conditionalCrafting = manage(new ConditionalCraftingRecipes());
-        registerManagedParser(conditionalCrafting);
-        getServer().getPluginManager().registerEvents(conditionalCrafting, this);
+        this.conditionalCrafting = manage(new ConditionalCraftingRecipes());
+        registerManagedParser(this.conditionalCrafting);
+        getServer().getPluginManager().registerEvents(this.conditionalCrafting, this);
 
         manage(compat.createChefAppearance());
-        ChefTrades chefTrades = manage(new ChefTrades(this));
-        registerManagedParser(chefTrades);
-        getServer().getPluginManager().registerEvents(chefTrades, this);
+        this.chefTrades = manage(new ChefTrades(this));
+        registerManagedParser(this.chefTrades);
+        getServer().getPluginManager().registerEvents(this.chefTrades, this);
         if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(optionalRecipe) == null) {
             RecipeSerializers.register(optionalRecipe, new OptionalShapelessSerializer());
         }
@@ -360,7 +385,12 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
         this.freezers = new FreezerRecipes(this);
         registerManagedParser(this.freezers);
-        registerRecipeGuide(() -> ChineseFoodRecipeGuide.entries(this.pickles, this.freezers));
+        registerRecipeHub(
+                "中华美食",
+                "kaleidoscope_chinesefood:pickle_jar",
+                List.of("腌菜缸、冰箱、月饼模具、厨师交易与特色合成"),
+                ChineseFoodRecipeGuide.stations(this.pickles, this.freezers, this.chefTrades, this.conditionalCrafting));
+        registerRecipeCommand();
         BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:freezer"), (block, section) -> new FreezerBehavior(block, this));
         ItemBehaviors.register(Key.of("kaleidoscope_chinesefood:freezer"),
                 (pack, path, id, section) -> new FreezerItemBehavior(section.getNonNullIdentifier("block")));
@@ -394,6 +424,48 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         CornStringShape cornShape = manage(new CornStringShape());
         getServer().getPluginManager().registerEvents(cornShape, this);
         cornShape.bind();
+    }
+
+    private void registerRecipeCommand() {
+        String command = commandName() + "recipe";
+        String permission = namespace() + ".recipe.browse";
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
+                event.registrar().register(command, new BasicCommand() {
+                    @Override
+                    public void execute(CommandSourceStack source, String[] args) {
+                        CommandSender sender = source.getSender();
+                        if (!sender.hasPermission(permission)) {
+                            sender.sendMessage("没有配方浏览权限");
+                            return;
+                        }
+                        if (!(sender instanceof Player player)) {
+                            sender.sendMessage("该命令仅限玩家使用");
+                            return;
+                        }
+                        if (args.length > 0 && RecipeHub.hasStation(namespace(), args[0])) {
+                            RecipeHub.openStation(player, namespace(), args[0]);
+                        } else {
+                            RecipeHub.openAddon(player, namespace());
+                        }
+                    }
+
+                    @Override
+                    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+                        if (args.length <= 1) {
+                            String prefix = args.length == 1 ? args[0].toLowerCase(Locale.ROOT) : "";
+                            return additionalStations().stream()
+                                    .filter(id -> id.startsWith(prefix))
+                                    .sorted()
+                                    .toList();
+                        }
+                        return List.of();
+                    }
+
+                    @Override
+                    public String permission() {
+                        return permission;
+                    }
+                }));
     }
 
     @Override

@@ -14,10 +14,10 @@ final class ChefBootstrapCompat {
             Discovery1214.register(context);
         } catch (LinkageError legacyPaper1211) {
             // Paper 1.21.1 lacks LifecycleEvents.DATAPACK_DISCOVERY; register immediately if ready,
-            // otherwise ChefRegistryCompat.loadExisting() will install before world/trade use.
+            // otherwise ChefRegistryCompat.loadExisting() will install and sync Bukkit registry on enable.
             try {
                 ChefRegistryCompat.install();
-            } catch (RuntimeException deferred) {
+            } catch (RuntimeException | LinkageError deferred) {
                 context.getLogger().info("Deferring Chef registry install until plugin enable on Paper 1.21.1");
             }
         }

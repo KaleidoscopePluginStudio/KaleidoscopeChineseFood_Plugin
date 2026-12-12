@@ -171,8 +171,17 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
                 || !allowed(actor, StrawBedStructure.other(session.head(), state))) {
             return false;
         }
-        occupied(session.head(), true);
-        this.nativeBed.begin(raw, pos);
+        try {
+            occupied(session.head(), true);
+            this.nativeBed.begin(raw, pos);
+        } catch (RuntimeException | Error failure) {
+            try {
+                occupied(session.head(), false);
+            } catch (RuntimeException | Error rollback) {
+                failure.addSuppressed(rollback);
+            }
+            throw failure;
+        }
         this.active.put(session.player(), session);
         this.occupiedBeds.put(key(session.head()), session);
         return true;

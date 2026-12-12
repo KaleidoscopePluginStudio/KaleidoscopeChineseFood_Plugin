@@ -60,42 +60,58 @@ blocks:
           default: 0
       appearances:
         '0':
-          state: minecraft:wheat[age=0]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/0
         '1':
-          state: minecraft:wheat[age=1]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/1
         '2':
-          state: minecraft:wheat[age=2]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/2
         '3':
-          state: minecraft:wheat[age=3]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/3
         '4':
-          state: minecraft:wheat[age=4]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/4
         '5':
-          state: minecraft:wheat[age=5]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/5
         '6':
-          state: minecraft:wheat[age=6]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/6
         '7':
-          state: minecraft:wheat[age=7]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope_chinesefood/crop_hidden
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/eggplant/7
