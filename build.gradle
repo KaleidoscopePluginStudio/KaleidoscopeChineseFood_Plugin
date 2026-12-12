@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.4').get()
+version = providers.gradleProperty('version').orElse('26.12.5').get()
 
 repositories {
     mavenLocal()
@@ -13,8 +13,8 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.4').get()
-def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.4').get()
+def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.5').get()
+def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.5').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 def detectServerJar = { File home ->
