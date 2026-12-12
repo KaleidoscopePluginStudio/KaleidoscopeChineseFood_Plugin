@@ -13,7 +13,7 @@ chopping_board_raws:
     stage: 5
     mode: single
     result:
-      - kaleidoscopecookery:sashimi 2 100
+      - kaleidoscopecookery:sashimi 4 100
     values: show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker
 accurate_foods:
   kaleidoscope_chinesefood:millstone_eggplant_seed_oil:
@@ -316,7 +316,7 @@ stock_exact_foods:
       - minecraft:lava_bucket
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/tomato_egg_drop_soup:
     result: kaleidoscope_chinesefood:tomato_egg_drop_soup
-    count: 3
+    count: 1
     ingredients:
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg

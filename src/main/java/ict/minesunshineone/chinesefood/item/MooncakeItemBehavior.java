@@ -37,7 +37,6 @@ public final class MooncakeItemBehavior extends BlockItemBehavior {
         if (context.getPlayer() == null) return InteractionResult.PASS;
         Player player = (Player) context.getPlayer().platformPlayer();
         if (!Bukkit.isOwnedByCurrentRegion(player) || player.getGameMode() == GameMode.SPECTATOR) return InteractionResult.FAIL;
-        if (!player.isSneaking()) return InteractionResult.PASS;
         if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.PLACE, location)) return InteractionResult.FAIL;
         var previous = active.get(); active.set(context);
         try { return super.place(context); }

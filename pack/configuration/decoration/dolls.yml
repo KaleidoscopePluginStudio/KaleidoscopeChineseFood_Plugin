@@ -1,3 +1,4 @@
+# ItemDisplay NONE: north-facing model UVs render south at yaw 0. N/E/S/W = 180/270/0/90.
 blocks:
   kaleidoscope_chinesefood:doll_0:
     settings:
@@ -32,28 +33,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_0
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_0
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_0
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_0
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'
@@ -128,28 +129,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_1
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_1
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_1
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_1
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'
@@ -224,28 +225,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_2
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_2
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_2
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_2
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'
@@ -320,28 +321,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_3
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_3
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_3
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_3
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'
@@ -416,28 +417,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_4
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_4
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_4
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_4
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'
@@ -512,28 +513,28 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_5
             display_transform: none
-            yaw: 0
+            yaw: 180
         '1':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_5
             display_transform: none
-            yaw: 90
+            yaw: 270
         '2':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_5
             display_transform: none
-            yaw: 180
+            yaw: 0
         '3':
           state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/doll/doll_5
             display_transform: none
-            yaw: 270
+            yaw: 90
       variants:
         facing=north,waterlogged=false:
           appearance: '0'

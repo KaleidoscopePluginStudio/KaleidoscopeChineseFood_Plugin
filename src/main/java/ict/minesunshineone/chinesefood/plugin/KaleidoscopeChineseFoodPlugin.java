@@ -174,8 +174,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 ChineseFoodRecipeGuide.STATION_FREEZER,
                 ChineseFoodRecipeGuide.STATION_MOONCAKE_MOLD,
                 ChineseFoodRecipeGuide.STATION_CHEF_TRADES,
-                ChineseFoodRecipeGuide.STATION_SPECIAL_CRAFTING,
-                ChineseFoodRecipeGuide.STATION_CRAFTING);
+                ChineseFoodRecipeGuide.STATION_SPECIAL_CRAFTING);
     }
 
     @Override

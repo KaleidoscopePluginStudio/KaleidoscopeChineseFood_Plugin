@@ -301,7 +301,9 @@ recipes:
     result:
       id: kaleidoscope_chinesefood:mooncake
       count: 1
-    time: 200
+    time:
+      $$>=26.3: 200
+      $$<26.3: 100
     experience: 0.35
     unlock_on_ingredient_obtained: false
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stir_fried_three_fresh_vegetables_rice:
