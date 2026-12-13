@@ -155,7 +155,8 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static Boolean enter(@Advice.This Object actor, @Advice.Origin("#m") String method, @NativeHookInstaller.HookSlot int slot) {
-            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || !(actor instanceof net.minecraft.world.entity.LivingEntity)) {
                 return null;
             }
             Object callback = NativeHookRegistry.getSlot(slot);
@@ -176,7 +177,8 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         public static Double enter(@Advice.This Object actor,
                                    @Advice.Argument(0) Object tag,
                                    @NativeHookInstaller.HookSlot int slot) {
-            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || !(actor instanceof net.minecraft.world.entity.LivingEntity)) {
                 return null;
             }
             String key;
@@ -203,7 +205,8 @@ final class LavaSwimCompat implements CompatBridge.LavaSwimService {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object actor, @NativeHookInstaller.HookSlot int slot) {
-            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || !(actor instanceof net.minecraft.world.entity.LivingEntity)) {
                 return;
             }
             Object callback = NativeHookRegistry.getSlot(slot);

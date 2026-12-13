@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.recipe;
 
+import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,7 +16,7 @@ import net.momirealms.craftengine.core.util.Key;
 public final class ConditionalCraftingRecipes extends net.kaleidoscope.lib.recipe.ConditionalCraftingRecipes {
     public static final Key TYPE = Key.of("kaleidoscope_chinesefood:conditional_crafting");
     private static final Key CORN = Key.of("c:crops/corn");
-    private static final Key INPUT = Key.of("kaleidoscope_chinesefood:corn_ristra");
+    private static final Key INPUT = Key.of(ChineseFoodIds.CORN_RISTRA);
 
     private final Set<Key> pendingIds = new LinkedHashSet<>();
     private volatile Set<Key> activeIds = Set.of();

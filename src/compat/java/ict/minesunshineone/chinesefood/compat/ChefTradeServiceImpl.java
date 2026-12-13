@@ -18,6 +18,12 @@ final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
 
     private final ChefTradePreviewCompat preview = new ChefTradePreviewCompat();
 
+    ChefTradeServiceImpl() {
+        if (!USES_VILLAGER_TRADE) {
+            ChefTradeLegacy.preinstallChefWrapper();
+        }
+    }
+
     static boolean usesVillagerTrade() {
         return USES_VILLAGER_TRADE;
     }

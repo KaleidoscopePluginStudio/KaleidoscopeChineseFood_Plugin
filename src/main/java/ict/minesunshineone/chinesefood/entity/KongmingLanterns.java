@@ -32,6 +32,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -48,6 +49,8 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
     public static final NamespacedKey CLOCK = new NamespacedKey("kaleidoscope_chinesefood", "lantern_clock");
     public static final NamespacedKey OWNER = new NamespacedKey("kaleidoscope_chinesefood", "lantern_owner");
     private static final Display.Brightness BRIGHT = new Display.Brightness(15, 15);
+    private static final int CLOCK_PERSIST_INTERVAL = 20;
+    private static final float LANTERN_VIEW_RANGE = 1.5f;
 
     private final JavaPlugin plugin;
     private final CompatBridge.LanternService nativeLantern;
@@ -129,7 +132,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
             display.setDisplayWidth(1);
             display.setDisplayHeight(1);
             display.setTeleportDuration(1);
-            display.setViewRange(2.5f);
+            display.setViewRange(LANTERN_VIEW_RANGE);
             display.setGravity(false);
             display.setInvulnerable(true);
             display.setPersistent(true);
@@ -194,7 +197,9 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         this.nativeLantern.move(flight.raw, flight.motion.riseSpeed);
         flight.display.setRotation(-flight.motion.spin(), 0);
         flight.life--;
-        flight.display.getPersistentDataContainer().set(CLOCK, PersistentDataType.LONG, clock(flight.life, flight.age));
+        if (flight.age % CLOCK_PERSIST_INTERVAL == 0) {
+            persistClock(flight);
+        }
         Location at = flight.display.getLocation();
         if (flight.age > 1) {
             Location above = at.clone().add(0, 1, 0);
@@ -278,11 +283,33 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         }
     }
 
+    private static void persistClock(Flight flight) {
+        flight.display.getPersistentDataContainer().set(CLOCK, PersistentDataType.LONG, clock(flight.life, flight.age));
+    }
+
+    @EventHandler
+    public void chunkUnload(ChunkUnloadEvent event) {
+        if (this.flights.isEmpty()) {
+            return;
+        }
+        for (Entity entity : event.getChunk().getEntities()) {
+            Flight flight = this.flights.get(entity.getUniqueId());
+            if (flight != null && Bukkit.isOwnedByCurrentRegion(flight.display)) {
+                persistClock(flight);
+            }
+        }
+    }
+
     @EventHandler
     public void removed(EntityRemoveFromWorldEvent event) {
         Flight flight = this.flights.remove(event.getEntity().getUniqueId());
-        if (flight != null && flight.task != null) {
-            flight.task.cancel();
+        if (flight != null) {
+            if (!flight.display.isDead() && Bukkit.isOwnedByCurrentRegion(flight.display)) {
+                persistClock(flight);
+            }
+            if (flight.task != null) {
+                flight.task.cancel();
+            }
         }
     }
 

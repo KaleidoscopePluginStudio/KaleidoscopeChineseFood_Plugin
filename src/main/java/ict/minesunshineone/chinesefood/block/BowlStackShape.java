@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
+import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import net.kaleidoscope.lib.block.ShapeStateCache;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
@@ -23,7 +24,7 @@ public final class BowlStackShape implements BlockShape, Listener, AutoCloseable
     private static Object shape(double[] box) { return ShapesProxy.INSTANCE.create(AABBProxy.INSTANCE.newInstance(box[0] / 16, box[1] / 16, box[2] / 16, box[3] / 16, box[4] / 16, box[5] / 16)); }
     @EventHandler public void reload(CraftEngineReloadEvent event) { bind(); }
     public void bind() {
-        close(); var definition = CraftEngineBlocks.byId(Key.of("kaleidoscope_chinesefood:bowl_stack")); if (definition == null) return;
+        close(); var definition = CraftEngineBlocks.byId(Key.of(ChineseFoodIds.BOWL_STACK)); if (definition == null) return;
         Map<Object, Object> next = new IdentityHashMap<>();
         for (var state : definition.getPossibleStates(new CompoundTag())) {
             Object raw = state.customBlockState().minecraftState(); Object owner = BlockStateUtils.getBlockOwner(raw);

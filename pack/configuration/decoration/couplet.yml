@@ -45,7 +45,7 @@ blocks:
         facing=north,part=lower,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -53,7 +53,7 @@ blocks:
         facing=north,part=lower,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -61,7 +61,7 @@ blocks:
         facing=north,part=middle,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -69,7 +69,7 @@ blocks:
         facing=north,part=middle,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -77,7 +77,7 @@ blocks:
         facing=north,part=upper,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -85,7 +85,7 @@ blocks:
         facing=north,part=upper,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -93,7 +93,7 @@ blocks:
         facing=east,part=lower,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -101,7 +101,7 @@ blocks:
         facing=east,part=lower,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -109,7 +109,7 @@ blocks:
         facing=east,part=middle,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -117,7 +117,7 @@ blocks:
         facing=east,part=middle,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -125,7 +125,7 @@ blocks:
         facing=east,part=upper,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -133,7 +133,7 @@ blocks:
         facing=east,part=upper,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -141,7 +141,7 @@ blocks:
         facing=south,part=lower,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -149,7 +149,7 @@ blocks:
         facing=south,part=lower,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -157,7 +157,7 @@ blocks:
         facing=south,part=middle,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -165,7 +165,7 @@ blocks:
         facing=south,part=middle,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -173,7 +173,7 @@ blocks:
         facing=south,part=upper,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -181,7 +181,7 @@ blocks:
         facing=south,part=upper,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -189,7 +189,7 @@ blocks:
         facing=west,part=lower,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -197,7 +197,7 @@ blocks:
         facing=west,part=lower,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -205,7 +205,7 @@ blocks:
         facing=west,part=middle,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -213,7 +213,7 @@ blocks:
         facing=west,part=middle,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -221,7 +221,7 @@ blocks:
         facing=west,part=upper,waterlogged=false:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/couplet_dry
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -229,7 +229,7 @@ blocks:
         facing=west,part=upper,waterlogged=true:
           auto_state:
             type: kelp
-            id: kaleidoscope_chinesefood/couplet_wet
+            id: kaleidoscope/hidden_kelp_wet
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper

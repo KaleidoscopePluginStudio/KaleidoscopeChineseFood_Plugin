@@ -4,7 +4,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -12,8 +11,6 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -27,12 +24,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.momirealms.craftengine.bukkit.entity.data.DisplayData;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.minecraft.network.protocol.game.ClientboundSetEntityDataPacketProxy;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -197,49 +189,32 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
             NativeHookInstaller.setSlotActive(loader, slot, false);
         }
 
-        Instrumentation agent = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
         Set<String> targets = Set.of(
                 "net.minecraft.world.entity.LivingEntity",
                 "net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket");
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loaderArg, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loaderArg, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loaderArg, module, domain) -> type.getName().endsWith("Packet")
-                        ? builder.visit(Advice.withCustomMapping()
-                                .bind(HookSlot.class, slot)
-                                .to(Metadata.class)
-                                .on(named("write").and(takesArguments(1))))
-                        : builder.visit(Advice.withCustomMapping()
-                                .bind(HookSlot.class, slot)
-                                .bind(TargetClass.class, codClass)
-                                .to(Tick.class)
-                                .on(namedOneOf("tick", "inactiveTick").and(takesArguments(0)))))
-                .installOn(agent);
-        if (failure.get() != null || !applied.containsAll(targets)) {
+        NativeHookInstaller.InstalledHook hook;
+        try {
+            hook = NativeHookInstaller.retransform(
+                    KEY_PROJECTION,
+                    namedOneOf(targets.toArray(String[]::new)),
+                    targets.size(),
+                    (builder, type, loaderArg, module, domain) -> type.getName().endsWith("Packet")
+                            ? builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, slot)
+                                    .to(Metadata.class)
+                                    .on(named("write").and(takesArguments(1))))
+                            : builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, slot)
+                                    .bind(TargetClass.class, codClass)
+                                    .to(Tick.class)
+                                    .on(namedOneOf("tick", "inactiveTick").and(takesArguments(0)))));
+        } catch (Throwable error) {
             deactivate(loader, slot, bundle);
-            transformer.reset(agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native croaker display hooks not installed", failure.get());
+            throw error;
         }
         return () -> {
             deactivate(loader, slot, bundle);
-            if (!transformer.reset(agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Croaker hook reset rejected");
-            }
+            hook.close();
         };
     }
 

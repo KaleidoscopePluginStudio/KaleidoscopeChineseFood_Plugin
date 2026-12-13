@@ -2,6 +2,7 @@ package ict.minesunshineone.chinesefood.block.entity;
 
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.kaleidoscope.lib.item.Items;
+import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipe;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -26,6 +27,9 @@ import org.joml.Vector3f;
 import java.util.*;
 
 public final class PickleJarController extends BlockEntityController {
+    private static final float DISPLAY_VIEW_RANGE = 0.4f;
+    private static final int[] SLOTS_ALL = {0, 1, 2, 3};
+    private static final int[] SLOTS_EMPTY = new int[0];
     private final KaleidoscopeChineseFoodPlugin plugin;
     private final ItemStack[] stacks = {ItemStack.empty(), ItemStack.empty(), ItemStack.empty(), ItemStack.empty()};
     private final ItemDisplaySlots display;
@@ -38,7 +42,11 @@ public final class PickleJarController extends BlockEntityController {
     private boolean open, fermenting;
     private boolean outputUnavailable;
     public PickleJarController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
-        super(entity); this.plugin = plugin; display = new ItemDisplaySlots(plugin, entity.pos, 40);
+        super(entity); this.plugin = plugin;
+        display = ItemDisplaySlots.builder(plugin, entity.pos, PickleContents.MAX_PIECES)
+                .viewRange(DISPLAY_VIEW_RANGE)
+                .cullingBounds(1.0f, 1.0f)
+                .build();
         syncStateFlags(entity.blockState);
         container = CraftEngine.instance().platform().createContainer(new JarInventory());
         inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
@@ -52,7 +60,19 @@ public final class PickleJarController extends BlockEntityController {
         this.fermenting = flag(state, "fermenting");
     }
     private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
+    public boolean open() { return this.open; }
     public boolean fermenting() { return this.fermenting; }
+    public boolean done() { return flag(blockEntity.blockState, "done"); }
+    public int progress() { return this.progress; }
+    public int maximum() { return this.maximum; }
+    public List<ItemStack> snapshotItems() {
+        if (!owned()) return List.of();
+        List<ItemStack> result = new ArrayList<>(4);
+        for (ItemStack stack : this.stacks) {
+            if (!stack.isEmpty()) result.add(stack.clone());
+        }
+        return result;
+    }
     public int signal() { int count = 0; for (var stack : stacks) if (!stack.isEmpty()) count++; return count; }
     public Object container() { return owned() && !this.fermenting ? container : null; }
     private void changed() { dirty = recipeDirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
@@ -123,14 +143,18 @@ public final class PickleJarController extends BlockEntityController {
         return true;
     }
     public void tick() {
+        boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != this.plugin.pickles().revision());
+        if (!this.dirty && !this.fermenting && !needsRecipeCheck) {
+            return;
+        }
         if (!owned()) return;
         if (!this.open && this.fermenting) {
             progress++;
             if (progress >= maximum) finish();
             else if (progress % 20 == 0) blockEntity.world.blockEntityChanged(blockEntity.pos);
-        } else if (recipeDirty || recipeRevision != plugin.pickles().revision()) {
+        } else if (needsRecipeCheck) {
             recipeDirty = false; recipeRevision = plugin.pickles().revision();
-            if (!this.open) start();
+            start();
         }
         render();
     }
@@ -165,9 +189,12 @@ public final class PickleJarController extends BlockEntityController {
     }
     private void render() {
         if (!dirty) return;
-        boolean[] occupied = new boolean[4]; for (int slot = 0; slot < 4; slot++) occupied[slot] = !stacks[slot].isEmpty();
-        var frame = new ArrayList<ItemDisplaySlots.Draw>();
-        for (var piece : PickleContents.layout(blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z(), occupied)) {
+        int[] counts = new int[PickleContents.SLOTS];
+        for (int slot = 0; slot < PickleContents.SLOTS; slot++) {
+            counts[slot] = stacks[slot].isEmpty() ? 0 : stacks[slot].getAmount();
+        }
+        var frame = new ArrayList<ItemDisplaySlots.Draw>(PickleContents.MAX_PIECES);
+        for (var piece : PickleContents.layout(blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z(), counts)) {
             var rotation = new Quaternionf().rotateY((float) Math.toRadians(piece.rotation())).rotateX((float) Math.PI / 2);
             frame.add(new ItemDisplaySlots.Draw(new ItemDisplaySlots.Appearance(ItemStackUtils.wrap(stacks[piece.slot()].asOne()), new Vector3f(piece.scale()), rotation, (byte) 8, -1),
                     new Vector3f(piece.x(), piece.y() - .5f, piece.z())));
@@ -207,10 +234,10 @@ public final class PickleJarController extends BlockEntityController {
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("progress", progress); data.putInt("maximum", maximum);
         for (int slot = 0; slot < 4; slot++) if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes(stacks[slot]));
-        tag.put("kaleidoscope_chinesefood:pickle_jar", data);
+        tag.put(ChineseFoodIds.PICKLE_JAR, data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
-        var data = tag.getCompound("kaleidoscope_chinesefood:pickle_jar"); if (data == null) return;
+        var data = tag.getCompound(ChineseFoodIds.PICKLE_JAR); if (data == null) return;
         if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported pickle jar inventory version");
         int loadedMaximum = data.getInt("maximum", 0), loadedProgress = data.getInt("progress", 0);
         if (loadedMaximum < 0 || loadedMaximum > 53_568_000 || loadedProgress < 0 || loadedProgress > loadedMaximum) throw new IllegalArgumentException("Invalid saved pickle jar progress");
@@ -246,7 +273,7 @@ public final class PickleJarController extends BlockEntityController {
         @Override public List<Item> contents() { return java.util.stream.IntStream.range(0, 4).mapToObj(this::getItem).toList(); }
         @Override public void setMaxStackSize(int size) { }
         @Override public WorldPosition position() { return blockEntity.world == null ? null : new WorldPosition(blockEntity.world.world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
-        @Override public int[] getSlotsForFace(Direction direction) { return owned() && !fermenting() ? new int[]{0, 1, 2, 3} : new int[0]; }
+        @Override public int[] getSlotsForFace(Direction direction) { return owned() && !fermenting() ? SLOTS_ALL : SLOTS_EMPTY; }
         @Override public boolean canPlaceItem(int slot, Item item) { return usable(slot) && !item.isEmpty() && (stacks[slot].isEmpty() || stacks[slot].isSimilar((ItemStack) item.platformItem())); }
         @Override public boolean canPlaceItemThroughFace(int slot, Item item, Direction direction) { return canPlaceItem(slot, item); }
         @Override public boolean canTakeItemThroughFace(int slot, Item item, Direction direction) { return usable(slot); }

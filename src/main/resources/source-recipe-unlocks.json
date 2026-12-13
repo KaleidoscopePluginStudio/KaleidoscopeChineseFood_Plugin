@@ -25,6 +25,12 @@
       "item": "minecraft:golden_apple"
     },
     {
+      "advancement": "kaleidoscope_chinesefood:recipes/food/golden_apple_skewer",
+      "criterion": "has_golden_apple",
+      "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/golden_apple_skewer",
+      "item": "minecraft:golden_apple"
+    },
+    {
       "advancement": "kaleidoscope_chinesefood:recipes/food/mooncake_from_campfire",
       "criterion": "has_raw_mooncake",
       "recipe": "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/campfire/mooncake",

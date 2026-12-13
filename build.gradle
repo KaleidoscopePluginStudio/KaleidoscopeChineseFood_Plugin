@@ -91,6 +91,11 @@ sourceSets.named('compat') {
     runtimeClasspath = output + compileClasspath
 }
 
+sourceSets.named('test') {
+    compileClasspath = sourceSets.main.output + sourceSets.compat.output + sourceSets.compat.compileClasspath
+    runtimeClasspath = output + compileClasspath
+}
+
 def nativeRuntimeFile = (nativeRuntime != null && !nativeRuntime.isEmpty()) ? new File(nativeRuntime) : null
 tasks.named('compileCompatJava') {
     doFirst {
@@ -126,4 +131,20 @@ jar {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     manifest { attributes('paperweight-mappings-namespace': 'mojang') }
+}
+
+def verifyChineseFoodContracts = tasks.register('verifyChineseFoodContracts', JavaExec) {
+    dependsOn(tasks.named('testClasses'))
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('ict.minesunshineone.chinesefood.ChineseFoodContracts')
+    systemProperty('chinesefood.projectDir', layout.projectDirectory.asFile.absolutePath)
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.named('check') {
+    dependsOn(verifyChineseFoodContracts)
 }

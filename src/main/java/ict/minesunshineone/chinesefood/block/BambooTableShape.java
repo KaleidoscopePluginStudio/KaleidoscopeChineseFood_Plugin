@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.ShapeStateCache;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
@@ -8,7 +9,6 @@ import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.AABBProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.ShapesProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
 import org.bukkit.event.*;
 import java.util.*;
 
@@ -26,7 +26,7 @@ public final class BambooTableShape implements BlockShape, Listener, AutoCloseab
             if (!(owner instanceof DelegatingBlock block)) throw new IllegalStateException("CE table cannot delegate its shape");
             bindings.computeIfAbsent(block, ignored -> new Binding(block.shapeDelegate().value(), new ArrayList<>())).states.add(raw);
         }
-        bindings.forEach((block, binding) -> { block.shapeDelegate().bindValue(this); binding.states.forEach(state -> BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.initCache(state)); });
+        bindings.forEach((block, binding) -> { block.shapeDelegate().bindValue(this); binding.states.forEach(ShapeStateCache::rebuildGeometry); });
     }
     @Override public Object getShape(Object block, Object state, Object world, Object pos, Object context) { return selection; }
     @Override public Object getCollisionShape(Object block, Object state, Object world, Object pos, Object context) { return collision; }
@@ -34,7 +34,7 @@ public final class BambooTableShape implements BlockShape, Listener, AutoCloseab
     @Override public void close() {
         bindings.forEach((block, binding) -> {
             if (block.shapeDelegate().value() != this) return;
-            block.shapeDelegate().bindValue(binding.original); binding.states.forEach(state -> BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.initCache(state));
+            block.shapeDelegate().bindValue(binding.original); binding.states.forEach(ShapeStateCache::rebuildGeometry);
         });
         bindings.clear();
     }

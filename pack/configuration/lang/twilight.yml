@@ -1,0 +1,7 @@
+lang:
+  en_us:
+    item.kaleidoscope_twilight.frozen_bun: "Frozen Mantou"
+    item.kaleidoscope_twilight.frozen_bun.tooltip: "Mantou frozen for preservation. Great for very hot weathers!"
+  zh_cn:
+    item.kaleidoscope_twilight.frozen_bun: "冰冻馒头"
+    item.kaleidoscope_twilight.frozen_bun.tooltip: "冰冻保存的馒头，口感冰凉，适合在炎热时食用"

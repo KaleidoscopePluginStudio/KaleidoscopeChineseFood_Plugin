@@ -25,6 +25,11 @@ public final class PickleJarBehavior extends WaterloggedBlockBehavior implements
     public PickleJarBehavior(BlockDefinition definition, KaleidoscopeChineseFoodPlugin plugin) { super(definition, (Property<Boolean>) definition.getProperty("waterlogged")); this.plugin = plugin; }
     @Override public void initControllerId(int id) { }
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new PickleJarController(entity, plugin); }
+    public static PickleJarController controller(Location location) {
+        if (!Bukkit.isOwnedByCurrentRegion(location)) return null;
+        var entity = BukkitAdaptor.adapt(location.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+        return entity == null ? null : entity.controller.get(PickleJarController.class, 0);
+    }
     private PickleJarController controller(org.bukkit.World world, BlockPos pos) {
         if (!Bukkit.isOwnedByCurrentRegion(new Location(world, pos.x(), pos.y(), pos.z()))) return null;
         var entity = BukkitAdaptor.adapt(world).storageWorld().getBlockEntityAtIfLoaded(pos);

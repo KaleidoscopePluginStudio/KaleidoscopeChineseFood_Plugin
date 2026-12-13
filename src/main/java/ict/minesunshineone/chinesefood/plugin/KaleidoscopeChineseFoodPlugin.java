@@ -2,7 +2,6 @@ package ict.minesunshineone.chinesefood.plugin;
 
 import ict.minesunshineone.chinesefood.block.BambooBenchShape;
 import ict.minesunshineone.chinesefood.block.BambooEggRules;
-import ict.minesunshineone.chinesefood.block.BambooTableListener;
 import ict.minesunshineone.chinesefood.block.BambooTableShape;
 import ict.minesunshineone.chinesefood.block.BambooTableStructure;
 import ict.minesunshineone.chinesefood.block.BannerGroups;
@@ -10,6 +9,7 @@ import ict.minesunshineone.chinesefood.block.BannerListener;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
 import ict.minesunshineone.chinesefood.block.BowlStackListener;
 import ict.minesunshineone.chinesefood.block.BowlStackShape;
+import ict.minesunshineone.chinesefood.block.ChineseFoodBlockHud;
 import ict.minesunshineone.chinesefood.block.CornStringShape;
 import ict.minesunshineone.chinesefood.block.CoupletGroups;
 import ict.minesunshineone.chinesefood.block.CoupletListener;
@@ -44,9 +44,9 @@ import ict.minesunshineone.chinesefood.block.behavior.StrawBedBehavior;
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
 import ict.minesunshineone.chinesefood.block.entity.render.BannerTextDisplay;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
-import ict.minesunshineone.chinesefood.effect.FoodEffectProfiles;
 import ict.minesunshineone.chinesefood.effect.KitchenEffectMigration;
 import ict.minesunshineone.chinesefood.effect.LavaSwimEffects;
+import ict.minesunshineone.chinesefood.entity.CandiedSkewerTempt;
 import ict.minesunshineone.chinesefood.entity.CroakerProjection;
 import ict.minesunshineone.chinesefood.entity.KongmingLanterns;
 import ict.minesunshineone.chinesefood.entity.YellowCroakers;
@@ -69,7 +69,6 @@ import ict.minesunshineone.chinesefood.recipe.ConditionalCraftingRecipes;
 import ict.minesunshineone.chinesefood.recipe.FreezerRecipes;
 import ict.minesunshineone.chinesefood.recipe.OptionalShapelessSerializer;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipes;
-import ict.minesunshineone.chinesefood.recipe.SourceRecipeUnlocks;
 import ict.minesunshineone.chinesefood.ui.ChineseFoodRecipeGuide;
 import ict.minesunshineone.cookery.ricebowl.RiceBowlNativeRecipes;
 import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
@@ -83,10 +82,13 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.cookery.api.CookeryExtensionRegistry;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
+import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
+import net.kaleidoscope.lib.hud.BlockHudService;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.InstantSmeltingPolicy;
 import net.kaleidoscope.lib.plugin.LegacyMigrationRegistry;
 import net.kaleidoscope.lib.recipe.RecipeHub;
+import net.kaleidoscope.lib.recipe.SourceRecipeDiscovery;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.item.recipe.RecipeSerializers;
@@ -100,11 +102,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
-    private static final Key RICE_BOWL_ID = Key.of("kaleidoscope_chinesefood:rice_bowl");
+    private static final Key RICE_BOWL_ID = Key.of(ChineseFoodIds.RICE_BOWL);
     private final Set<FreezerController> loadedFreezers = ConcurrentHashMap.newKeySet();
 
     private LavaSwimEffects effects;
-    private FoodEffectProfiles foodEffects;
+    private SourceFoodEffectProfiles foodEffects;
     private PickleJarRecipes pickles;
     private FreezerRecipes freezers;
     private ChefTrades chefTrades;
@@ -114,7 +116,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     public String namespace() {
-        return "kaleidoscope_chinesefood";
+        return ChineseFoodIds.NAMESPACE;
     }
 
     @Override
@@ -125,6 +127,11 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     @Override
     public LavaSwimEffects effects() {
         return this.effects;
+    }
+
+    @Override
+    protected int requiredLibApiLevel() {
+        return 2;
     }
 
     @Override
@@ -173,6 +180,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 ChineseFoodRecipeGuide.STATION_PICKLE_JAR,
                 ChineseFoodRecipeGuide.STATION_FREEZER,
                 ChineseFoodRecipeGuide.STATION_MOONCAKE_MOLD,
+                ChineseFoodRecipeGuide.STATION_SUGAR_SYRUP,
                 ChineseFoodRecipeGuide.STATION_CHEF_TRADES,
                 ChineseFoodRecipeGuide.STATION_SPECIAL_CRAFTING);
     }
@@ -219,7 +227,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         CookeryExtensionRegistry.instance().registerTeapotCadencePrefix(
                 this, "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/teapot/");
 
-        this.foodEffects = new FoodEffectProfiles(this);
+        this.foodEffects = new SourceFoodEffectProfiles(
+                this, SourceFoodEffectProfiles.QualityDurationPolicy.STRICT, true);
         registerManagedParser(this.foodEffects);
         registerConsumption(this::onFoodConsumed, (actor, food) -> {
             onFoodConsumed(actor, food);
@@ -228,7 +237,12 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         ConsumptionService.instance().registerAfter(this, this::onFoodAfterConsumed);
 
         manage(compat.createChefWorkplaces(this));
-        getServer().getPluginManager().registerEvents(new SourceRecipeUnlocks(this), this);
+        SourceRecipeDiscovery recipeDiscovery = manage(new SourceRecipeDiscovery(
+                this,
+                namespace(),
+                (tag, itemIds, out) -> getServer().getPluginManager().isPluginEnabled("KaleidoscopeCookeryPlugin")
+                        && KitchenTagBridge.collect(tag, itemIds, out)));
+        getServer().getPluginManager().registerEvents(recipeDiscovery, this);
         getServer().getPluginManager().registerEvents(new YellowCroakers(), this);
         manage(compat.createCroakerGameplay(this));
         manage(compat.createCroakerSpawns(this));
@@ -371,39 +385,36 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         ConsumptionService.instance().registerReplacement(this, 50, mold::replace);
         getServer().getPluginManager().registerEvents(mold, this);
 
-        PickleJarShape jarShape = manage(new PickleJarShape());
         BowlStackShape bowlShape = manage(new BowlStackShape());
-        MooncakeShape mooncakeShape = manage(new MooncakeShape());
 
         this.pickles = new PickleJarRecipes(this);
         registerManagedParser(this.pickles);
-        BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:pickle_jar"), (block, section) -> new PickleJarBehavior(block, this));
+        BlockBehaviors.register(Key.of(ChineseFoodIds.PICKLE_JAR), (block, section) -> new PickleJarBehavior(block, this));
         getServer().getPluginManager().registerEvents(new PickleJarListener(), this);
-        getServer().getPluginManager().registerEvents(jarShape, this);
-        jarShape.bind();
+        registerFixedBlockShape(new PickleJarShape());
 
         this.freezers = new FreezerRecipes(this);
         registerManagedParser(this.freezers);
         registerRecipeHub(
                 "中华美食",
-                "kaleidoscope_chinesefood:pickle_jar",
-                List.of("腌菜缸、冰箱、月饼模具、厨师交易与特色合成"),
+                ChineseFoodIds.PICKLE_JAR,
+                List.of("腌菜缸、冰箱、月饼模具、糖浆蘸取、厨师交易与特色合成"),
                 ChineseFoodRecipeGuide.stations(this.pickles, this.freezers, this.chefTrades, this.conditionalCrafting));
         registerRecipeCommand();
-        BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:freezer"), (block, section) -> new FreezerBehavior(block, this));
-        ItemBehaviors.register(Key.of("kaleidoscope_chinesefood:freezer"),
+        BlockBehaviors.register(Key.of(ChineseFoodIds.FREEZER), (block, section) -> new FreezerBehavior(block, this));
+        ItemBehaviors.register(Key.of(ChineseFoodIds.FREEZER),
                 (pack, path, id, section) -> new FreezerItemBehavior(section.getNonNullIdentifier("block")));
         getServer().getPluginManager().registerEvents(new FreezerListener(), this);
 
-        BlockBehaviors.register(Key.of("kaleidoscope_chinesefood:bowl_stack"), (block, section) -> new BowlStackBehavior(block, this));
+        BlockBehaviors.register(Key.of(ChineseFoodIds.BOWL_STACK), (block, section) -> new BowlStackBehavior(block, this));
         getServer().getPluginManager().registerEvents(new BowlStackListener(), this);
         getServer().getPluginManager().registerEvents(bowlShape, this);
         bowlShape.bind();
+        registerShapeRestore(bowlShape::close);
 
         BlockBehaviors.register(Key.of(MooncakeBehavior.BLOCK), (block, section) -> new MooncakeBehavior(block));
         ItemBehaviors.register(Key.of(MooncakeBehavior.ITEM), (pack, path, id, section) -> new MooncakeItemBehavior());
-        getServer().getPluginManager().registerEvents(mooncakeShape, this);
-        mooncakeShape.bind();
+        registerFixedBlockShape(new MooncakeShape());
 
         this.mooncakeFood = new MooncakeFood(this);
         getServer().getPluginManager().registerEvents(this.mooncakeFood, this);
@@ -412,17 +423,35 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         BlockBehaviors.register(Key.of(BambooBenchBehavior.ID), (block, section) -> new BambooBenchBehavior(block));
         getServer().getPluginManager().registerEvents(benchShape, this);
         benchShape.bind();
+        registerShapeRestore(benchShape::close);
 
         BambooTableShape tableShape = manage(new BambooTableShape());
         BlockBehaviors.register(Key.of(BambooTableStructure.ID), (block, section) -> new BambooTableBehavior(block, this));
         ItemBehaviors.register(Key.of(BambooTableStructure.ID), (pack, path, id, section) -> new BambooTableItemBehavior());
-        getServer().getPluginManager().registerEvents(new BambooTableListener(), this);
+        getServer().getPluginManager().registerEvents(BambooTableStructure.createBreakListener(), this);
         getServer().getPluginManager().registerEvents(tableShape, this);
         tableShape.bind();
+        registerShapeRestore(tableShape::close);
 
         CornStringShape cornShape = manage(new CornStringShape());
         getServer().getPluginManager().registerEvents(cornShape, this);
         cornShape.bind();
+        registerShapeRestore(cornShape::close);
+
+        registerBlockShape("kaleidoscope_chinesefood:candied_golden_apple_skewer_upright", state -> {
+            int count = state.get(state.<Integer>getProperty("count"));
+            return count > 4
+                    ? new double[][] {{-4, 0, -4, 20, 20, 20}}
+                    : new double[][] {{0, 0, 0, 16, 20, 16}};
+        }, false);
+        registerBlockShape("kaleidoscope_chinesefood:candied_golden_apple_skewer_side",
+                state -> new double[][] {{0, 0, 0, 16, 24, 16}}, false);
+
+        CandiedSkewerTempt skewerTempt = manage(new CandiedSkewerTempt(this));
+        getServer().getPluginManager().registerEvents(skewerTempt, this);
+        skewerTempt.attachLoaded();
+
+        BlockHudService.instance().register(this, ChineseFoodBlockHud::provide);
     }
 
     private void registerRecipeCommand() {
@@ -490,6 +519,22 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         }
         if (failure != null) {
             throw failure;
+        }
+    }
+
+    // Isolates optional Kitchen tag registry access from the no-Kitchen runtime path.
+    private static final class KitchenTagBridge {
+        static boolean collect(Key tag, Iterable<Key> itemIds, Set<String> out) {
+            var registry = net.kaleidoscope.cookery.api.ItemTags.instance();
+            if (!registry.exists(tag)) {
+                return false;
+            }
+            for (Key itemId : itemIds) {
+                if (registry.matchesId(tag, itemId)) {
+                    out.add(itemId.asString());
+                }
+            }
+            return true;
         }
     }
 }

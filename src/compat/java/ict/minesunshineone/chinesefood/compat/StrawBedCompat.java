@@ -1,7 +1,6 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import com.mojang.datafixers.util.Either;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -10,8 +9,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -35,17 +32,14 @@ import net.minecraft.world.phys.Vec3;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.ComponentUtils;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import org.bukkit.Bukkit;
 import org.bukkit.Statistic;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
+import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.namedOneOf;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
 /**
@@ -359,53 +353,38 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
         boolean weaveTwoArgPos = hasTwoArgPos;
         boolean weaveTwoArgBoolean = posTwoArgReturnsBoolean;
 
-        Instrumentation instrumentation = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicInteger applied = new AtomicInteger();
-        ResettableClassFileTransformer transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.incrementAndGet();
-                    }
-                })
-                .type(named("net.minecraft.world.entity.LivingEntity"))
-                .transform((builder, type, loader, module, domain) -> {
-                    DynamicType.Builder<?> current = builder
-                            .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
-                                    .on(named("startSleeping").and(takesArguments(1))))
-                            .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
-                            .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0))));
-                    if (weaveOneArgPos) {
-                        current = current.visit(Advice.to(weaveOneArgBoolean ? Start.class : VoidStart.class)
-                                .on(named("setPosToBed").and(takesArguments(1))));
-                    }
-                    if (weaveTwoArgPos) {
-                        current = current.visit(Advice.to(weaveTwoArgBoolean ? PosTwoArg.class : VoidPosTwoArg.class)
-                                .on(named("setPosToBed").and(takesArguments(2))));
-                    }
-                    return current;
-                })
-                .type(named("net.minecraft.world.entity.player.Player"))
-                .transform((builder, type, loader, module, domain) ->
-                        builder.visit(Advice.to(Tick.class).on(named("tick").and(takesArguments(0)))))
-                .installOn(instrumentation);
-        if (failure.get() != null || applied.get() < 2) {
+        NativeHookInstaller.InstalledHook hook;
+        try {
+            hook = NativeHookInstaller.retransform(
+                    "chinesefood:straw_bed",
+                    namedOneOf("net.minecraft.world.entity.LivingEntity", "net.minecraft.world.entity.player.Player"),
+                    2,
+                    (builder, type, loader, module, domain) -> {
+                        if (type.getName().endsWith(".Player")) {
+                            return builder.visit(Advice.to(Tick.class).on(named("tick").and(takesArguments(0))));
+                        }
+                        DynamicType.Builder<?> current = builder
+                                .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
+                                        .on(named("startSleeping").and(takesArguments(1))))
+                                .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
+                                .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0))));
+                        if (weaveOneArgPos) {
+                            current = current.visit(Advice.to(weaveOneArgBoolean ? Start.class : VoidStart.class)
+                                    .on(named("setPosToBed").and(takesArguments(1))));
+                        }
+                        if (weaveTwoArgPos) {
+                            current = current.visit(Advice.to(weaveTwoArgBoolean ? PosTwoArg.class : VoidPosTwoArg.class)
+                                    .on(named("setPosToBed").and(takesArguments(2))));
+                        }
+                        return current;
+                    });
+        } catch (Throwable error) {
             NativeHookInstaller.unbind(serverLoader, KEY_START, boundStart);
             NativeHookInstaller.unbind(serverLoader, KEY_POSITION, boundPos);
             NativeHookInstaller.unbind(serverLoader, KEY_VALID, boundValid);
             NativeHookInstaller.unbind(serverLoader, KEY_FACING, boundFacing);
             NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
-            transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native straw-bed hooks not installed", failure.get());
+            throw error;
         }
         return () -> {
             NativeHookInstaller.unbind(serverLoader, KEY_START, boundStart);
@@ -413,9 +392,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
             NativeHookInstaller.unbind(serverLoader, KEY_VALID, boundValid);
             NativeHookInstaller.unbind(serverLoader, KEY_FACING, boundFacing);
             NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
-            if (!transformer.reset(instrumentation, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-                throw new IllegalStateException("Native straw-bed reset rejected");
-            }
+            hook.close();
         };
     }
 

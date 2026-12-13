@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "kaleidoscope_chinesefood:item/candied_golden_apple_skewer"
+  }
+}

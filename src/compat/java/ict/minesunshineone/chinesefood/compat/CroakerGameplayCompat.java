@@ -5,7 +5,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -14,8 +13,6 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
@@ -24,13 +21,8 @@ import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.bytebuddy.ByteBuddy;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.minecraft.world.entity.EntityProxy;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -120,8 +112,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
 
     private final JavaPlugin plugin;
     private final ThreadLocal<SchoolState> school = new ThreadLocal<>();
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
     private final int slot;
     private final Object[] bundle;
@@ -153,46 +144,31 @@ final class CroakerGameplayCompat implements AutoCloseable {
         NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.bundle);
         int boundSlot = this.slot;
 
-        this.agent = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
         Set<String> targets = Set.of(
                 "net.minecraft.world.entity.Mob",
                 "net.minecraft.world.entity.ai.goal.FollowFlockLeaderGoal");
-        this.transformer = new AgentBuilder.Default(new ByteBuddy().ignore(none()))
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> type.getName().endsWith("Mob")
-                        ? builder.visit(Advice.withCustomMapping()
-                                .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                .to(Pick.class).on(named("getPickResult").and(takesArguments(0))))
-                        : builder.visit(Advice.withCustomMapping()
-                                        .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                        .to(Scope.class).on(named("canUse").and(takesArguments(0))))
-                                .visit(Advice.withCustomMapping()
-                                        .bind(HookSlot.class, boundSlot)
-                                        .to(Candidate.class).on(namedOneOf(lambdaNames).and(takesArguments(1))))
-                                .visit(Advice.withCustomMapping()
-                                        .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                        .to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))))
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.containsAll(targets)) {
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    KEY_GAMEPLAY,
+                    targets,
+                    false,
+                    agentBuilder -> agentBuilder.with(new ByteBuddy().ignore(none())),
+                    (builder, type, loader, module, domain) -> type.getName().endsWith("Mob")
+                            ? builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                    .to(Pick.class).on(named("getPickResult").and(takesArguments(0))))
+                            : builder.visit(Advice.withCustomMapping()
+                                            .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                            .to(Scope.class).on(named("canUse").and(takesArguments(0))))
+                                    .visit(Advice.withCustomMapping()
+                                            .bind(HookSlot.class, boundSlot)
+                                            .to(Candidate.class).on(namedOneOf(lambdaNames).and(takesArguments(1))))
+                                    .visit(Advice.withCustomMapping()
+                                            .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
+                                            .to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native croaker gameplay hooks not installed", failure.get());
+            throw error;
         }
     }
 
@@ -293,9 +269,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
         this.closed = true;
         this.school.remove();
         NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-        if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Croaker gameplay hook reset rejected");
-        }
+        this.hook.close();
     }
 
     public static final class Pick {

@@ -8,6 +8,7 @@ import net.momirealms.craftengine.core.plugin.config.lifecycle.*;
 import net.momirealms.craftengine.core.util.Key;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 public final class FreezerRecipes extends IdSectionConfigParser {
@@ -16,6 +17,7 @@ public final class FreezerRecipes extends IdSectionConfigParser {
     private final LoadingStage stage = new LoadingStage("chinesefood freezer recipes");
     private final Map<Key, Recipe> pending = new LinkedHashMap<>();
     private record Index(Map<Key, Recipe> top, Map<Key, Recipe> bottom, Map<Key, Recipe> entries) { }
+    private final AtomicLong revision = new AtomicLong();
     private volatile Index recipes = new Index(Map.of(), Map.of(), Map.of());
     private boolean failed;
     public FreezerRecipes(KaleidoscopeChineseFoodPlugin plugin) { this.plugin = plugin; }
@@ -47,9 +49,11 @@ public final class FreezerRecipes extends IdSectionConfigParser {
             for (var recipe : pending.values()) for (String input : recipe.inputs)
                 (recipe.top ? top : bottom).put(Key.of(input), recipe);
             recipes = new Index(Map.copyOf(top), Map.copyOf(bottom), Map.copyOf(pending));
+            revision.incrementAndGet();
         }
         else plugin.getLogger().warning("Freezer recipe reload failed; retaining previous snapshot.");
     }
+    public long revision() { return revision.get(); }
     public Recipe match(boolean top, String input) { return match(top, Key.of(input)); }
     public Recipe match(boolean top, Key input) { var current = recipes; return (top ? current.top : current.bottom).get(input); }
     public Map<Key,Recipe> recipes(){return recipes.entries;}
