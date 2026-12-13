@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood;
 
+import ict.minesunshineone.chinesefood.recipe.PickleJarRecipe;
 import ict.minesunshineone.chinesefood.block.BambooBenchRules;
 import ict.minesunshineone.chinesefood.block.BambooEggRules;
 import ict.minesunshineone.chinesefood.block.BambooTableRules;
@@ -31,6 +32,7 @@ public final class ChineseFoodContracts {
         testWallText();
         testFreezerProgress();
         testPickleContents();
+        testPickleMatching();
         testBowlPullClock();
         BowlStackContract.verify(projectDir.resolve("pack"));
         testGeometryRules();
@@ -90,6 +92,19 @@ public final class ChineseFoodContracts {
         }
         check(!FreezerStructure.isTop(FreezerStructure.DOWN) && !FreezerStructure.isLowerOpen(FreezerStructure.DOWN), "down flags");
         check(!FreezerStructure.isTop(FreezerStructure.DOWN_OPEN) && FreezerStructure.isLowerOpen(FreezerStructure.DOWN_OPEN), "down_open flags");
+    }
+
+    private static void testPickleMatching() {
+        var a = new PickleJarRecipe.Stack("test:a", 4);
+        var b = new PickleJarRecipe.Stack("test:b", 4);
+        var empty = new PickleJarRecipe.Stack("minecraft:air", 0);
+        var recipe = new PickleJarRecipe("test:jar", List.of(java.util.Set.of("test:a", "test:b"),
+                java.util.Set.of("test:a")), "test:output", 1, 10);
+        check(!recipe.matches(List.of(a, b)), "greedy matching must not backtrack");
+        check(recipe.matches(List.of(empty, b, empty, a)), "slot order and holes");
+        check(recipe.matches(List.of(a, a)), "duplicates occupy distinct slots");
+        check(!recipe.matches(List.of(b, new PickleJarRecipe.Stack("test:a", 3))), "incomplete stack");
+        check(!recipe.matches(List.of(a, empty)), "cannot reuse a slot");
     }
 
     private static void testPickleContents() {

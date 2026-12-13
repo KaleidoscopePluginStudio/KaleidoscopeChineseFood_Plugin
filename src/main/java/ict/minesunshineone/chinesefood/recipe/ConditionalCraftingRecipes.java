@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.recipe;
 
+import net.kaleidoscope.lib.recipe.IngredientSelectors;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
@@ -7,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.momirealms.craftengine.core.pack.Pack;
-import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
@@ -51,7 +51,7 @@ public final class ConditionalCraftingRecipes extends net.kaleidoscope.lib.recip
         if (!Config.enableRecipeSystem()) {
             return;
         }
-        for (Key result : CraftEngine.instance().itemManager().itemIdsByTag(CORN).stream().map(item -> item.key()).distinct().toList()) {
+        for (Key result : IngredientSelectors.members(CORN).ids()) {
             if (result.equals(INPUT)) {
                 continue;
             }

@@ -1,12 +1,12 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.entity.CoupletController;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -17,7 +17,10 @@ public final class CoupletGroups {
     public record Plan(List<CoupletController> below,List<CoupletController> above){public boolean fresh(){return below.isEmpty()&&above.isEmpty();}}
     private CoupletGroups(){}
     public static boolean couplet(ImmutableBlockState state){return state!=null&&state.owner().value().id().asString().equals(ID);}
-    public static CoupletController controller(Location at){if(!BannerGroups.known(at)||!couplet(CraftEngineBlocks.getCustomBlockState(at.getBlock())))return null;var entity=BukkitAdaptor.adapt(at.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(),at.getBlockY(),at.getBlockZ()),true);return entity==null?null:entity.controller.get(CoupletController.class,0);}
+    public static CoupletController controller(Location at) {
+        if (!BlockControllers.owned(at) || !couplet(CraftEngineBlocks.getCustomBlockState(at.getBlock()))) return null;
+        return BlockControllers.interactive(at, CoupletController.class);
+    }
     public static List<CoupletController> members(CoupletController member){var owner=member.owner();var at=new Location(member.location().getWorld(),owner.x(),owner.y(),owner.z());var result=new ArrayList<CoupletController>();for(int i=0;i<member.width();i++){var current=controller(at.clone().add(0,i,0));if(current==null||!current.valid()||!current.owner().equals(owner)||current.width()!=member.width()||current.facing()!=member.facing())return List.of();result.add(current);}return result;}
     private static List<CoupletController> adjacent(Location at,Direction facing,int dy){var target=at.clone().add(0,dy,0);if(!BannerGroups.known(target))return null;var member=controller(target);if(member==null||member.facing()!=facing||member.width()>=3)return List.of();var result=members(member);return result.isEmpty()?null:result;}
     public static Plan plan(Location at,Direction facing){var below=adjacent(at,facing,-1);var above=adjacent(at,facing,1);return below==null||above==null||below.size()+above.size()+1>3?null:new Plan(below,above);}

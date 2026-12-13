@@ -1,9 +1,9 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.chinesefood.block.entity.BowlStackController;
 import ict.minesunshineone.chinesefood.block.entity.BowlStackView;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
-import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -14,7 +14,6 @@ import net.momirealms.craftengine.core.block.property.Property;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
@@ -28,9 +27,7 @@ public final class BowlStackBehavior extends WaterloggedBlockBehavior implements
     @Override public void initControllerId(int id) { }
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new BowlStackController(entity, plugin); }
     public static BowlStackController controller(Location location) {
-        if (!Bukkit.isOwnedByCurrentRegion(location)) return null;
-        var entity = BukkitAdaptor.adapt(location.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-        return entity == null ? null : entity.controller.get(BowlStackController.class, 0);
+        return BlockControllers.interactive(location, BowlStackController.class);
     }
     private Location location(Object level, Object rawPos) {
         var pos = LocationUtils.fromBlockPos(rawPos); return new Location(LevelProxy.INSTANCE.getWorld(level), pos.x(), pos.y(), pos.z());

@@ -22,15 +22,41 @@ public record PickleJarRecipe(String id, List<Set<String>> ingredients, String r
     }
     /** Upstream walks ingredient order and consumes the first matching occupied slot; each must contain four. */
     public boolean matches(List<Stack> slots) {
-        List<Stack> remaining = new ArrayList<>(slots.stream().filter(stack -> stack.count > 0).toList());
-        if (remaining.size() != ingredients.size() || remaining.stream().anyMatch(stack -> stack.count != 4)) return false;
-        for (Set<String> group : ingredients) {
-            int index = -1;
-            for (int slot = 0; slot < remaining.size(); slot++) if (group.contains(remaining.get(slot).id)) { index = slot; break; }
-            if (index == -1) return false;
-            remaining.remove(index);
+        return fullSlots(slots) == ingredients.size() && matchesFull(slots);
+    }
+
+    static int fullSlots(List<Stack> slots) {
+        int occupied = 0;
+        for (int i = 0; i < slots.size(); i++) {
+            int count = slots.get(i).count();
+            if (count <= 0) continue;
+            if (count != 4) return -1;
+            occupied++;
+        }
+        return occupied;
+    }
+
+    // Greedy, not bipartite: each group consumes the first remaining occupied slot.
+    boolean matchesFull(List<Stack> slots) {
+        int used = 0;
+        for (int group = 0; group < ingredients.size(); group++) {
+            Set<String> choices = ingredients.get(group);
+            int occupied = 0;
+            boolean found = false;
+            for (int i = 0; i < slots.size(); i++) {
+                Stack stack = slots.get(i);
+                if (stack.count() <= 0) continue;
+                int bit = 1 << occupied++;
+                if ((used & bit) == 0 && choices.contains(stack.id())) {
+                    used |= bit;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
         }
         return true;
     }
+
     public int totalOutput() { return Math.min(count * 4, 16); }
 }

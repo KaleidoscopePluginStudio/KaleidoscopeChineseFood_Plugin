@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.entity.BannerController;
 import net.momirealms.craftengine.bukkit.api.*;
@@ -7,7 +8,6 @@ import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
-import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.block.BlockSupport;
@@ -17,9 +17,12 @@ import java.util.*;
 public final class BannerGroups {
     public static final String ID="kaleidoscope_chinesefood:horizontal_banner";
     private BannerGroups(){}
-    public static boolean known(Location at){return at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)&&Bukkit.isOwnedByCurrentRegion(at);}
+    public static boolean known(Location at){return BlockControllers.owned(at);}
     public static boolean banner(ImmutableBlockState state){return state!=null&&state.owner().value().id().asString().equals(ID);}
-    public static BannerController controller(Location at){if(!known(at)||!banner(CraftEngineBlocks.getCustomBlockState(at.getBlock())))return null;var entity=BukkitAdaptor.adapt(at.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(at.getBlockX(),at.getBlockY(),at.getBlockZ()),true);return entity==null?null:entity.controller.get(BannerController.class,0);}
+    public static BannerController controller(Location at) {
+        if (!BlockControllers.owned(at) || !banner(CraftEngineBlocks.getCustomBlockState(at.getBlock()))) return null;
+        return BlockControllers.interactive(at, BannerController.class);
+    }
     public static Location offset(Location at,Direction direction,int count){return at.clone().add(direction.stepX()*count,direction.stepY()*count,direction.stepZ()*count);}
     public static List<BannerController> members(BannerController member){var origin=member.location();var owner=member.owner();var at=new Location(origin.getWorld(),owner.x(),owner.y(),owner.z());var result=new ArrayList<BannerController>();
         for(int i=0;i<member.width();i++){var current=controller(offset(at,member.facing().counterClockWise(),i));if(current==null||!current.valid()||!current.owner().equals(owner)||current.width()!=member.width()||current.facing()!=member.facing())return List.of();result.add(current);}return result;}

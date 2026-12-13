@@ -1,9 +1,9 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
-import net.momirealms.craftengine.core.world.BlockPos;
 import org.bukkit.*;
 import java.util.*;
 
@@ -42,9 +42,7 @@ public final class FreezerStructure {
     }
     public static boolean placing(Location location, ImmutableBlockState state) { return PLACING.get().contains(key(location, top(state))); }
     public static FreezerController controller(Location location) {
-        if (!Bukkit.isOwnedByCurrentRegion(location) || !location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) return null;
-        var entity = BukkitAdaptor.adapt(location.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-        return entity == null ? null : entity.controller.get(FreezerController.class, 0);
+        return BlockControllers.interactive(location, FreezerController.class);
     }
     public static void removeOther(Location location, ImmutableBlockState state, boolean drops, boolean bodyDrops) {
         Pair key = key(location, top(state)); if (!REMOVING.get().add(key)) return;
