@@ -7,6 +7,7 @@ import ict.minesunshineone.chinesefood.block.FreezerStructure;
 import ict.minesunshineone.chinesefood.block.FuRules;
 import ict.minesunshineone.chinesefood.block.SaltRules;
 import ict.minesunshineone.chinesefood.block.entity.BowlPullClock;
+import ict.minesunshineone.chinesefood.block.entity.BowlStackContract;
 import ict.minesunshineone.chinesefood.block.entity.PickleContents;
 import ict.minesunshineone.chinesefood.block.entity.WallText;
 import ict.minesunshineone.chinesefood.compat.ChefTradeLegacyContract;
@@ -31,6 +32,7 @@ public final class ChineseFoodContracts {
         testFreezerProgress();
         testPickleContents();
         testBowlPullClock();
+        BowlStackContract.verify(projectDir.resolve("pack"));
         testGeometryRules();
         ChefTradeLegacyContract.verify();
         testPackContracts(projectDir);

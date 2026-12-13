@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.block.entity.BowlStackController;
+import ict.minesunshineone.chinesefood.block.entity.BowlStackView;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.block.behavior.WaterloggedBlockBehavior;
@@ -35,8 +36,10 @@ public final class BowlStackBehavior extends WaterloggedBlockBehavior implements
         var pos = LocationUtils.fromBlockPos(rawPos); return new Location(LevelProxy.INSTANCE.getWorld(level), pos.x(), pos.y(), pos.z());
     }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
-        return super.updateStateForPlacement(context, state).with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite())
-                .with(state.<Integer>getProperty("bowl_count"), 0).with(state.<Boolean>getProperty("is_wooden"), false);
+        var placed = super.updateStateForPlacement(context, state)
+                .with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite())
+                .with(state.<Boolean>getProperty("is_wooden"), false);
+        return BowlStackView.withInventoryCount(placed, 0);
     }
     @Override public Object updateShape(Object block, Object[] args) {
         Object result = super.updateShape(block, args);

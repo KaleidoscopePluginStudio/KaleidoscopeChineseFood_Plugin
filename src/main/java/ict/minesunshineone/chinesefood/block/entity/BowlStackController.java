@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
+import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
@@ -9,10 +10,12 @@ import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.bukkit.world.BukkitContainer;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;
+import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.world.*;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.proxy.bukkit.craftbukkit.inventory.CraftInventoryProxy;
@@ -22,7 +25,11 @@ import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.inventory.InventoryMoveItemEvent;
 import org.bukkit.inventory.*;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import java.util.*;
+import java.util.function.Consumer;
+import static ict.minesunshineone.chinesefood.block.entity.BowlStackView.CAPACITY;
 
 public final class BowlStackController extends BlockEntityController implements InventoryHolder {
     private static final int[] SLOTS_SINGLE = {0};
@@ -31,6 +38,8 @@ public final class BowlStackController extends BlockEntityController implements 
     private final BowlPullClock clock = new BowlPullClock();
     private final Object container;
     private final Inventory inventory;
+    private final ItemDisplaySlots display;
+    private BowlStackView shown;
     private Item bowls = Item.empty();
     private boolean removed, unloaded, suppressDrops, pulling, dirty = true;
     private int lastSignal = -1;
@@ -39,6 +48,9 @@ public final class BowlStackController extends BlockEntityController implements 
         super(entity); this.plugin = plugin;
         container = CraftEngine.instance().platform().createContainer(new RackInventory());
         inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
+        // Old packs own the full model through their count variants. Never overlay another rack.
+        display = entity.blockState.getProperty("bowl_count") == null
+                ? new ItemDisplaySlots(plugin, entity.pos, 1, 0) : null;
     }
     private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
     public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
@@ -46,11 +58,11 @@ public final class BowlStackController extends BlockEntityController implements 
     private ItemStack stack() { return (ItemStack) bowls.platformItem(); }
     private static boolean bowl(ItemStack item) { return !item.isEmpty() && Items.id(item).equals("minecraft:bowl"); }
     private boolean accepts(ItemStack item) {
-        return bowl(item) && bowls.count() < Math.min(3, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
+        return bowl(item) && bowls.count() < Math.min(CAPACITY, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
     }
     private void changed() { dirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
     public Object container() { return owned() ? container : null; }
-    public int signal() { return owned() ? Math.min(bowls.count() * 5, 15) : 0; }
+    public int signal() { return owned() ? BowlStackView.signal(bowls.count()) : 0; }
     public ItemStack snapshotBowl() { return owned() && !this.bowls.isEmpty() ? stack().clone() : ItemStack.empty(); }
     @Override public Inventory getInventory() { return inventory; }
     public void belowChanged() { if (owned()) { clock.belowChanged(); changed(); } }
@@ -60,6 +72,7 @@ public final class BowlStackController extends BlockEntityController implements 
         if (held.isEmpty() && player.isSneaking()) {
             var state = blockEntity.blockState; var property = state.<Boolean>getProperty("is_wooden");
             state(state.with(property, !state.get(property, false)));
+            sync();
             world().playSound(location(), Sound.ENTITY_ITEM_FRAME_ROTATE_ITEM, 1, 1); return true;
         }
         if (accepts(held)) {
@@ -81,28 +94,58 @@ public final class BowlStackController extends BlockEntityController implements 
     }
     private void sync() {
         if (!dirty) return;
-        var state = blockEntity.blockState;
-        state(state.with(state.<Integer>getProperty("bowl_count"), bowls.count()));
+        state(BowlStackView.withInventoryCount(blockEntity.blockState, bowls.count()));
         dirty = false;
         int signal = signal();
         if (signal != lastSignal) {
             lastSignal = signal;
             LevelProxy.INSTANCE.updateNeighbourForOutputSignal(blockEntity.world.world().minecraftWorld(), LocationUtils.toBlockPos(blockEntity.pos), BlockStateUtils.getBlockOwner(blockEntity.blockState.customBlockState().minecraftState()));
         }
+        if (display != null && owned()) {
+            try {
+                render(blockEntity.blockState);
+            } catch (RuntimeException failure) {
+                // A failed preview must not interrupt delivery of a bowl already removed from the slot.
+                shown = null;
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "Cannot render bowl rack at " + location(), failure);
+            }
+        }
     }
+
+    private void render(ImmutableBlockState state) {
+        if (state.hasConstantBlockEntityRenderer()) {
+            // Respect an explicitly authored renderer even on a count-free custom variant.
+            if (shown != null) display.publish(List.of());
+            shown = null;
+            return;
+        }
+        var view = BowlStackView.from(state, bowls.count());
+        if (view.equals(shown)) return;
+        Item model = Item.byId(Key.of(view.model()));
+        if (model == null || model.isEmpty()) {
+            display.publish(List.of());
+            shown = null;
+            return;
+        }
+        var appearance = new ItemDisplaySlots.Appearance(model, new Vector3f(1),
+                new Quaternionf().rotationY(view.rotationY()), (byte) 0, -1);
+        display.publish(List.of(new ItemDisplaySlots.Draw(appearance, new Vector3f())));
+        shown = view;
+    }
+
     public void tick() {
-        if (!this.dirty && this.bowls.count() >= 3) {
+        if (!this.dirty && this.bowls.count() >= CAPACITY) {
             return;
         }
         if (!owned() || this.pulling) return;
-        if (this.bowls.count() < 3 && this.clock.due()) {
+        if (this.bowls.count() < CAPACITY && this.clock.due()) {
             var lookup = this.plugin.bowlContainers().below(this.blockEntity.world, this.blockEntity.pos);
             if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) this.clock.noContainer();
         }
         sync();
     }
     private void pull(BowlContainers.Source source) {
-        if (bowls.count() >= 3) return;
+        if (bowls.count() >= CAPACITY) return;
         var access = plugin.bowlContainers(); Object from = source.container();
         pulling = true;
         try {
@@ -130,8 +173,35 @@ public final class BowlStackController extends BlockEntityController implements 
             }
         } finally { pulling = false; }
     }
-    @Override public void onLoad() { unloaded = false; dirty = true; sync(); }
-    @Override public void onUnload() { unloaded = true; }
+    @Override public boolean hasElement() { return display != null; }
+    @Override public void gatherElements(Consumer<BlockEntityElement> consumer) {
+        if (display != null) consumer.accept(display);
+    }
+    @Override public void onLoad() {
+        unloaded = false;
+        dirty = true;
+        if (display != null) {
+            display.activate();
+            // Only retire a stale constant at this exact rack, never a custom renderer or its inventory.
+            if (owned() && !blockEntity.blockState.hasConstantBlockEntityRenderer()) {
+                var chunk = blockEntity.world.getChunkAtIfLoaded(blockEntity.pos);
+                if (chunk != null && chunk.getBlockEntity(blockEntity.pos, false) == blockEntity
+                        && chunk.hasConstantBlockEntityRenderer(blockEntity.pos)) {
+                    chunk.removeConstantBlockEntityRenderer(blockEntity.pos);
+                    chunk.setUnsaved(true);
+                }
+            }
+        }
+        sync();
+    }
+    @Override public void onUnload() {
+        unloaded = true;
+        if (display != null) {
+            display.deactivate();
+            display.publish(List.of());
+            shown = null;
+        }
+    }
     @Override public void preBlockStateChange(ImmutableBlockState state) { dirty = true; }
     public void drops(boolean allowed) {
         suppressDrops = !allowed; long revision = ++dropRevision;
@@ -139,8 +209,14 @@ public final class BowlStackController extends BlockEntityController implements 
     }
     @Override public void onRemove() {
         if (removed) return; removed = true;
-        ItemStack contents = stack().clone(); bowls = Item.empty();
-        if (!suppressDrops && !contents.isEmpty() && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())) world().dropItem(location().add(.5, .5, .5), contents);
+        try {
+            ItemStack contents = stack().clone(); bowls = Item.empty();
+            if (!suppressDrops && !contents.isEmpty() && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())) {
+                world().dropItem(location().add(.5, .5, .5), contents);
+            }
+        } finally {
+            if (display != null) display.deactivate();
+        }
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
         return createTickerHelper((BlockEntityTicker<BowlStackController>) (level, pos, block, controller) -> controller.tick());
@@ -155,7 +231,7 @@ public final class BowlStackController extends BlockEntityController implements 
         if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported bowl rack inventory version");
         String encoded = data.getString("bowls", "");
         ItemStack loaded = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000);
-        if (!loaded.isEmpty() && (!bowl(loaded) || loaded.getAmount() > Math.min(3, loaded.getMaxStackSize()))) throw new IllegalArgumentException("Invalid saved bowl rack stack");
+        if (!loaded.isEmpty() && (!bowl(loaded) || loaded.getAmount() > Math.min(CAPACITY, loaded.getMaxStackSize()))) throw new IllegalArgumentException("Invalid saved bowl rack stack");
         clock.restore(data.getInt("cooldown", 0)); bowls = ItemStackUtils.wrap(loaded); dirty = true;
     }
     private final class RackInventory implements BukkitContainer, WorldlyContainer {
@@ -167,13 +243,13 @@ public final class BowlStackController extends BlockEntityController implements 
             if (!valid(slot) || amount <= 0 || bowls.isEmpty()) return Item.empty();
             int count = Math.min(amount, bowls.count()); Item result = bowls.copyWithCount(count); bowls.shrink(count); changed(); return result;
         }
-        @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, 3); }
+        @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, CAPACITY); }
         @Override public void setItem(int slot, Item item) {
             if (!valid(slot)) return;
-            if (!item.isEmpty() && (!bowl((ItemStack) item.platformItem()) || item.count() > Math.min(3, item.maxStackSize()))) throw new IllegalArgumentException("Bowl rack only accepts up to three bowls");
+            if (!item.isEmpty() && (!bowl((ItemStack) item.platformItem()) || item.count() > Math.min(CAPACITY, item.maxStackSize()))) throw new IllegalArgumentException("Bowl rack only accepts up to three bowls");
             bowls = item; changed();
         }
-        @Override public int maxStackSize() { return 3; }
+        @Override public int maxStackSize() { return CAPACITY; }
         @Override public void setChanged() { if (owned()) changed(); }
         @Override public boolean stillValid(net.momirealms.craftengine.core.entity.player.Player player) { return owned() && blockEntity.isValid(); }
         @Override public void clearContent() { if (owned()) { bowls = Item.empty(); changed(); } }
