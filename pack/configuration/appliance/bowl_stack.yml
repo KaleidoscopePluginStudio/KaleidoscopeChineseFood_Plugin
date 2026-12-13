@@ -40,9 +40,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 180
         '1':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
@@ -54,9 +52,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 180
         '3':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
@@ -68,9 +64,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 270
         '5':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
@@ -82,9 +76,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 270
         '7':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
@@ -96,9 +88,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 0
         '9':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
@@ -110,9 +100,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 0
         '11':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
@@ -124,9 +112,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 90
         '13':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
@@ -138,9 +124,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 90
         '15':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
@@ -152,9 +136,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 180
         '17':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
@@ -166,9 +148,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 180
         '19':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
@@ -180,9 +160,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 270
         '21':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
@@ -194,9 +172,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 270
         '23':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
@@ -208,9 +184,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 0
         '25':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
@@ -222,9 +196,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 0
         '27':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
@@ -236,9 +208,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 90
         '29':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
@@ -250,9 +220,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 90
         '31':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
@@ -264,9 +232,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 180
         '33':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
@@ -278,9 +244,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 180
         '35':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
@@ -292,9 +256,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 270
         '37':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
@@ -306,9 +268,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 270
         '39':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
@@ -320,9 +280,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 0
         '41':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
@@ -334,9 +292,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 0
         '43':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
@@ -348,9 +304,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 90
         '45':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
@@ -362,9 +316,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 90
         '47':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
@@ -376,9 +328,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 180
         '49':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
@@ -390,9 +340,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 180
         '51':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
@@ -404,9 +352,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 270
         '53':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
@@ -418,9 +364,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 270
         '55':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
@@ -432,9 +376,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 0
         '57':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
@@ -446,9 +388,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 0
         '59':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
@@ -460,9 +400,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 90
         '61':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
@@ -474,9 +412,7 @@ blocks:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 90
         '63':
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3

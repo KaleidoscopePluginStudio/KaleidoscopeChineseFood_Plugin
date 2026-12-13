@@ -104,13 +104,19 @@ final class LanternCompat implements CompatBridge.LanternService {
     }
 
     @Override
-    public boolean removeBlock(Location at) {
+    public boolean clearBlock(Location at) {
         Level level = (Level) BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();
         BlockPos pos = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
         if (!canClearBlock(level, pos)) {
             return false;
         }
         return level.removeBlock(pos, false);
+    }
+
+    @Override
+    public boolean removeLanternBlock(Location at) {
+        Level level = (Level) BukkitAdaptor.adapt(at.getWorld()).minecraftWorld();
+        return level.removeBlock(new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ()), false);
     }
 
     @Override

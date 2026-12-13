@@ -60,6 +60,9 @@ blocks:
         - rolls: 1
           conditions:
             - type: survives_explosion
+            - type: match_block_property
+              properties:
+                sheared: 'false'
           entries:
             - type: item
               item: kaleidoscope_chinesefood:corn_ristra
