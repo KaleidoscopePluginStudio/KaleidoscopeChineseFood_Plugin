@@ -13,11 +13,11 @@ blocks:
       is_view_blocking: false
       push_reaction: immoveable
       sounds:
-        break: minecraft:block.candle.break
-        step: minecraft:block.candle.step
-        place: minecraft:block.candle.place
-        hit: minecraft:block.candle.hit
-        fall: minecraft:block.candle.fall
+        break: minecraft:block.grass.break
+        step: minecraft:block.grass.step
+        place: minecraft:block.grass.place
+        hit: minecraft:block.grass.hit
+        fall: minecraft:block.grass.fall
     behavior:
       type: kaleidoscope_chinesefood:firecracker
     states:
