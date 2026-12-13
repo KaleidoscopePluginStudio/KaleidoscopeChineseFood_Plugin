@@ -33,7 +33,7 @@ public final class MooncakeItemBehavior extends BlockItemBehavior {
         var pos = context.getClickedPos(); Location location = new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z());
         if (!Bukkit.isOwnedByCurrentRegion(location)) return InteractionResult.FAIL;
         var state = CraftEngineBlocks.getCustomBlockState(location.getBlock());
-        if (MooncakeBehavior.mooncake(state)) return MooncakeBehavior.append(context, state, false);
+        if (MooncakeBehavior.mooncake(state)) return MooncakeBehavior.append(context, state, true);
         if (context.getPlayer() == null) return InteractionResult.PASS;
         Player player = (Player) context.getPlayer().platformPlayer();
         if (!Bukkit.isOwnedByCurrentRegion(player) || player.getGameMode() == GameMode.SPECTATOR) return InteractionResult.FAIL;
