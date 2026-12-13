@@ -8,6 +8,7 @@ blocks:
       item: kaleidoscope_chinesefood:kongming_lantern
       hardness: 0.1
       resistance: 0.8
+      luminance: 14
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false

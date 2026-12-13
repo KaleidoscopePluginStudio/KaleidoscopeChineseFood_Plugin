@@ -74,121 +74,121 @@ blocks:
           default: 4
       appearances:
         facing=east,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
             yaw: 270
         facing=east,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
             yaw: 270
         facing=east,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
             yaw: 270
         facing=east,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
             yaw: 270
         facing=east,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
             yaw: 270
         facing=north,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
             yaw: 180
         facing=north,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
             yaw: 180
         facing=north,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
             yaw: 180
         facing=north,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
             yaw: 180
         facing=north,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
             yaw: 180
         facing=south,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
             yaw: 0
         facing=south,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
             yaw: 0
         facing=south,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
             yaw: 0
         facing=south,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
             yaw: 0
         facing=south,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
             yaw: 0
         facing=west,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0
             yaw: 90
         facing=west,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1
             yaw: 90
         facing=west,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2
             yaw: 90
         facing=west,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3
             yaw: 90
         facing=west,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4
@@ -315,121 +315,121 @@ blocks:
           default: 4
       appearances:
         facing=east,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
             yaw: 270
         facing=east,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
             yaw: 270
         facing=east,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
             yaw: 270
         facing=east,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
             yaw: 270
         facing=east,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
             yaw: 270
         facing=north,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
             yaw: 180
         facing=north,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
             yaw: 180
         facing=north,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
             yaw: 180
         facing=north,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
             yaw: 180
         facing=north,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
             yaw: 180
         facing=south,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
             yaw: 0
         facing=south,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
             yaw: 0
         facing=south,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
             yaw: 0
         facing=south,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
             yaw: 0
         facing=south,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4
             yaw: 0
         facing=west,servings=0:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0
             yaw: 90
         facing=west,servings=1:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1
             yaw: 90
         facing=west,servings=2:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2
             yaw: 90
         facing=west,servings=3:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3
             yaw: 90
         facing=west,servings=4:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:barrier
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4

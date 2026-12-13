@@ -11,6 +11,7 @@ import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -40,22 +41,27 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
         }
         EquipmentSlot slot = context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
         ItemStack held = actor.getInventory().getItem(slot).clone();
-        if (held.getType() != Material.FLINT_AND_STEEL) {
+        Material heldType = held.getType();
+        if (heldType != Material.FLINT_AND_STEEL && heldType != Material.FIRE_CHARGE) {
             return InteractionResult.PASS;
         }
         if (!hasPermissions(actor, at)) {
             return InteractionResult.FAIL;
         }
-        var lantern = this.lanterns.spawn(at.clone().add(0.5, 0.5, 0.5), new Vector(), actor.getUniqueId());
+        ItemDisplay lantern = this.lanterns.spawn(at.clone().add(0.5, 0.5, 0.5), new Vector(), actor.getUniqueId());
         if (lantern == null) {
             return InteractionResult.FAIL;
         }
-        if (!canCommitLaunch(actor, at, slot, held, state) || !CompatBridge.get().lanterns().removeBlock(at)) {
+        if (!canCommitLaunch(actor, at, slot, held, state) || !CompatBridge.get().lanterns().removeLanternBlock(at)) {
             lantern.remove();
             return InteractionResult.FAIL;
         }
         if (actor.getGameMode() != GameMode.CREATIVE) {
-            actor.damageItemStack(slot, 1);
+            if (heldType == Material.FLINT_AND_STEEL) {
+                actor.damageItemStack(slot, 1);
+            } else {
+                context.getItem().shrink(1);
+            }
         }
         CompatBridge.get().lanterns().launchSound(at);
         return InteractionResult.SUCCESS_AND_CANCEL;

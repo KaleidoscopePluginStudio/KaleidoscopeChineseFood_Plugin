@@ -94,14 +94,27 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
                 && Integer.valueOf(1).equals(entity.getPersistentDataContainer().get(MARK, PersistentDataType.INTEGER));
     }
 
+    private boolean ensureReady() {
+        if (this.ready) {
+            return true;
+        }
+        ItemStack model = Items.create(MODEL, 1);
+        if (model != null && !model.isEmpty()) {
+            this.ready = true;
+            return true;
+        }
+        return false;
+    }
+
     public ItemDisplay spawn(Location at, Vector velocity, UUID owner) {
-        if (this.closed || !this.ready || !this.plugin.isEnabled() || !known(at)) {
+        if (this.closed || !this.plugin.isEnabled() || !known(at)) {
             return null;
         }
         ItemStack model = Items.create(MODEL, 1);
         if (model == null || model.isEmpty()) {
             return null;
         }
+        this.ready = true;
         ItemDisplay result = at.getWorld().spawn(at, ItemDisplay.class, display -> {
             display.getPersistentDataContainer().set(MARK, PersistentDataType.INTEGER, 1);
             display.getPersistentDataContainer().set(CLOCK, PersistentDataType.LONG, clock(400, 0));
@@ -132,7 +145,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
     }
 
     private void adopt(ItemDisplay display) {
-        if (this.closed || !this.ready || !this.plugin.isEnabled()
+        if (this.closed || !ensureReady() || !this.plugin.isEnabled()
                 || !Bukkit.isOwnedByCurrentRegion(display) || this.flights.containsKey(display.getUniqueId())) {
             return;
         }
@@ -227,7 +240,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
                 || !this.nativeLantern.canClearBlock(at)) {
             return;
         }
-        this.nativeLantern.removeBlock(at);
+        this.nativeLantern.clearBlock(at);
     }
 
     @EventHandler

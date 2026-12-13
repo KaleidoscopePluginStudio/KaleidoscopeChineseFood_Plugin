@@ -203,7 +203,9 @@ public interface CompatBridge {
 
         boolean canClearBlock(Location at);
 
-        boolean removeBlock(Location at);
+        boolean clearBlock(Location at);
+
+        boolean removeLanternBlock(Location at);
 
         void launchSound(Location at);
 

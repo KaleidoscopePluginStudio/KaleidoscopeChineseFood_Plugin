@@ -1149,8 +1149,7 @@ items:
     data:
       item_name: <!i><lang:item.kaleidoscope_chinesefood.yellow_croaker_bucket>
       components:
-        minecraft:entity_data:
-          id: minecraft:cod
+        minecraft:bucket_entity_data:
           BukkitValues:
             kaleidoscope_chinesefood:yellow_croaker: 1
         minecraft:max_stack_size: 1
@@ -1249,13 +1248,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_0>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_0
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1269,10 +1269,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1293,13 +1294,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_1>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_1
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1313,10 +1315,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1337,13 +1340,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_2>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_2
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1357,10 +1361,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1381,13 +1386,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_3>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_3
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1401,10 +1407,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1425,13 +1432,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_4>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_4
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1445,10 +1453,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0
@@ -1469,13 +1478,14 @@ items:
       lore:
         - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.doll.contributor_5>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
-      components:
-        minecraft:equippable:
-          slot: head
-          equip_sound: minecraft:intentionally_empty
-          swappable: false
-          dispensable: false
-          damage_on_hurt: false
+      $$>=1.21.2:
+        components:
+          minecraft:equippable:
+            slot: head
+            equip_sound: minecraft:intentionally_empty
+            swappable: false
+            dispensable: false
+            damage_on_hurt: false
     model: kaleidoscope_chinesefood:item/doll_5
     behavior:
       type: kaleidoscope_chinesefood:doll
@@ -1489,10 +1499,11 @@ items:
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.throw>
         - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.entity_doll.place>
       components:
-        minecraft:consumable:
-          consume_seconds: 3600
-          animation: bow
-          has_consume_particles: false
+        $$>=1.21.2:
+          minecraft:consumable:
+            consume_seconds: 3600
+            animation: bow
+            has_consume_particles: false
         $$<1.21.2:
           minecraft:food:
             nutrition: 0

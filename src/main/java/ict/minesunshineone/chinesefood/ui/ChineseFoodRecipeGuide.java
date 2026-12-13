@@ -219,15 +219,18 @@ public final class ChineseFoodRecipeGuide {
 
             ChefTrades.SourceRecipeInfo recipeInfo = trade.sourceRecipe();
             if (recipeInfo != null) {
-                String dishName = GuiIcons.itemReference(recipeInfo.dish().asString());
+                String dishRef = GuiIcons.itemReference(recipeInfo.dish().asString());
                 String applianceName = applianceName(recipeInfo.appliance());
-                customResultName = "菜谱：" + dishName;
-                resultLore.add("厨具：" + applianceName + " | 菜品：" + dishName);
+                customResultName = "菜谱：" + dishRef;
+                resultLore.add("厨具：" + applianceName + " | 菜品：" + dishRef);
                 resultLore.add("原料：" + summarizeIngredients(recipeInfo.ingredients()));
-                notes.add("菜谱书内容：" + applianceName + " · " + dishName);
+                notes.add("菜谱书内容：" + applianceName + " · " + dishRef);
                 extraSearch.add("菜谱");
-                extraSearch.add(dishName);
                 extraSearch.add(recipeInfo.dish().asString());
+                String plainDishName = resolveSearchName(recipeInfo.dish());
+                if (!plainDishName.isEmpty() && !plainDishName.equals(recipeInfo.dish().asString())) {
+                    extraSearch.add(plainDishName);
+                }
                 extraSearch.add(applianceName);
             }
             if (trade.enchanted()) {
@@ -345,6 +348,17 @@ public final class ChineseFoodRecipeGuide {
             }
         }
         return List.copyOf(unique);
+    }
+
+    private static String resolveSearchName(Key key) {
+        if (key == null) {
+            return "";
+        }
+        try {
+            return GuiIcons.plainDisplayName(key);
+        } catch (RuntimeException | LinkageError offline) {
+            return key.value();
+        }
     }
 
     private static String summarizeIngredients(List<Key> ingredients) {

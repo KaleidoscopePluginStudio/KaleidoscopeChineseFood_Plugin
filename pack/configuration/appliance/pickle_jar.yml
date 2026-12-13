@@ -37,9 +37,7 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/open
         open_true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/open
@@ -49,9 +47,7 @@ blocks:
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/close
         close_true:
-          state:
-            $$>=1.21.4: minecraft:pale_oak_slab[type=double,waterlogged=true]
-            $$<1.21.4: minecraft:bamboo_slab[type=double,waterlogged=true]
+          state: minecraft:barrier[waterlogged=true]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/close

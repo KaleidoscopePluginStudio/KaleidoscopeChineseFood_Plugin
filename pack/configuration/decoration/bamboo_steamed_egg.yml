@@ -41,97 +41,97 @@ blocks:
           default: north
       appearances:
         count=1,facing=north:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/1
             yaw: 180
         count=1,facing=east:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/1
             yaw: 270
         count=1,facing=south:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/1
             yaw: 0
         count=1,facing=west:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/1
             yaw: 90
         count=2,facing=north:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/2
             yaw: 180
         count=2,facing=east:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/2
             yaw: 270
         count=2,facing=south:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/2
             yaw: 0
         count=2,facing=west:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/2
             yaw: 90
         count=3,facing=north:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/3
             yaw: 180
         count=3,facing=east:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/3
             yaw: 270
         count=3,facing=south:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/3
             yaw: 0
         count=3,facing=west:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/3
             yaw: 90
         count=4,facing=north:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/4
             yaw: 180
         count=4,facing=east:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/4
             yaw: 270
         count=4,facing=south:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/4
             yaw: 0
         count=4,facing=west:
-          state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+          state: minecraft:soul_campfire[facing=east,lit=false,signal_fire=true,waterlogged=false]
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bamboo_egg/4
