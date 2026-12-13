@@ -4,21 +4,23 @@ import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.util.Direction;
 import org.bukkit.*;
-import java.util.*;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructureEdits;
+import net.kaleidoscope.lib.block.StructureNeighbors;
 
 public final class StrawBedStructure {
     public static final String ID="kaleidoscope_chinesefood:straw_bed";
-    private record Pos(UUID world,int x,int y,int z){}
-    private static final ThreadLocal<Set<Pos>> EDITING=ThreadLocal.withInitial(HashSet::new);
-    private StrawBedStructure(){}
-    public static boolean known(Location at){return at.getWorld().isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)&&Bukkit.isOwnedByCurrentRegion(at);}
+    private static final StructureEdits EDITING = new StructureEdits();
+    private StrawBedStructure() { }
+    public static boolean known(Location at) { return BlockControllers.owned(at); }
     public static boolean bed(ImmutableBlockState state){return state!=null&&state.owner().value().id().asString().equals(ID);}
     public static boolean head(ImmutableBlockState state){return state.get(state.<String>getProperty("part")).equals("head");}
-    public static Direction facing(ImmutableBlockState state){return state.get(state.<Direction>getProperty("facing"));}
-    public static Location other(Location at,ImmutableBlockState state){var facing=facing(state);int sign=head(state)?-1:1;return at.clone().add(sign*facing.stepX(),0,sign*facing.stepZ());}
-    private static Pos key(Location at){return new Pos(at.getWorld().getUID(),at.getBlockX(),at.getBlockY(),at.getBlockZ());}
-    public static boolean editing(Location at){return EDITING.get().contains(key(at));}
-    public static AutoCloseable edit(Location first,Location second){var previous=EDITING.get();var next=new HashSet<>(previous);next.add(key(first));next.add(key(second));EDITING.set(next);return ()->{if(previous.isEmpty())EDITING.remove();else EDITING.set(previous);};}
+    public static Direction facing(ImmutableBlockState state) { return StructureNeighbors.facing(state); }
+    public static Location other(Location at, ImmutableBlockState state) {
+        return StructureNeighbors.offset(at, facing(state), head(state) ? -1 : 1);
+    }
+    public static boolean editing(Location at) { return EDITING.contains(at); }
+    public static AutoCloseable edit(Location first, Location second) { return EDITING.enter(first, second); }
     public static boolean pair(ImmutableBlockState first,ImmutableBlockState second){return bed(first)&&bed(second)&&head(first)!=head(second)&&facing(first)==facing(second);}
     public static ImmutableBlockState state(Location at){return known(at)?CraftEngineBlocks.getCustomBlockState(at.getBlock()):null;}
     public static boolean intact(Location at,ImmutableBlockState state){return bed(state)&&known(at)&&pair(state,state(other(at,state)));}

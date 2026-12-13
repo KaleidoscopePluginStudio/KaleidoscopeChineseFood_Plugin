@@ -3,10 +3,8 @@ package ict.minesunshineone.chinesefood.recipe;
 import net.kaleidoscope.lib.recipe.IngredientSelectors;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import java.nio.file.Path;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.Config;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
@@ -18,31 +16,14 @@ public final class ConditionalCraftingRecipes extends net.kaleidoscope.lib.recip
     private static final Key CORN = Key.of("c:crops/corn");
     private static final Key INPUT = Key.of(ChineseFoodIds.CORN_RISTRA);
 
-    private final Set<Key> pendingIds = new LinkedHashSet<>();
-    private volatile Set<Key> activeIds = Set.of();
-
     public ConditionalCraftingRecipes() {
         super(TYPE, "chinesefood conditional crafting");
-    }
-
-    public Set<Key> activeIds() {
-        return this.activeIds;
-    }
-
-    @Override
-    public void preProcess() {
-        this.pendingIds.clear();
-        super.preProcess();
     }
 
     @Override
     protected void parseSection(Pack pack, Path path, Key id, ConfigSection section) {
         if (!section.getString("factory", "").equals("corn_ristra_uncrafting")) {
-            int before = count();
             super.parseSection(pack, path, id, section);
-            if (count() > before) {
-                this.pendingIds.add(id);
-            }
             return;
         }
         if (!id.namespace().equals(TYPE.namespace())) {
@@ -64,23 +45,7 @@ public final class ConditionalCraftingRecipes extends net.kaleidoscope.lib.recip
                             "group", "",
                             "ingredients", List.of(INPUT.asString()),
                             "result", Map.of("id", result.asString(), "count", 6)));
-            int before = count();
             super.parseSection(pack, path, recipe, ConfigSection.of(section.path(), value));
-            if (count() > before) {
-                this.pendingIds.add(recipe);
-            }
         }
-    }
-
-    @Override
-    public void postProcess() {
-        this.activeIds = Set.copyOf(this.pendingIds);
-        super.postProcess();
-    }
-
-    @Override
-    public void close() {
-        this.activeIds = Set.of();
-        super.close();
     }
 }

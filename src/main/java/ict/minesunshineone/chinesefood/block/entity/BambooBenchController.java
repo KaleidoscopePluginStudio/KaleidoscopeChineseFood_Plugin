@@ -7,7 +7,8 @@ import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
 import net.momirealms.craftengine.core.world.*;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
-import org.bukkit.Bukkit;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructureNeighbors;
 import org.bukkit.Location;
 
 public final class BambooBenchController extends BlockEntityController {
@@ -34,17 +35,12 @@ public final class BambooBenchController extends BlockEntityController {
         }
         if (this.locked) return;
         refresh();
-        var chunks = new java.util.HashSet<Long>();
-        for (int[] delta : new int[][]{{-1,0},{1,0},{0,-1},{0,1}}) {
-            var target = new BlockPos(blockEntity.pos.x() + delta[0], blockEntity.pos.y(), blockEntity.pos.z() + delta[1]);
-            if (target.x() >> 4 == blockEntity.pos.x() >> 4 && target.z() >> 4 == blockEntity.pos.z() >> 4) continue;
-            if (chunks.add(ChunkPos.asLong(target.x() >> 4, target.z() >> 4))) subscribeChunkLoad(target, this::refresh);
-        }
+        StructureNeighbors.adjacentChunks(blockEntity.pos, target -> subscribeChunkLoad(target, this::refresh));
     }
     private void refresh() {
         if (this.locked || !blockEntity.isValid()) { retry = false; return; }
         var location = new Location((org.bukkit.World) blockEntity.world.world().platformWorld(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z());
-        if (!Bukkit.isOwnedByCurrentRegion(location)) { retry = true; return; }
+        if (!BlockControllers.owned(location)) { retry = true; return; }
         var next = behavior.connected(location, blockEntity.blockState);
         retry = next == null;
         if (next != null && next != blockEntity.blockState && CraftEngineBlocks.place(location, next, false)) {

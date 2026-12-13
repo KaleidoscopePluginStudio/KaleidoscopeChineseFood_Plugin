@@ -37,6 +37,7 @@ public final class ChineseFoodContracts {
         BowlStackContract.verify(projectDir.resolve("pack"));
         testGeometryRules();
         ChefTradeLegacyContract.verify();
+        ict.minesunshineone.chinesefood.block.StructureStateContracts.main(args);
         testPackContracts(projectDir);
         System.out.println("ChineseFoodContracts passed.");
     }
