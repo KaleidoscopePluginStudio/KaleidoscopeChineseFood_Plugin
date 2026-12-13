@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import ict.minesunshineone.chinesefood.block.entity.WallText;
+
 import io.papermc.paper.dialog.Dialog;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import io.papermc.paper.registry.data.dialog.ActionButton;
@@ -340,8 +342,9 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
                     .base(DialogBase.builder(Component.text(title))
                             .canCloseWithEscape(true)
                             .inputs(List.of(DialogInput.text("value", Component.text("最多 " + limit + " 个字符"))
-                                    .initial(text.substring(0, Math.min(text.length(), limit)))
-                                    .maxLength(limit)
+                                    .initial(WallText.limit(text, limit))
+                                    // Leave room for a surrogate pair in every slot; submit enforces the slot count.
+                                    .maxLength(limit * 2)
                                     .build()))
                             .build())
                     .type(DialogType.confirmation(

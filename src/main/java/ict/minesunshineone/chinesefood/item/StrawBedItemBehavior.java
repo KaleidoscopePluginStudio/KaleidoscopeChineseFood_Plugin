@@ -25,7 +25,7 @@ public final class StrawBedItemBehavior extends net.kaleidoscope.lib.block.Guard
         try(var scope=StrawBedStructure.edit(at,other)){return super.place(context);}
         catch(Rejected rejected){return InteractionResult.FAIL;}catch(RuntimeException error){throw error;}catch(Exception error){throw new IllegalStateException(error);}finally{active.remove();}
     }
-    @Override protected ImmutableBlockState updateBlockStateProperties(ImmutableBlockState state,Item item){var result=super.updateBlockStateProperties(state,item);return result.with(result.<String>getProperty("part"),"foot").with(result.<Boolean>getProperty("occupied"),false);}
+    @Override protected ImmutableBlockState updateBlockStateProperties(ImmutableBlockState state,Item item){var result=super.updateBlockStateProperties(state,item);return result.with(result.<String>getProperty("part"),"foot");}
     @Override protected boolean placeBlock(Location at,ImmutableBlockState foot,List<BlockState> revert){
         var context=active.get();if(context==null)throw new IllegalStateException("Bed placement context missing");var other=StrawBedStructure.other(at,foot);
         var actor=(org.bukkit.entity.Player)context.getPlayer().platformPlayer();

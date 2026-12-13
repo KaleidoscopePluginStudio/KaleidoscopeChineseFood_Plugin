@@ -1,11 +1,10 @@
 package ict.minesunshineone.chinesefood.block;
 
-import ict.minesunshineone.chinesefood.block.behavior.BowlStackBehavior;
-import ict.minesunshineone.chinesefood.block.behavior.PickleJarBehavior;
 import ict.minesunshineone.chinesefood.block.entity.BowlStackController;
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
 import ict.minesunshineone.chinesefood.block.entity.PickleJarController;
 import java.util.List;
+import net.kaleidoscope.lib.hud.BlockHudAccess;
 import net.kaleidoscope.lib.hud.BlockHudSnapshot;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -25,16 +24,18 @@ public final class ChineseFoodBlockHud {
     }
 
     public static BlockHudSnapshot provide(Player player, Block block, BlockFace face, Location hitLocation) {
-        Location at = block.getLocation();
-        PickleJarController pickleJar = PickleJarBehavior.controller(at);
+        BlockHudAccess access = BlockHudAccess.target(player, block);
+        var entity = access == null ? null : access.entity();
+        if (entity == null) return null;
+        PickleJarController pickleJar = entity.controller.get(PickleJarController.class, 0);
         if (pickleJar != null) {
             return providePickleJar(player, pickleJar);
         }
-        FreezerController freezer = FreezerStructure.controller(at);
+        FreezerController freezer = entity.controller.get(FreezerController.class, 0);
         if (freezer != null) {
             return provideFreezer(player, freezer);
         }
-        BowlStackController bowlStack = BowlStackBehavior.controller(at);
+        BowlStackController bowlStack = entity.controller.get(BowlStackController.class, 0);
         if (bowlStack != null) {
             return provideBowlStack(player, bowlStack);
         }

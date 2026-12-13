@@ -19,7 +19,7 @@ public final class StrawBedBehavior extends BukkitBlockBehavior implements Prior
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){
         var pos=context.getClickedPos().relative(context.getHorizontalDirection());var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
         if(!StrawBedStructure.known(at)||!at.getWorld().getWorldBorder().isInside(at)||!context.getLevel().getBlock(pos).canBeReplaced(context))return null;
-        return state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection()).with(state.<String>getProperty("part"),"foot").with(state.<Boolean>getProperty("occupied"),false);
+        return state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection()).with(state.<String>getProperty("part"),"foot");
     }
     @Override public Object updateShape(Object block,Object[] args){
         var state=BlockStateUtils.getNullableCustomBlockState(args[0]);if(!StrawBedStructure.bed(state))return args[0];
@@ -28,7 +28,7 @@ public final class StrawBedBehavior extends BukkitBlockBehavior implements Prior
         var pos=LocationUtils.fromBlockPos(args[updateShape$blockPos]);var at=new Location(LevelProxy.INSTANCE.getWorld(args[updateShape$level]),pos.x(),pos.y(),pos.z());
         if(!StrawBedStructure.known(at)||StrawBedStructure.editing(at))return args[0];
         var other=BlockStateUtils.getNullableCustomBlockState(args[updateShape$neighborState]);if(!StrawBedStructure.pair(state,other))return BlocksProxy.AIR$defaultState;
-        return state.with(state.<Boolean>getProperty("occupied"),other.get(other.<Boolean>getProperty("occupied"))).customBlockState().minecraftState();
+        return args[0];
     }
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
         if(context.getPlayer()==null)return InteractionResult.PASS;

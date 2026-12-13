@@ -57,7 +57,7 @@ public final class FreezerController extends BlockEntityController implements In
     private boolean removed, unloaded, suppressDrops, bodyDrops = true;
     private long dropPolicyRevision;
     public FreezerController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
-        super(entity); this.plugin = plugin; top = entity.blockState.get(entity.blockState.<Boolean>getProperty("top"), false);
+        super(entity); this.plugin = plugin; top = FreezerStructure.top(entity.blockState);
         progress = new FreezerProgress(top); stacks = new Item[progress.size()]; Arrays.setAll(stacks, ignored -> Item.empty());
         currentLevels = new int[stacks.length]; cachedLevels = new int[stacks.length];
         Arrays.fill(currentLevels, -1); Arrays.fill(cachedLevels, -1);
@@ -174,9 +174,11 @@ public final class FreezerController extends BlockEntityController implements In
     private void door(boolean value) {
         if (!owned()) return;
         var state = blockEntity.blockState;
-        String name = top ? "upper_open" : "lower_open";
-        if (state.get(state.<Boolean>getProperty(name), false) == value) return;
-        var next = state.with(state.<Boolean>getProperty(name), value);
+        boolean current = top ? FreezerStructure.upperOpen(state) : FreezerStructure.lowerOpen(state);
+        if (current == value) return;
+        var next = top
+                ? FreezerStructure.withDoorState(state, true, value, FreezerStructure.lowerOpen(state))
+                : FreezerStructure.withDoorState(state, false, false, value);
         if (!CraftEngineBlocks.place(location(), next, false)) throw new IllegalStateException("Cannot update freezer door");
         blockEntity.setBlockState(next); dirty();
         world().playSound(location(), value ? "kaleidoscope_chinesefood:freezer_open" : "kaleidoscope_chinesefood:freezer_close", .3f, 1);

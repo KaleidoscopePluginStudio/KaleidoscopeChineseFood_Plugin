@@ -35,385 +35,321 @@ blocks:
       appearances:
         '0':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 180
         '1':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 180
         '2':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 180
         '3':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 180
         '4':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 270
         '5':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 270
         '6':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 270
         '7':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 270
         '8':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 0
         '9':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 0
         '10':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 0
         '11':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 0
         '12':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 90
         '13':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_0
             yaw: 90
         '14':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 90
         '15':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_0
             yaw: 90
         '16':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 180
         '17':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 180
         '18':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 180
         '19':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 180
         '20':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 270
         '21':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 270
         '22':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 270
         '23':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 270
         '24':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 0
         '25':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 0
         '26':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 0
         '27':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 0
         '28':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 90
         '29':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_1
             yaw: 90
         '30':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 90
         '31':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_1
             yaw: 90
         '32':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 180
         '33':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 180
         '34':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 180
         '35':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 180
         '36':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 270
         '37':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 270
         '38':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 270
         '39':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 270
         '40':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 0
         '41':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 0
         '42':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 0
         '43':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 0
         '44':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 90
         '45':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_2
             yaw: 90
         '46':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 90
         '47':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_2
             yaw: 90
         '48':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 180
         '49':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 180
         '50':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 180
         '51':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 180
         '52':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 270
         '53':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 270
         '54':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 270
         '55':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 270
         '56':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 0
         '57':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 0
         '58':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 0
         '59':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 0
         '60':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 90
         '61':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/ceramic_3
             yaw: 90
         '62':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 90
         '63':
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/bowl_stack/wood_3
             yaw: 90

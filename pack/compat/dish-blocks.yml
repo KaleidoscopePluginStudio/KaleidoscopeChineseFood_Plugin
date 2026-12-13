@@ -45,121 +45,101 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/four_joy_meatballs/4
             yaw: 90
@@ -268,145 +248,121 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/4
             yaw: 90
         bites=5,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/5
             yaw: 270
         bites=5,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/5
             yaw: 180
         bites=5,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/5
             yaw: 0
         bites=5,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/stuffed_eggplant/5
             yaw: 90
@@ -523,73 +479,61 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/steamed_rice_rolls/2
             yaw: 90
@@ -682,97 +626,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/red_rice_roll/3
             yaw: 90
@@ -873,97 +801,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_tofu_soup/3
             yaw: 90
@@ -1064,121 +976,101 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_fish/4
             yaw: 90
@@ -1287,121 +1179,101 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/3
             yaw: 90
         bites=4,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/4
             yaw: 270
         bites=4,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/4
             yaw: 180
         bites=4,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/4
             yaw: 0
         bites=4,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/sichuan_boiled_pork_slices/4
             yaw: 90
@@ -1516,97 +1388,81 @@ blocks:
       appearances:
         bites=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/0
             yaw: 270
         bites=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/0
             yaw: 180
         bites=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/0
             yaw: 0
         bites=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/0
             yaw: 90
         bites=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/1
             yaw: 270
         bites=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/1
             yaw: 180
         bites=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/1
             yaw: 0
         bites=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/1
             yaw: 90
         bites=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/2
             yaw: 270
         bites=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/2
             yaw: 180
         bites=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/2
             yaw: 0
         bites=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/2
             yaw: 90
         bites=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/3
             yaw: 270
         bites=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/3
             yaw: 180
         bites=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/3
             yaw: 0
         bites=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/dish/yellow_croaker_soup/3
             yaw: 90

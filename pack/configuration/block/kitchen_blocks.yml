@@ -25,22 +25,30 @@ blocks:
           default: false
       appearances:
         '0':
-          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/corn_ristra/body
         '1':
-          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/corn_ristra/body_sheared
         '2':
-          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/corn_ristra/head
         '3':
-          state: minecraft:tripwire[attached=false,disarmed=false,east=false,north=false,powered=false,south=false,west=false]
+          auto_state:
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/corn_ristra/head_sheared
@@ -93,7 +101,7 @@ blocks:
         count=1,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
@@ -101,7 +109,7 @@ blocks:
         count=1,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
@@ -109,7 +117,7 @@ blocks:
         count=1,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
@@ -117,7 +125,7 @@ blocks:
         count=1,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
@@ -125,7 +133,7 @@ blocks:
         count=2,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
@@ -133,7 +141,7 @@ blocks:
         count=2,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
@@ -141,7 +149,7 @@ blocks:
         count=2,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
@@ -149,7 +157,7 @@ blocks:
         count=2,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
@@ -157,7 +165,7 @@ blocks:
         count=3,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
@@ -165,7 +173,7 @@ blocks:
         count=3,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
@@ -173,7 +181,7 @@ blocks:
         count=3,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
@@ -181,7 +189,7 @@ blocks:
         count=3,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
@@ -189,7 +197,7 @@ blocks:
         count=4,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
@@ -197,7 +205,7 @@ blocks:
         count=4,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
@@ -205,7 +213,7 @@ blocks:
         count=4,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
@@ -213,7 +221,7 @@ blocks:
         count=4,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
@@ -221,7 +229,7 @@ blocks:
         count=5,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
@@ -229,7 +237,7 @@ blocks:
         count=5,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
@@ -237,7 +245,7 @@ blocks:
         count=5,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
@@ -245,7 +253,7 @@ blocks:
         count=5,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
@@ -382,7 +390,7 @@ blocks:
         count=1,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
@@ -390,7 +398,7 @@ blocks:
         count=1,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
@@ -398,7 +406,7 @@ blocks:
         count=1,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
@@ -406,7 +414,7 @@ blocks:
         count=1,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
@@ -414,7 +422,7 @@ blocks:
         count=2,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
@@ -422,7 +430,7 @@ blocks:
         count=2,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
@@ -430,7 +438,7 @@ blocks:
         count=2,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
@@ -438,7 +446,7 @@ blocks:
         count=2,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
@@ -446,7 +454,7 @@ blocks:
         count=3,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
@@ -454,7 +462,7 @@ blocks:
         count=3,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
@@ -462,7 +470,7 @@ blocks:
         count=3,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
@@ -470,7 +478,7 @@ blocks:
         count=3,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
@@ -478,7 +486,7 @@ blocks:
         count=4,facing=north:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
@@ -486,7 +494,7 @@ blocks:
         count=4,facing=east:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
@@ -494,7 +502,7 @@ blocks:
         count=4,facing=south:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
@@ -502,7 +510,7 @@ blocks:
         count=4,facing=west:
           auto_state:
             type: sapling
-            id: kaleidoscope_chinesefood/candied_skewer
+            id: kaleidoscope/hidden_sapling_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4

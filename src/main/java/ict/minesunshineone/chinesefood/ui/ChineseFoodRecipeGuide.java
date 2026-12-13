@@ -56,37 +56,41 @@ public final class ChineseFoodRecipeGuide {
                         "腌菜缸",
                         ChineseFoodIds.PICKLE_JAR,
                         List.of("四槽泡菜发酵工艺", "每槽固定放入 4 件原料，潜行合盖开始发酵"),
-                        () -> pickleEntries(pickles)),
+                        RecipeHub.indexed(() -> pickles == null ? null : pickles.recipes(),
+                                () -> pickleEntries(pickles))),
                 RecipeHub.Station.of(
                         STATION_FREEZER,
                         "冰箱冷藏 / 冷冻",
                         ChineseFoodIds.FREEZER,
                         List.of("上层冷藏室与下层冷冻室", "整组转换，耗时随堆叠数每多 1 件增加 0.5 秒"),
-                        () -> freezerEntries(freezers)),
+                        RecipeHub.indexed(() -> freezers == null ? null : freezers.recipes(),
+                                () -> freezerEntries(freezers))),
                 RecipeHub.Station.of(
                         STATION_MOONCAKE_MOLD,
                         "月饼模具",
                         MooncakeMold.MOLD,
                         List.of("主副手双手交互成型", "不消耗月饼模具，消耗带馅面团产出生月饼"),
-                        ChineseFoodRecipeGuide::mooncakeMoldEntries),
+                        RecipeHub.indexed(ChineseFoodRecipeGuide::mooncakeMoldEntries)),
                 RecipeHub.Station.of(
                         STATION_SUGAR_SYRUP,
                         "糖浆汤锅蘸取",
                         ChineseFoodIds.CANDIED_GOLDEN_APPLE_SKEWER,
                         List.of("汤锅加水熬煮 1–9 份糖制成热糖浆", "手持金苹果串右键蘸取，1 份糖可蘸取 1 串"),
-                        ChineseFoodRecipeGuide::sugarSyrupEntries),
+                        RecipeHub.indexed(ChineseFoodRecipeGuide::sugarSyrupEntries)),
                 RecipeHub.Station.of(
                         STATION_CHEF_TRADES,
                         "厨师村民交易",
                         "minecraft:emerald",
                         List.of("厨师职业 Lv.1 – Lv.5 全部交易清单", "含农作物收购、菜谱书与随机附魔厨具"),
-                        () -> chefTradeEntries(chefTrades)),
+                        RecipeHub.indexed(() -> chefTrades == null ? null : chefTrades.snapshot(),
+                                () -> chefTradeEntries(chefTrades))),
                 RecipeHub.Station.of(
                         STATION_SPECIAL_CRAFTING,
                         "盖饭与条件合成",
                         ChineseFoodIds.TWICE_COOKED_PORK_RICE,
                         List.of("盖饭合成（继承菜品最高品质）", "以及随外部玉米标签动态激活的玉米串合成与拆解"),
-                        () -> specialCraftingEntries(conditionalCrafting))
+                        RecipeHub.indexed(() -> conditionalCrafting == null ? null : conditionalCrafting.activeIds(),
+                                () -> specialCraftingEntries(conditionalCrafting)))
         );
     }
 

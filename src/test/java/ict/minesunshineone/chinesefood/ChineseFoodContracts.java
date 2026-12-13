@@ -3,10 +3,12 @@ package ict.minesunshineone.chinesefood;
 import ict.minesunshineone.chinesefood.block.BambooBenchRules;
 import ict.minesunshineone.chinesefood.block.BambooEggRules;
 import ict.minesunshineone.chinesefood.block.BambooTableRules;
+import ict.minesunshineone.chinesefood.block.FreezerStructure;
 import ict.minesunshineone.chinesefood.block.FuRules;
 import ict.minesunshineone.chinesefood.block.SaltRules;
 import ict.minesunshineone.chinesefood.block.entity.BowlPullClock;
 import ict.minesunshineone.chinesefood.block.entity.PickleContents;
+import ict.minesunshineone.chinesefood.block.entity.WallText;
 import ict.minesunshineone.chinesefood.compat.ChefTradeLegacyContract;
 import ict.minesunshineone.chinesefood.recipe.FreezerProgress;
 import java.io.IOException;
@@ -25,6 +27,7 @@ public final class ChineseFoodContracts {
 
     public static void main(String[] args) throws Exception {
         Path projectDir = Path.of(System.getProperty("chinesefood.projectDir", ".")).toAbsolutePath().normalize();
+        testWallText();
         testFreezerProgress();
         testPickleContents();
         testBowlPullClock();
@@ -32,6 +35,19 @@ public final class ChineseFoodContracts {
         ChefTradeLegacyContract.verify();
         testPackContracts(projectDir);
         System.out.println("ChineseFoodContracts passed.");
+    }
+
+    private static void testWallText() {
+        for (int slots : new int[] {4, 7, 8, 12, 13}) {
+            String full = "𠮷".repeat(slots);
+            check(WallText.limit(full + "春", slots).equals(full), "supplementary glyphs fill every slot");
+            String mixed = "春".repeat(slots - 1) + "🌸";
+            check(WallText.limit(mixed + "福", slots).equals(mixed), "surrogate pair at boundary");
+        }
+        check(java.util.Arrays.equals(WallText.verticalSlots("𠮷 春🌸福", 4),
+                new int[]{0x20BB7, ' ', '春', 0x1F338}), "one label per code point; spaces retain their slot");
+        check(WallText.limit("\uD800春\r\n\uDC00福\uD800", 2).equals("春福"), "discard broken pairs and line breaks");
+        check(WallText.limit("", 7).isEmpty(), "clear text");
     }
 
     private static void testFreezerProgress() {
@@ -56,6 +72,22 @@ public final class ChineseFoodContracts {
         top.restore(5, 10, 20);
         check(top.progress(5) == 10 && top.total(5) == 20, "restore sets values");
         checkThrows(() -> top.restore(5, -1, 10), "negative restore rejected");
+
+        // Door state folding invariants (6 reachable values)
+        check(FreezerStructure.doorState(false, false, false).equals(FreezerStructure.DOWN), "bottom closed");
+        check(FreezerStructure.doorState(false, true, false).equals(FreezerStructure.DOWN), "bottom ignores upper_open");
+        check(FreezerStructure.doorState(false, false, true).equals(FreezerStructure.DOWN_OPEN), "bottom open");
+        check(FreezerStructure.doorState(false, true, true).equals(FreezerStructure.DOWN_OPEN), "bottom open ignores upper_open");
+        for (boolean upper : new boolean[] {false, true}) {
+            for (boolean lower : new boolean[] {false, true}) {
+                String ds = FreezerStructure.doorState(true, upper, lower);
+                check(FreezerStructure.isTop(ds), "top state isTop: " + ds);
+                check(FreezerStructure.isUpperOpen(ds) == upper, "top upperOpen round-trip: " + ds);
+                check(FreezerStructure.isLowerOpen(ds) == lower, "top lowerOpen round-trip: " + ds);
+            }
+        }
+        check(!FreezerStructure.isTop(FreezerStructure.DOWN) && !FreezerStructure.isLowerOpen(FreezerStructure.DOWN), "down flags");
+        check(!FreezerStructure.isTop(FreezerStructure.DOWN_OPEN) && FreezerStructure.isLowerOpen(FreezerStructure.DOWN_OPEN), "down_open flags");
     }
 
     private static void testPickleContents() {
@@ -155,6 +187,26 @@ public final class ChineseFoodContracts {
         }
         String eggplant = Files.readString(packDir.resolve("configuration/crop/eggplant.yml"), StandardCharsets.UTF_8);
         check(eggplant.contains("id: kaleidoscope/hidden_plant_dry"), "eggplant.yml must use shared plant dry ID");
+        // Option 1 state & visual pool slimming contracts
+        for (String rel : List.of("compat/kitchen-blocks.yml", "configuration/block/kitchen_blocks.yml")) {
+            String yml = Files.readString(packDir.resolve(rel), StandardCharsets.UTF_8);
+            check(!yml.contains("kaleidoscope_chinesefood/candied_skewer"), rel + " must share kaleidoscope/hidden_sapling_dry");
+            check(yml.contains("id: kaleidoscope/hidden_sapling_dry"), rel + " must reference kaleidoscope/hidden_sapling_dry");
+            check(!yml.contains("minecraft:tripwire["), rel + " must not use fixed higher_tripwire override");
+            check(yml.contains("id: kaleidoscope/hidden_plant_dry"), rel + " corn_ristra must share kaleidoscope/hidden_plant_dry");
+        }
+        String freezerYml = Files.readString(packDir.resolve("configuration/appliance/freezer.yml"), StandardCharsets.UTF_8);
+        check(freezerYml.contains("door_state:") && !freezerYml.contains("upper_open") && !freezerYml.contains("lower_open"),
+                "freezer.yml must fold door properties into door_state(6)");
+        String benchYml = Files.readString(packDir.resolve("configuration/furniture/bamboo_bench.yml"), StandardCharsets.UTF_8);
+        check(!benchYml.contains("locked"), "bamboo_bench.yml must keep locked in BE");
+        String pickleYml = Files.readString(packDir.resolve("configuration/appliance/pickle_jar.yml"), StandardCharsets.UTF_8);
+        check(!pickleYml.contains("fermenting") && !pickleYml.contains("done:"), "pickle_jar.yml must keep fermenting/done in BE");
+        String strawBedYml = Files.readString(packDir.resolve("configuration/furniture/straw_bed.yml"), StandardCharsets.UTF_8);
+        int strawVariants = strawBedYml.indexOf("      variants:");
+        check(strawVariants >= 0 && !strawBedYml.contains("        occupied:")
+                && !strawBedYml.substring(strawVariants).contains("occupied="),
+                "straw_bed.yml must not declare occupied property or variants");
         // BS-P1-6: No kaleidoscope_twilight/lang JSON collision + YAML lang + retired list + optimized font.ttf
         check(!Files.exists(packDir.resolve("resourcepack/assets/kaleidoscope_twilight/lang")),
                 "kaleidoscope_twilight/lang JSON dir must be removed");

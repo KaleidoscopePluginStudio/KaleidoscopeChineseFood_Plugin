@@ -7,7 +7,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.DirectionUtils;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
@@ -94,33 +93,16 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
             StrawBedStructure.consume(head);
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        if (headState.get(headState.<Boolean>getProperty("occupied"))) {
-            boolean live = this.occupiedBeds.containsKey(key(head));
-            if (!live) {
-                for (Entity entity : head.getWorld().getNearbyEntities(new BoundingBox(
-                        head.getBlockX() + 0.01, head.getY(), head.getBlockZ() + 0.01,
-                        head.getBlockX() + 0.99, head.getY() + 1.0, head.getBlockZ() + 0.99))) {
-                    if (entity instanceof Player other && Bukkit.isOwnedByCurrentRegion(other)
-                            && other.isSleeping() && other.getBedLocation().getBlock().equals(head.getBlock())) {
-                        live = true;
-                        break;
-                    }
-                }
-            }
-            if (live) {
-                player.sendActionBar(Component.translatable("block.minecraft.bed.occupied"));
-                return InteractionResult.SUCCESS_AND_CANCEL;
-            }
-            occupied(head, false);
+        if (isOccupied(head)) {
+            player.sendActionBar(Component.translatable("block.minecraft.bed.occupied"));
+            return InteractionResult.SUCCESS_AND_CANCEL;
         }
         Session session = new Session(player.getUniqueId(), head.clone(), StrawBedStructure.facing(headState), player.getLocation());
         this.pending.set(session);
         try {
             Object result = this.nativeBed.sleep(rawPlayer, session.facing(), level, pos, rule);
             if (!this.nativeBed.succeeded(result)) {
-                if (forget(session.player()) != null) {
-                    occupied(head, false);
-                }
+                forget(session.player());
                 Component message = this.nativeBed.message(result);
                 if (message != null) {
                     player.sendActionBar(message);
@@ -132,21 +114,26 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         return InteractionResult.SUCCESS_AND_CANCEL;
     }
 
-    private static void occupied(Location at, boolean occupied) {
-        ImmutableBlockState state = StrawBedStructure.state(at);
-        if (!StrawBedStructure.intact(at, state)) {
-            return;
+    private boolean isOccupied(Location head) {
+        Pos headKey = key(head);
+        Session existing = this.occupiedBeds.get(headKey);
+        if (existing != null) {
+            Player sleeper = Bukkit.getPlayer(existing.player());
+            if (sleeper != null && sleeper.isOnline() && sleeper.isSleeping()) {
+                return true;
+            }
+            this.active.remove(existing.player(), existing);
+            this.occupiedBeds.remove(headKey, existing);
         }
-        Location other = StrawBedStructure.other(at, state);
-        ImmutableBlockState paired = StrawBedStructure.state(other);
-        try (AutoCloseable scope = StrawBedStructure.edit(at, other)) {
-            CraftEngineBlocks.place(at, state.with(state.<Boolean>getProperty("occupied"), occupied), false);
-            CraftEngineBlocks.place(other, paired.with(paired.<Boolean>getProperty("occupied"), occupied), false);
-        } catch (RuntimeException error) {
-            throw error;
-        } catch (Exception error) {
-            throw new IllegalStateException(error);
+        for (Entity entity : head.getWorld().getNearbyEntities(new BoundingBox(
+                head.getBlockX() + 0.01, head.getY(), head.getBlockZ() + 0.01,
+                head.getBlockX() + 0.99, head.getY() + 1.0, head.getBlockZ() + 0.99))) {
+            if (entity instanceof Player other && Bukkit.isOwnedByCurrentRegion(other)
+                    && other.isSleeping() && other.getBedLocation().getBlock().equals(head.getBlock())) {
+                return true;
+            }
         }
+        return false;
     }
 
     public Boolean start(Object raw, Object pos) {
@@ -167,23 +154,21 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         }
         ImmutableBlockState state = StrawBedStructure.state(session.head());
         if (!StrawBedStructure.intact(session.head(), state)
-                || state.get(state.<Boolean>getProperty("occupied"))
+                || isOccupied(session.head())
                 || !allowed(actor, StrawBedStructure.other(session.head(), state))) {
             return false;
         }
+        Pos headKey = key(session.head());
+        if (this.occupiedBeds.putIfAbsent(headKey, session) != null) {
+            return false;
+        }
         try {
-            occupied(session.head(), true);
             this.nativeBed.begin(raw, pos);
         } catch (RuntimeException | Error failure) {
-            try {
-                occupied(session.head(), false);
-            } catch (RuntimeException | Error rollback) {
-                failure.addSuppressed(rollback);
-            }
+            this.occupiedBeds.remove(headKey, session);
             throw failure;
         }
         this.active.put(session.player(), session);
-        this.occupiedBeds.put(key(session.head()), session);
         return true;
     }
 
@@ -211,12 +196,12 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         return value;
     }
 
-    private static boolean present(Session value) {
+    private boolean present(Session value) {
         ImmutableBlockState state = StrawBedStructure.state(value.head());
         return StrawBedStructure.intact(value.head(), state)
                 && StrawBedStructure.head(state)
                 && StrawBedStructure.facing(state) == value.facing()
-                && state.get(state.<Boolean>getProperty("occupied"));
+                && this.occupiedBeds.get(key(value.head())) == value;
     }
 
     public Boolean valid(Object raw) {
@@ -252,7 +237,6 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         }
         if (!actor.isSleeping()) {
             forget(id);
-            occupied(session.head(), false);
             return;
         }
         ImmutableBlockState state = StrawBedStructure.state(session.head());
@@ -260,7 +244,7 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         Object headPos = LocationUtils.toBlockPos(new BlockPos(
                 session.head().getBlockX(), session.head().getBlockY(), session.head().getBlockZ()));
         if (!StrawBedStructure.intact(session.head(), state)
-                || !state.get(state.<Boolean>getProperty("occupied"))
+                || this.occupiedBeds.get(key(session.head())) != session
                 || StrawBedStructure.facing(state) != session.facing()
                 || !this.nativeBed.canSleep(this.nativeBed.rule(level, headPos), level)) {
             this.nativeBed.wake(raw);
@@ -284,8 +268,7 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         ImmutableBlockState state = StrawBedStructure.state(session.head());
         if (StrawBedStructure.intact(session.head(), state)
                 && StrawBedStructure.head(state)
-                && StrawBedStructure.facing(state) == session.facing()
-                && state.get(state.<Boolean>getProperty("occupied"))) {
+                && StrawBedStructure.facing(state) == session.facing()) {
             StrawBedStructure.consume(session.head());
             this.nativeBed.incrementSleepStat(event.getPlayer());
         }
@@ -293,10 +276,7 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void quit(PlayerQuitEvent event) {
-        Session session = forget(event.getPlayer().getUniqueId());
-        if (session != null) {
-            occupied(session.head(), false);
-        }
+        forget(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

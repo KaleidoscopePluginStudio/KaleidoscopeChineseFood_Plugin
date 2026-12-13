@@ -130,8 +130,13 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     }
 
     @Override
+    protected java.util.List<String> requiredBlockPaths() {
+        return java.util.List.of("four_joy_meatballs", "dianhong_tea", "freezer", "pickle_jar", "couplet");
+    }
+
+    @Override
     protected int requiredLibApiLevel() {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -221,6 +226,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         CompatBridge compat = CompatBridge.get();
         manage(compat.createChefMetadata());
         super.onEnable();
+        if (!isEnabled()) return;
 
         InstantSmeltingPolicy.instance().registerBlockBudgetOverride(this, this::isEnabled);
         LegacyMigrationRegistry.instance().register(this, KitchenEffectMigration.LEGACY, KitchenEffectMigration::migrate);

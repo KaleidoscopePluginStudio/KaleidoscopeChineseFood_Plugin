@@ -1,3 +1,4 @@
+# Older clients have incompatible brown-bed rendering. Reserve otherwise inactive half-height carriers instead.
 block_state_mappings:
   $$>=26.3:
     minecraft:straw_bed[facing=north,part=foot,occupied=true]: minecraft:straw_bed[facing=north,part=foot,occupied=false]
@@ -9,14 +10,14 @@ block_state_mappings:
     minecraft:straw_bed[facing=west,part=head,occupied=true]: minecraft:straw_bed[facing=west,part=head,occupied=false]
     minecraft:straw_bed[facing=east,part=head,occupied=true]: minecraft:straw_bed[facing=east,part=head,occupied=false]
   $$<26.3:
-    minecraft:brown_bed[facing=north,part=foot,occupied=true]: minecraft:brown_bed[facing=north,part=foot,occupied=false]
-    minecraft:brown_bed[facing=south,part=foot,occupied=true]: minecraft:brown_bed[facing=south,part=foot,occupied=false]
-    minecraft:brown_bed[facing=west,part=foot,occupied=true]: minecraft:brown_bed[facing=west,part=foot,occupied=false]
-    minecraft:brown_bed[facing=east,part=foot,occupied=true]: minecraft:brown_bed[facing=east,part=foot,occupied=false]
-    minecraft:brown_bed[facing=north,part=head,occupied=true]: minecraft:brown_bed[facing=north,part=head,occupied=false]
-    minecraft:brown_bed[facing=south,part=head,occupied=true]: minecraft:brown_bed[facing=south,part=head,occupied=false]
-    minecraft:brown_bed[facing=west,part=head,occupied=true]: minecraft:brown_bed[facing=west,part=head,occupied=false]
-    minecraft:brown_bed[facing=east,part=head,occupied=true]: minecraft:brown_bed[facing=east,part=head,occupied=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
+    minecraft:calibrated_sculk_sensor[facing=north,power=9,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
 blocks:
   kaleidoscope_chinesefood:straw_bed:
     settings:
@@ -52,98 +53,79 @@ blocks:
             - foot
             - head
           default: foot
-        occupied:
-          type: boolean
-          default: false
       appearances:
         facing=north,part=foot:
           state:
             $$>=26.3: minecraft:straw_bed[facing=north,part=foot,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=north,part=foot,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 180
         facing=south,part=foot:
           state:
             $$>=26.3: minecraft:straw_bed[facing=south,part=foot,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=south,part=foot,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 0
         facing=west,part=foot:
           state:
             $$>=26.3: minecraft:straw_bed[facing=west,part=foot,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=west,part=foot,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 90
         facing=east,part=foot:
           state:
             $$>=26.3: minecraft:straw_bed[facing=east,part=foot,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=east,part=foot,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed
             y: 270
         facing=north,part=head:
           state:
             $$>=26.3: minecraft:straw_bed[facing=north,part=head,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=north,part=head,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 180
         facing=south,part=head:
           state:
             $$>=26.3: minecraft:straw_bed[facing=south,part=head,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=south,part=head,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 0
         facing=west,part=head:
           state:
             $$>=26.3: minecraft:straw_bed[facing=west,part=head,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=west,part=head,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 90
         facing=east,part=head:
           state:
             $$>=26.3: minecraft:straw_bed[facing=east,part=head,occupied=true]
-            $$<26.3: minecraft:brown_bed[facing=east,part=head,occupied=true]
+            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=9,sculk_sensor_phase=inactive,waterlogged=false]
           model:
             path: kaleidoscope_chinesefood:block/straw_bed_head
             y: 270
       variants:
-        facing=north,occupied=false,part=foot:
+        facing=north,part=foot:
           appearance: facing=north,part=foot
-        facing=south,occupied=false,part=foot:
+        facing=south,part=foot:
           appearance: facing=south,part=foot
-        facing=west,occupied=false,part=foot:
+        facing=west,part=foot:
           appearance: facing=west,part=foot
-        facing=east,occupied=false,part=foot:
+        facing=east,part=foot:
           appearance: facing=east,part=foot
-        facing=north,occupied=true,part=foot:
-          appearance: facing=north,part=foot
-        facing=south,occupied=true,part=foot:
-          appearance: facing=south,part=foot
-        facing=west,occupied=true,part=foot:
-          appearance: facing=west,part=foot
-        facing=east,occupied=true,part=foot:
-          appearance: facing=east,part=foot
-        facing=north,occupied=false,part=head:
+        facing=north,part=head:
           appearance: facing=north,part=head
-        facing=south,occupied=false,part=head:
+        facing=south,part=head:
           appearance: facing=south,part=head
-        facing=west,occupied=false,part=head:
+        facing=west,part=head:
           appearance: facing=west,part=head
-        facing=east,occupied=false,part=head:
-          appearance: facing=east,part=head
-        facing=north,occupied=true,part=head:
-          appearance: facing=north,part=head
-        facing=south,occupied=true,part=head:
-          appearance: facing=south,part=head
-        facing=west,occupied=true,part=head:
-          appearance: facing=west,part=head
-        facing=east,occupied=true,part=head:
+        facing=east,part=head:
           appearance: facing=east,part=head
     loot:
       pools:

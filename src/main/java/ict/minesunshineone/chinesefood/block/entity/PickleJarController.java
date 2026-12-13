@@ -39,7 +39,7 @@ public final class PickleJarController extends BlockEntityController {
     private long recipeRevision = -1;
     private long suppressRevision;
     private boolean dirty = true, recipeDirty = true, removed, unloaded, suppressDrops;
-    private boolean open, fermenting;
+    private boolean open, fermenting, done;
     private boolean outputUnavailable;
     public PickleJarController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
         super(entity); this.plugin = plugin;
@@ -57,12 +57,11 @@ public final class PickleJarController extends BlockEntityController {
     private void syncStateFlags(ImmutableBlockState state) {
         if (state == null || state.isEmpty()) return;
         this.open = flag(state, "open");
-        this.fermenting = flag(state, "fermenting");
     }
     private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
     public boolean open() { return this.open; }
     public boolean fermenting() { return this.fermenting; }
-    public boolean done() { return flag(blockEntity.blockState, "done"); }
+    public boolean done() { return this.done; }
     public int progress() { return this.progress; }
     public int maximum() { return this.maximum; }
     public List<ItemStack> snapshotItems() {
@@ -79,13 +78,14 @@ public final class PickleJarController extends BlockEntityController {
     private void inventoryChanged() { changed(); if (!this.open && !this.fermenting) start(); }
     private void flags(boolean open, boolean fermenting, boolean done) {
         var old = blockEntity.blockState;
-        var next = old.with(old.<Boolean>getProperty("open"), open).with(old.<Boolean>getProperty("fermenting"), fermenting).with(old.<Boolean>getProperty("done"), done);
+        var next = old.with(old.<Boolean>getProperty("open"), open);
         if (next != old) {
             if (!CraftEngineBlocks.place(location(), next, false)) throw new IllegalStateException("Could not update pickle jar block state");
             blockEntity.setBlockState(next);
         }
         this.open = open;
         this.fermenting = fermenting;
+        this.done = done;
         changed();
     }
     private PickleJarRecipe recipe() {
@@ -233,6 +233,7 @@ public final class PickleJarController extends BlockEntityController {
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("progress", progress); data.putInt("maximum", maximum);
+        data.putBoolean("fermenting", this.fermenting); data.putBoolean("done", this.done);
         for (int slot = 0; slot < 4; slot++) if (!stacks[slot].isEmpty()) data.putString("slot_" + slot, net.kaleidoscope.lib.item.Items.encodeBytes(stacks[slot]));
         tag.put(ChineseFoodIds.PICKLE_JAR, data);
     }
@@ -241,6 +242,10 @@ public final class PickleJarController extends BlockEntityController {
         if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported pickle jar inventory version");
         int loadedMaximum = data.getInt("maximum", 0), loadedProgress = data.getInt("progress", 0);
         if (loadedMaximum < 0 || loadedMaximum > 53_568_000 || loadedProgress < 0 || loadedProgress > loadedMaximum) throw new IllegalArgumentException("Invalid saved pickle jar progress");
+        boolean loadedFermenting = data.getBoolean("fermenting", false);
+        boolean loadedDone = data.getBoolean("done", false);
+        if (!loadedFermenting && !loadedDone && loadedMaximum > 0) loadedFermenting = true;
+        if (loadedFermenting && loadedDone) loadedDone = false;
         ItemStack[] prepared = new ItemStack[4];
         for (int slot = 0; slot < 4; slot++) {
             String value = data.getString("slot_" + slot, "");
@@ -248,6 +253,7 @@ public final class PickleJarController extends BlockEntityController {
             if (prepared[slot].getAmount() < 0 || prepared[slot].getAmount() > Math.min(4, prepared[slot].getMaxStackSize())) throw new IllegalArgumentException("Invalid pickle jar stack size");
         }
         System.arraycopy(prepared, 0, stacks, 0, 4); maximum = loadedMaximum; progress = loadedProgress;
+        this.fermenting = loadedFermenting; this.done = loadedDone;
     }
     private final class JarInventory implements BukkitContainer, WorldlyContainer, InventoryHolder {
         private boolean usable(int slot) { return slot >= 0 && slot < 4 && owned() && !fermenting(); }

@@ -9,11 +9,31 @@ import java.util.*;
 
 /** The two halves share X/Z and therefore always belong to the same Folia chunk/region. */
 public final class FreezerStructure {
+    public static final String DOOR_STATE = "door_state";
+    public static final String DOWN = "down";
+    public static final String DOWN_OPEN = "down_open";
+    public static final String UP = "up";
+    public static final String UP_OPEN = "up_open";
+    public static final String UP_DOWN_OPEN = "up_down_open";
+    public static final String UP_BOTH_OPEN = "up_both_open";
     private record Pair(UUID world, int x, int y, int z) { }
     private static final ThreadLocal<Set<Pair>> PLACING = ThreadLocal.withInitial(HashSet::new), REMOVING = ThreadLocal.withInitial(HashSet::new);
     private FreezerStructure() { }
     private static Pair key(Location location, boolean top) { return new Pair(location.getWorld().getUID(), location.getBlockX(), location.getBlockY() - (top ? 1 : 0), location.getBlockZ()); }
-    public static boolean top(ImmutableBlockState state) { return state.get(state.<Boolean>getProperty("top"), false); }
+    public static String doorState(ImmutableBlockState state) { return state.get(state.<String>getProperty(DOOR_STATE), DOWN); }
+    public static boolean isTop(String doorState) { return !DOWN.equals(doorState) && !DOWN_OPEN.equals(doorState); }
+    public static boolean isUpperOpen(String doorState) { return UP_OPEN.equals(doorState) || UP_BOTH_OPEN.equals(doorState); }
+    public static boolean isLowerOpen(String doorState) { return DOWN_OPEN.equals(doorState) || UP_DOWN_OPEN.equals(doorState) || UP_BOTH_OPEN.equals(doorState); }
+    public static String doorState(boolean top, boolean upperOpen, boolean lowerOpen) {
+        if (!top) return lowerOpen ? DOWN_OPEN : DOWN;
+        return upperOpen ? (lowerOpen ? UP_BOTH_OPEN : UP_OPEN) : (lowerOpen ? UP_DOWN_OPEN : UP);
+    }
+    public static ImmutableBlockState withDoorState(ImmutableBlockState state, boolean top, boolean upperOpen, boolean lowerOpen) {
+        return state.with(state.<String>getProperty(DOOR_STATE), doorState(top, upperOpen, lowerOpen));
+    }
+    public static boolean top(ImmutableBlockState state) { return isTop(doorState(state)); }
+    public static boolean upperOpen(ImmutableBlockState state) { return isUpperOpen(doorState(state)); }
+    public static boolean lowerOpen(ImmutableBlockState state) { return isLowerOpen(doorState(state)); }
     public static boolean freezer(ImmutableBlockState state) { return state != null && state.behavior().getFirst(ict.minesunshineone.chinesefood.block.behavior.FreezerBehavior.class) != null; }
     public static boolean samePair(ImmutableBlockState first, ImmutableBlockState second) { return freezer(first) && freezer(second) && first.owner() == second.owner() && top(first) != top(second); }
     public static AutoCloseable placement(Location lower) {

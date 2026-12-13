@@ -41,97 +41,81 @@ blocks:
       appearances:
         stack_count=0,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/0
             yaw: 180
         stack_count=0,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/0
             yaw: 270
         stack_count=0,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/0
             yaw: 0
         stack_count=0,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/0
             yaw: 90
         stack_count=1,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/1
             yaw: 180
         stack_count=1,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/1
             yaw: 270
         stack_count=1,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/1
             yaw: 0
         stack_count=1,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/1
             yaw: 90
         stack_count=2,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/2
             yaw: 180
         stack_count=2,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/2
             yaw: 270
         stack_count=2,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/2
             yaw: 0
         stack_count=2,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/2
             yaw: 90
         stack_count=3,facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/3
             yaw: 180
         stack_count=3,facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/3
             yaw: 270
         stack_count=3,facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/3
             yaw: 0
         stack_count=3,facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/salt/3
             yaw: 90
