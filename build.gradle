@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.9').get()
+version = providers.gradleProperty('version').orElse('26.12.10').get()
 
 repositories {
     mavenLocal()
@@ -13,8 +13,8 @@ repositories {
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.9').get()
-def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.9').get()
+def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.10').get()
+def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.10').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 def detectServerJar = { File home ->
@@ -91,6 +91,11 @@ sourceSets.named('compat') {
     runtimeClasspath = output + compileClasspath
 }
 
+sourceSets.named('test') {
+    compileClasspath = sourceSets.main.output + sourceSets.compat.output + sourceSets.compat.compileClasspath
+    runtimeClasspath = output + compileClasspath
+}
+
 def nativeRuntimeFile = (nativeRuntime != null && !nativeRuntime.isEmpty()) ? new File(nativeRuntime) : null
 tasks.named('compileCompatJava') {
     doFirst {
@@ -126,4 +131,20 @@ jar {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     manifest { attributes('paperweight-mappings-namespace': 'mojang') }
+}
+
+def verifyChineseFoodContracts = tasks.register('verifyChineseFoodContracts', JavaExec) {
+    dependsOn(tasks.named('testClasses'))
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) })
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass.set('ict.minesunshineone.chinesefood.ChineseFoodContracts')
+    systemProperty('chinesefood.projectDir', layout.projectDirectory.asFile.absolutePath)
+}
+
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.named('check') {
+    dependsOn(verifyChineseFoodContracts)
 }

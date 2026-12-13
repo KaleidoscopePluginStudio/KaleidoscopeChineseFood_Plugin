@@ -340,6 +340,16 @@ kaleidoscope_chinesefood:food_effects:
     declared_effects:
       - minecraft:water_breathing
     source_quality: true
+  kaleidoscope_chinesefood:candied_golden_apple_skewer:
+    effects: []
+    declared_effects:
+      - minecraft:regeneration
+      - minecraft:absorption
+  kaleidoscope_chinesefood:golden_apple_skewer:
+    effects: []
+    declared_effects:
+      - minecraft:regeneration
+      - minecraft:absorption
   kaleidoscope_twilight:frozen_bun:
     effects: []
     declared_effects:

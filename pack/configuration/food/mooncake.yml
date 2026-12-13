@@ -26,31 +26,26 @@ blocks:
       appearances:
         '0':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/mooncake/0
             yaw: 180
         '1':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/mooncake/1
             yaw: 180
         '2':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/mooncake/2
             yaw: 180
         '3':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/mooncake/3
             yaw: 180
         '4':
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/mooncake/4
             yaw: 180

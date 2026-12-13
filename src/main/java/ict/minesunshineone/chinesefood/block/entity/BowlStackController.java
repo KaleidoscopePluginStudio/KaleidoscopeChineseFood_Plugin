@@ -2,6 +2,7 @@ package ict.minesunshineone.chinesefood.block.entity;
 
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
+import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -24,6 +25,8 @@ import org.bukkit.inventory.*;
 import java.util.*;
 
 public final class BowlStackController extends BlockEntityController implements InventoryHolder {
+    private static final int[] SLOTS_SINGLE = {0};
+    private static final int[] SLOTS_EMPTY = new int[0];
     private final KaleidoscopeChineseFoodPlugin plugin;
     private final BowlPullClock clock = new BowlPullClock();
     private final Object container;
@@ -48,6 +51,7 @@ public final class BowlStackController extends BlockEntityController implements 
     private void changed() { dirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
     public Object container() { return owned() ? container : null; }
     public int signal() { return owned() ? Math.min(bowls.count() * 5, 15) : 0; }
+    public ItemStack snapshotBowl() { return owned() && !this.bowls.isEmpty() ? stack().clone() : ItemStack.empty(); }
     @Override public Inventory getInventory() { return inventory; }
     public void belowChanged() { if (owned()) { clock.belowChanged(); changed(); } }
     public boolean interact(Player player) {
@@ -87,11 +91,13 @@ public final class BowlStackController extends BlockEntityController implements 
         }
     }
     public void tick() {
-        if (!owned() || pulling) return;
-        if (clock.due()) {
-            var lookup = plugin.bowlContainers().below(blockEntity.world, blockEntity.pos);
-            if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) clock.noContainer();
-            changed();
+        if (!this.dirty && this.bowls.count() >= 3) {
+            return;
+        }
+        if (!owned() || this.pulling) return;
+        if (this.bowls.count() < 3 && this.clock.due()) {
+            var lookup = this.plugin.bowlContainers().below(this.blockEntity.world, this.blockEntity.pos);
+            if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) this.clock.noContainer();
         }
         sync();
     }
@@ -102,8 +108,10 @@ public final class BowlStackController extends BlockEntityController implements 
         try {
             for (int slot : access.slots(from)) {
                 if (slot < 0 || slot >= ContainerProxy.INSTANCE.getContainerSize(from)) continue;
-                Object raw = ContainerProxy.INSTANCE.getItem(from, slot); ItemStack original = ItemStackUtils.asCraftMirror(raw).clone();
-                if (!accepts(original) || !access.canTake(container, from, raw, slot)) continue;
+                Object raw = ContainerProxy.INSTANCE.getItem(from, slot);
+                ItemStack mirror = ItemStackUtils.asCraftMirror(raw);
+                if (!accepts(mirror) || !access.canTake(container, from, raw, slot)) continue;
+                ItemStack original = mirror.clone();
                 ItemStack previous = stack().clone();
                 InventoryMoveItemEvent event = new InventoryMoveItemEvent(access.inventory(from), original.asOne(), inventory, false);
                 if (!event.callEvent()) return;
@@ -140,10 +148,10 @@ public final class BowlStackController extends BlockEntityController implements 
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("cooldown", clock.remaining());
         if (!bowls.isEmpty()) data.putString("bowls", net.kaleidoscope.lib.item.Items.encodeBytes(stack()));
-        tag.put("kaleidoscope_chinesefood:bowl_stack", data);
+        tag.put(ChineseFoodIds.BOWL_STACK, data);
     }
     @Override public void loadCustomData(CompoundTag tag) {
-        var data = tag.getCompound("kaleidoscope_chinesefood:bowl_stack"); if (data == null) return;
+        var data = tag.getCompound(ChineseFoodIds.BOWL_STACK); if (data == null) return;
         if (data.getInt("version", 1) != 1) throw new IllegalArgumentException("Unsupported bowl rack inventory version");
         String encoded = data.getString("bowls", "");
         ItemStack loaded = encoded.isEmpty() ? ItemStack.empty() : net.kaleidoscope.lib.item.Items.decodeBytes(encoded, 2_800_000);
@@ -172,7 +180,7 @@ public final class BowlStackController extends BlockEntityController implements 
         @Override public List<Item> contents() { return List.of(getItem(0)); }
         @Override public void setMaxStackSize(int size) { }
         @Override public WorldPosition position() { return blockEntity.world == null ? null : new WorldPosition(blockEntity.world.world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
-        @Override public int[] getSlotsForFace(Direction direction) { return owned() ? new int[]{0} : new int[0]; }
+        @Override public int[] getSlotsForFace(Direction direction) { return owned() ? SLOTS_SINGLE : SLOTS_EMPTY; }
         @Override public boolean canPlaceItem(int slot, Item item) { return valid(slot) && accepts((ItemStack) item.platformItem()); }
         @Override public boolean canPlaceItemThroughFace(int slot, Item item, Direction direction) { return canPlaceItem(slot, item); }
         @Override public boolean canTakeItemThroughFace(int slot, Item item, Direction direction) { return valid(slot); }

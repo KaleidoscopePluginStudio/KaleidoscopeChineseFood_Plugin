@@ -11,3 +11,30 @@ items:
   show:kaleidoscope_chinesefood/corn_ristra/head_sheared:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/corn_ristra/head_sheared
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/upright_1
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/upright_2
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/upright_3
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/upright_4
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/upright_5
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/side_1
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/side_2
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/side_3
+  show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4:
+    material: minecraft:paper
+    model: kaleidoscope_chinesefood:block/candied_skewers/candied_golden_apple_skewer/side_4

@@ -1,17 +1,17 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import io.netty.buffer.Unpooled;
-import java.lang.instrument.Instrumentation;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
 import java.nio.ByteBuffer;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -27,12 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.ClientboundCustomPayloadPacketProxy;
 import net.momirealms.craftengine.proxy.minecraft.network.protocol.common.custom.DiscardedPayloadProxy;
 import org.bukkit.Bukkit;
@@ -47,6 +42,14 @@ final class ChefAppearanceCompat implements AutoCloseable {
     static final String KEY_PAIRING = "chinesefood:chef_appearance_pairing";
     static final String KEY_CHANGED = "chinesefood:chef_appearance_changed";
     static final String KEY_READ_DATA = "chinesefood:chef_appearance_read_data";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface TargetClass { }
 
     private static final Object CHANNEL = IdentifierCompat.of("ict_kaleidoscope", "chef_appearance/tracked_v1");
     private static final MethodHandle SEND_TO_TRACKING;
@@ -73,9 +76,9 @@ final class ChefAppearanceCompat implements AutoCloseable {
     }
 
     private final Object chefValue;
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
+    private final int pairingSlot;
     private volatile boolean closed;
     private final BiConsumer<Object, Object> changed = this::professionChanged;
     private final Function<Object, Object> pairing = this::pairingPacket;
@@ -94,40 +97,28 @@ final class ChefAppearanceCompat implements AutoCloseable {
         } catch (NoSuchMethodException error) {
             throw new IllegalStateException("Missing native chef pairing method", error);
         }
-        NativeHookInstaller.bind(this.serverLoader, KEY_PAIRING, this.pairing);
+        this.pairingSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_PAIRING);
+        NativeHookInstaller.bindSlot(this.serverLoader, this.pairingSlot, this.pairing);
         NativeHookInstaller.bind(this.serverLoader, KEY_CHANGED, this.changed);
         NativeHookInstaller.bind(this.serverLoader, KEY_READ_DATA, this.readData);
-        this.agent = NativeHookInstaller.instrumentation();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(classes.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> type.getName().equals(serverEntityName)
-                        ? builder.visit(Advice.to(NativePairing.class).on(named("sendPairingData")
-                                .and(takesArguments(ServerPlayer.class, Consumer.class))))
-                        : builder.visit(Advice.to(ProfessionChange.class)
-                                .on(named("setVillagerData").and(takesArguments(1)))))
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.equals(classes)) {
+        Class<?> holderInterface = VillagerDataCompat.holderInterface();
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    "chinesefood:chef_appearance",
+                    namedOneOf(classes.toArray(String[]::new)),
+                    classes.size(),
+                    (builder, type, loader, module, domain) -> type.getName().equals(serverEntityName)
+                            ? builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, this.pairingSlot)
+                                    .bind(TargetClass.class, holderInterface)
+                                    .to(NativePairing.class)
+                                    .on(named("sendPairingData")
+                                            .and(takesArguments(ServerPlayer.class, Consumer.class))))
+                            : builder.visit(Advice.to(ProfessionChange.class)
+                                    .on(named("setVillagerData").and(takesArguments(1)))));
+        } catch (Throwable error) {
             unbind();
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            Set<String> missing = new TreeSet<>(classes);
-            missing.removeAll(applied);
-            throw new IllegalStateException("Cannot bind chef appearance; missing transformations: " + missing, failure.get());
+            throw error;
         }
     }
 
@@ -179,7 +170,7 @@ final class ChefAppearanceCompat implements AutoCloseable {
     }
 
     private void unbind() {
-        NativeHookInstaller.unbind(this.serverLoader, KEY_PAIRING, this.pairing);
+        NativeHookInstaller.unbindSlot(this.serverLoader, this.pairingSlot, this.pairing);
         NativeHookInstaller.unbind(this.serverLoader, KEY_CHANGED, this.changed);
         NativeHookInstaller.unbind(this.serverLoader, KEY_READ_DATA, this.readData);
     }
@@ -196,18 +187,22 @@ final class ChefAppearanceCompat implements AutoCloseable {
                 }
             }
         } finally {
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
+            this.hook.close();
         }
     }
 
     public static final class NativePairing {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void append(@Advice.FieldValue("entity") Object actor, @Advice.Argument(1) Consumer packets) {
-            if (actor == null) {
+        public static void append(@Advice.FieldValue("entity") Object actor,
+                                  @Advice.Argument(1) Consumer packets,
+                                  @HookSlot int slot,
+                                  @TargetClass Class<?> holderInterface) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || !holderInterface.isInstance(actor)) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:chef_appearance_pairing");
+            Object callback = NativeHookRegistry.getSlot(slot);
             if (callback instanceof Function function) {
                 Object packet = function.apply(actor);
                 if (packet != null) {

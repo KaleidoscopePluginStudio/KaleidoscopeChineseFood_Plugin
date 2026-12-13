@@ -4,9 +4,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiPredicate;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
@@ -18,12 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
@@ -44,8 +36,6 @@ final class ChefMetadataCompat implements AutoCloseable {
     private final Object chef;
     private final Holder<?> butcher;
     private final BiPredicate<Object, Object> callback = this::write;
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
 
     ChefMetadataCompat() {
         ChefRegistryCompat.loadExisting();
@@ -64,40 +54,22 @@ final class ChefMetadataCompat implements AutoCloseable {
 
         synchronized (serverLoader) {
             if (isTransformerInstalled(serverLoader)) {
-                this.agent = null;
-                this.transformer = null;
                 return;
             }
-            this.agent = NativeHookInstaller.instrumentation();
-            AtomicReference<Throwable> failure = new AtomicReference<>();
-            AtomicBoolean applied = new AtomicBoolean();
-            this.transformer = new AgentBuilder.Default()
-                    .disableClassFormatChanges()
-                    .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                    .with(new AgentBuilder.Listener.Adapter() {
-                        @Override
-                        public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                            failure.compareAndSet(null, error);
-                        }
-
-                        @Override
-                        public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                     boolean loaded, DynamicType dynamic) {
-                            applied.set(true);
-                        }
-                    })
-                    .type(named("net.minecraft.network.syncher.SynchedEntityData$DataValue"))
-                    .transform((builder, type, loader, module, domain) ->
-                            builder.visit(Advice.withCustomMapping()
-                                    .bind(HookSlot.class, slot)
-                                    .bind(TargetClass.class, villagerDataClass)
-                                    .to(Wire.class)
-                                    .on(named("write").and(takesArguments(1)))))
-                    .installOn(this.agent);
-            if (failure.get() != null || !applied.get()) {
+            try {
+                NativeHookInstaller.retransform(
+                        KEY_METADATA,
+                        named("net.minecraft.network.syncher.SynchedEntityData$DataValue"),
+                        1,
+                        (builder, type, loader, module, domain) ->
+                                builder.visit(Advice.withCustomMapping()
+                                        .bind(HookSlot.class, slot)
+                                        .bind(TargetClass.class, villagerDataClass)
+                                        .to(Wire.class)
+                                        .on(named("write").and(takesArguments(1)))));
+            } catch (Throwable error) {
                 NativeHookInstaller.unbindSlot(serverLoader, slot, this.callback);
-                this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-                throw new IllegalStateException("Chef client metadata hook failed", failure.get());
+                throw error;
             }
             NativeHookInstaller.bind(serverLoader, KEY_METADATA_INSTALLED, Boolean.TRUE);
         }

@@ -4,7 +4,10 @@ import com.google.common.collect.ImmutableSet;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -75,19 +78,37 @@ public final class ChefRegistryCompat {
     private static <T> Holder.Reference<T> register(Registry<T> registry, String name, T value) throws ReflectiveOperationException {
         Field frozen = MappedRegistry.class.getDeclaredField("frozen");
         frozen.setAccessible(true);
-        boolean prior = frozen.getBoolean(registry);
-        frozen.setBoolean(registry, false);
-        try {
-            Method registerForHolder = Registry.class.getMethod("registerForHolder",
-                    Registry.class, IdentifierCompat.nativeClass(), Object.class);
-            Holder.Reference<T> holder = (Holder.Reference<T>) registerForHolder.invoke(
-                    null, registry, IdentifierCompat.parse(name), value);
-            Method bind = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
-            bind.setAccessible(true);
-            bind.invoke(holder, value);
-            return holder;
-        } finally {
-            frozen.setBoolean(registry, prior);
+        Field intrusive = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
+        intrusive.setAccessible(true);
+        Field temporary = RegistryCompat.temporaryUnfrozenMapField();
+        Method registerForHolder = Registry.class.getMethod("registerForHolder",
+                Registry.class, IdentifierCompat.nativeClass(), Object.class);
+        Method bindValue = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
+        bindValue.setAccessible(true);
+        Method bindTags = Holder.Reference.class.getDeclaredMethod("bindTags", Collection.class);
+        bindTags.setAccessible(true);
+
+        synchronized (registry) {
+            boolean priorFrozen = frozen.getBoolean(registry);
+            Object priorIntrusive = intrusive.get(registry);
+            Map<Object, Object> temp = temporary == null ? null : (Map<Object, Object>) temporary.get(registry);
+            Map<Object, Object> previousTemp = temp == null ? null : new HashMap<>(temp);
+            frozen.setBoolean(registry, false);
+            intrusive.set(registry, null);
+            try {
+                Holder.Reference<T> holder = (Holder.Reference<T>) registerForHolder.invoke(
+                        null, registry, IdentifierCompat.parse(name), value);
+                bindValue.invoke(holder, value);
+                bindTags.invoke(holder, List.of());
+                return holder;
+            } finally {
+                intrusive.set(registry, priorIntrusive);
+                frozen.setBoolean(registry, priorFrozen);
+                if (temp != null && previousTemp != null) {
+                    temp.clear();
+                    temp.putAll(previousTemp);
+                }
+            }
         }
     }
 

@@ -4,13 +4,10 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -25,13 +22,8 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArgument;
@@ -62,8 +54,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         boolean test(Object entry, Object level, Object pos);
     }
 
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
     private final int slot;
     private final Object[] bundle;
@@ -122,42 +113,26 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.bundle);
         int boundSlot = this.slot;
 
-        this.agent = NativeHookInstaller.instrumentation();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        AtomicBoolean applied = new AtomicBoolean();
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.set(true);
-                    }
-                })
-                .type(named("net.minecraft.world.level.NaturalSpawner"))
-                .transform((builder, type, loader, module, domain) -> builder
-                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
-                                .on(named("mobsAt").and(takesArguments(mobsAtArity))))
-                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Scope.class)
-                                .on(named("spawnCategoryForPosition").and(takesArguments(spawnPosArity))
-                                        .and(takesArgument(0, MobCategory.class))))
-                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Select.class)
-                                .on(named("isValidSpawnPostitionForType").and(takesArguments(7))))
-                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Membership.class)
-                                .on(named("canSpawnMobAt").and(takesArguments(6))))
-                        .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).bind(TargetClass.class, codClass)
-                                .to(Create.class).on(named("getMobForSpawn").and(takesArguments(2)))))
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.get()) {
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    KEY_SPAWNS,
+                    named("net.minecraft.world.level.NaturalSpawner"),
+                    1,
+                    (builder, type, loader, module, domain) -> builder
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
+                                    .on(named("mobsAt").and(takesArguments(mobsAtArity))))
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Scope.class)
+                                    .on(named("spawnCategoryForPosition").and(takesArguments(spawnPosArity))
+                                            .and(takesArgument(0, MobCategory.class))))
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Select.class)
+                                    .on(named("isValidSpawnPostitionForType").and(takesArguments(7))))
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Membership.class)
+                                    .on(named("canSpawnMobAt").and(takesArguments(6))))
+                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).bind(TargetClass.class, codClass)
+                                    .to(Create.class).on(named("getMobForSpawn").and(takesArguments(2)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native croaker spawn hooks not installed", failure.get());
+            throw error;
         }
     }
 
@@ -203,9 +178,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         }
         this.closed = true;
         NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-        if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Croaker spawn hook reset rejected");
-        }
+        this.hook.close();
     }
 
     public static final class Pool {

@@ -21,82 +21,36 @@ blocks:
         open:
           type: boolean
           default: false
-        fermenting:
-          type: boolean
-          default: false
-        done:
-          type: boolean
-          default: false
         waterlogged:
           type: boolean
           default: false
       appearances:
         open_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/open
         open_true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/open
         close_false:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/close
         close_true:
           state: minecraft:barrier[waterlogged=true]
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/pickle_jar/close
       variants:
-        open=false,fermenting=false,done=false,waterlogged=false:
+        open=false,waterlogged=false:
           appearance: close_false
-        open=false,fermenting=false,done=false,waterlogged=true:
+        open=false,waterlogged=true:
           appearance: close_true
           settings:
             fluid_state: water
-        open=false,fermenting=false,done=true,waterlogged=false:
-          appearance: close_false
-        open=false,fermenting=false,done=true,waterlogged=true:
-          appearance: close_true
-          settings:
-            fluid_state: water
-        open=false,fermenting=true,done=false,waterlogged=false:
-          appearance: close_false
-        open=false,fermenting=true,done=false,waterlogged=true:
-          appearance: close_true
-          settings:
-            fluid_state: water
-        open=false,fermenting=true,done=true,waterlogged=false:
-          appearance: close_false
-        open=false,fermenting=true,done=true,waterlogged=true:
-          appearance: close_true
-          settings:
-            fluid_state: water
-        open=true,fermenting=false,done=false,waterlogged=false:
+        open=true,waterlogged=false:
           appearance: open_false
-        open=true,fermenting=false,done=false,waterlogged=true:
-          appearance: open_true
-          settings:
-            fluid_state: water
-        open=true,fermenting=false,done=true,waterlogged=false:
-          appearance: open_false
-        open=true,fermenting=false,done=true,waterlogged=true:
-          appearance: open_true
-          settings:
-            fluid_state: water
-        open=true,fermenting=true,done=false,waterlogged=false:
-          appearance: open_false
-        open=true,fermenting=true,done=false,waterlogged=true:
-          appearance: open_true
-          settings:
-            fluid_state: water
-        open=true,fermenting=true,done=true,waterlogged=false:
-          appearance: open_false
-        open=true,fermenting=true,done=true,waterlogged=true:
+        open=true,waterlogged=true:
           appearance: open_true
           settings:
             fluid_state: water

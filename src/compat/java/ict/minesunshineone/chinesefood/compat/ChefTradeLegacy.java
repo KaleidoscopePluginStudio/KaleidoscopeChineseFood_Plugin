@@ -1,21 +1,22 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import it.unimi.dsi.fastutil.ints.AbstractInt2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectSet;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
@@ -32,9 +33,9 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.momirealms.craftengine.core.item.Item;
 
 /**
- * MC 1.21.1-26.2 Chef trade adapter: merges VillagerTrades.ItemListing arrays into
- * VillagerTrades.TRADES keyed by VillagerProfession (1.21.1-1.21.4) or
- * ResourceKey&lt;VillagerProfession&gt; (1.21.5-26.2), preserving vanilla trades and cleaning up on reload/disable.
+ * MC 1.21.1-26.2 Chef trade adapter: installs a permanent delegating Int2ObjectMap wrapper
+ * per profession in VillagerTrades.TRADES once and atomically swaps its immutable delegate on
+ * reload/disable so Folia region threads never observe structural HashMap mutations at runtime.
  */
 final class ChefTradeLegacy {
     private static final class LegacyTypes {
@@ -48,11 +49,94 @@ final class ChefTradeLegacy {
         private LegacyTypes() { }
     }
 
+    /**
+     * Thread-safe permanent wrapper stored in VillagerTrades.TRADES. All reads go through a single
+     * volatile snapshot of an unmodifiable Int2ObjectMap containing immutable ItemListing[] arrays.
+     */
+    static final class DelegatingLevelMap extends AbstractInt2ObjectMap<Object> {
+        private final Int2ObjectMap<Object> baseline;
+        private final AtomicReference<Int2ObjectMap<Object>> delegate;
+
+        DelegatingLevelMap(Int2ObjectMap<Object> baseline) {
+            this.baseline = snapshotImmutable(baseline);
+            this.delegate = new AtomicReference<>(this.baseline);
+        }
+
+        Int2ObjectMap<Object> baseline() {
+            return this.baseline;
+        }
+
+        void swap(Int2ObjectMap<Object> next) {
+            this.delegate.set(snapshotImmutable(next));
+        }
+
+        void restoreBaseline() {
+            this.delegate.set(this.baseline);
+        }
+
+        private static Int2ObjectMap<Object> snapshotImmutable(Int2ObjectMap<Object> source) {
+            if (source == null || source.isEmpty()) {
+                return Int2ObjectMaps.emptyMap();
+            }
+            Int2ObjectOpenHashMap<Object> copy = new Int2ObjectOpenHashMap<>(source.size());
+            for (Int2ObjectMap.Entry<Object> entry : source.int2ObjectEntrySet()) {
+                copy.put(entry.getIntKey(), entry.getValue());
+            }
+            return Int2ObjectMaps.unmodifiable(copy);
+        }
+
+        @Override
+        public Object get(int key) {
+            return this.delegate.get().get(key);
+        }
+
+        @Override
+        public boolean containsKey(int key) {
+            return this.delegate.get().containsKey(key);
+        }
+
+        @Override
+        public int size() {
+            return this.delegate.get().size();
+        }
+
+        @Override
+        public boolean isEmpty() {
+            return this.delegate.get().isEmpty();
+        }
+
+        @Override
+        public ObjectSet<Int2ObjectMap.Entry<Object>> int2ObjectEntrySet() {
+            return this.delegate.get().int2ObjectEntrySet();
+        }
+    }
+
     private static final Object SYNC_LOCK = new Object();
-    private static final Map<Object, Set<Object>> OWNED_LISTINGS = new HashMap<>();
+    private static final Map<Object, DelegatingLevelMap> WRAPPERS = new HashMap<>();
     private static AtomicBoolean activeGeneration = new AtomicBoolean(false);
 
     private ChefTradeLegacy() { }
+
+    /**
+     * Pre-installs the permanent DelegatingLevelMap for the Chef profession during startup
+     * before Folia region threads begin ticking villagers.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void preinstallChefWrapper() {
+        synchronized (SYNC_LOCK) {
+            try {
+                Map tradesMap = (Map) LegacyTypes.TRADES_CLASS.getField("TRADES").get(null);
+                boolean keyIsResourceKey = detectResourceKeyMap(tradesMap);
+                Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+                Object chefKey = resolveProfessionMapKey(professions, ChefRegistryCompat.CHEF_ID, keyIsResourceKey);
+                if (chefKey != null) {
+                    ensureWrapperLocked(tradesMap, chefKey);
+                }
+            } catch (ReflectiveOperationException ignored) {
+                // Deferred until first syncTrades if professions or legacy TRADES are not yet ready.
+            }
+        }
+    }
 
     static CompatBridge.BuiltTrade build(Item input, Item output, int maxUses, int xp, float multiplier) {
         ItemStack stack = (ItemStack) input.minecraftItem();
@@ -109,19 +193,11 @@ final class ChefTradeLegacy {
         synchronized (SYNC_LOCK) {
             try {
                 Map tradesMap = (Map) LegacyTypes.TRADES_CLASS.getField("TRADES").get(null);
-                // Retire previous generation's dynamic proxies and strip them without losing vanilla listings.
-                stripOwnedLocked(tradesMap);
-
+                activeGeneration.set(false);
                 AtomicBoolean generation = new AtomicBoolean(true);
                 activeGeneration = generation;
 
-                boolean keyIsResourceKey = false;
-                for (Object existingKey : tradesMap.keySet()) {
-                    if (existingKey != null && existingKey.getClass().getName().endsWith(".ResourceKey")) {
-                        keyIsResourceKey = true;
-                    }
-                    break;
-                }
+                boolean keyIsResourceKey = detectResourceKeyMap(tradesMap);
                 Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
                 Map<Object, Map<Integer, List<Object>>> grouped = new LinkedHashMap<>();
                 for (CompatBridge.ChefTradeSpec spec : entries) {
@@ -134,18 +210,22 @@ final class ChefTradeLegacy {
                             .computeIfAbsent(spec.level(), ignored -> new ArrayList<>())
                             .add(listing);
                 }
+
+                // Restore baseline on any previously wrapped profession no longer present in entries.
+                for (Map.Entry<Object, DelegatingLevelMap> installed : WRAPPERS.entrySet()) {
+                    if (!grouped.containsKey(installed.getKey())) {
+                        installed.getValue().restoreBaseline();
+                    }
+                }
+
                 for (Map.Entry<Object, Map<Integer, List<Object>>> entry : grouped.entrySet()) {
                     Object profKey = entry.getKey();
-                    Int2ObjectMap<Object> existing = (Int2ObjectMap<Object>) tradesMap.get(profKey);
-                    Int2ObjectMap<Object> merged = existing == null
-                            ? new Int2ObjectOpenHashMap<>()
-                            : new Int2ObjectOpenHashMap<>(existing);
-                    Set<Object> owned = OWNED_LISTINGS.computeIfAbsent(
-                            profKey, ignored -> Collections.newSetFromMap(new IdentityHashMap<>()));
+                    DelegatingLevelMap wrapper = ensureWrapperLocked(tradesMap, profKey);
+                    Int2ObjectMap<Object> baseline = wrapper.baseline();
+                    Int2ObjectOpenHashMap<Object> merged = new Int2ObjectOpenHashMap<>(baseline);
                     for (Map.Entry<Integer, List<Object>> levelEntry : entry.getValue().entrySet()) {
                         int level = levelEntry.getKey();
                         List<Object> added = levelEntry.getValue();
-                        owned.addAll(added);
                         Object priorArray = merged.get(level);
                         int priorLen = priorArray == null ? 0 : Array.getLength(priorArray);
                         Object combined = Array.newInstance(LegacyTypes.LISTING_CLASS, priorLen + added.size());
@@ -157,7 +237,7 @@ final class ChefTradeLegacy {
                         }
                         merged.put(level, combined);
                     }
-                    tradesMap.put(profKey, merged);
+                    wrapper.swap(merged);
                 }
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException("Cannot sync legacy Chef trades into VillagerTrades.TRADES", error);
@@ -165,66 +245,43 @@ final class ChefTradeLegacy {
         }
     }
 
-    @SuppressWarnings({"rawtypes"})
     static void clearTrades() {
         synchronized (SYNC_LOCK) {
             activeGeneration.set(false);
-            if (OWNED_LISTINGS.isEmpty()) {
-                return;
-            }
-            try {
-                Map tradesMap = (Map) LegacyTypes.TRADES_CLASS.getField("TRADES").get(null);
-                stripOwnedLocked(tradesMap);
-            } catch (ReflectiveOperationException error) {
-                OWNED_LISTINGS.clear();
+            for (DelegatingLevelMap wrapper : WRAPPERS.values()) {
+                wrapper.restoreBaseline();
             }
         }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void stripOwnedLocked(Map tradesMap) {
-        activeGeneration.set(false);
-        for (Map.Entry<Object, Set<Object>> ownedEntry : OWNED_LISTINGS.entrySet()) {
-            Object profKey = ownedEntry.getKey();
-            Set<Object> owned = ownedEntry.getValue();
-            if (owned.isEmpty()) {
-                continue;
-            }
-            Object rawLevels = tradesMap.get(profKey);
-            if (!(rawLevels instanceof Int2ObjectMap existing)) {
-                continue;
-            }
-            Int2ObjectMap<Object> cleaned = new Int2ObjectOpenHashMap<>();
-            for (Object entryObj : existing.int2ObjectEntrySet()) {
-                Int2ObjectMap.Entry<?> levelEntry = (Int2ObjectMap.Entry<?>) entryObj;
-                int level = levelEntry.getIntKey();
-                Object array = levelEntry.getValue();
-                if (array == null) {
-                    continue;
-                }
-                int len = Array.getLength(array);
-                List<Object> kept = new ArrayList<>(len);
-                for (int i = 0; i < len; i++) {
-                    Object item = Array.get(array, i);
-                    if (!owned.contains(item)) {
-                        kept.add(item);
-                    }
-                }
-                if (!kept.isEmpty()) {
-                    Object nextArray = Array.newInstance(LegacyTypes.LISTING_CLASS, kept.size());
-                    for (int i = 0; i < kept.size(); i++) {
-                        Array.set(nextArray, i, kept.get(i));
-                    }
-                    cleaned.put(level, nextArray);
-                }
-            }
-            if (cleaned.isEmpty()) {
-                tradesMap.remove(profKey);
-            } else {
-                tradesMap.put(profKey, cleaned);
+    private static DelegatingLevelMap ensureWrapperLocked(Map tradesMap, Object profKey) {
+        DelegatingLevelMap wrapper = WRAPPERS.get(profKey);
+        if (wrapper != null) {
+            return wrapper;
+        }
+        Object existing = tradesMap.get(profKey);
+        if (existing instanceof DelegatingLevelMap alreadyInstalled) {
+            WRAPPERS.put(profKey, alreadyInstalled);
+            return alreadyInstalled;
+        }
+        Int2ObjectMap<Object> baseline = existing instanceof Int2ObjectMap map
+                ? (Int2ObjectMap<Object>) map
+                : Int2ObjectMaps.emptyMap();
+        wrapper = new DelegatingLevelMap(baseline);
+        WRAPPERS.put(profKey, wrapper);
+        tradesMap.put(profKey, wrapper);
+        return wrapper;
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static boolean detectResourceKeyMap(Map tradesMap) {
+        for (Object existingKey : tradesMap.keySet()) {
+            if (existingKey != null) {
+                return existingKey.getClass().getName().endsWith(".ResourceKey");
             }
         }
-        OWNED_LISTINGS.clear();
+        return false;
     }
 
     @SuppressWarnings("rawtypes")

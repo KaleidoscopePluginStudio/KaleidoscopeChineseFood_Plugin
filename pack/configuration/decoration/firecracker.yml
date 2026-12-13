@@ -28,25 +28,21 @@ blocks:
       appearances:
         facing=north:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/firecracker
             yaw: 180
         facing=south:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/firecracker
             yaw: 0
         facing=east:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/firecracker
             yaw: 270
         facing=west:
           state: minecraft:barrier
-          transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/firecracker
             yaw: 90

@@ -13,6 +13,7 @@ import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.util.Direction;
+import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
@@ -20,19 +21,44 @@ import org.bukkit.*;
 
 public final class BambooBenchBehavior extends BukkitBlockBehavior implements EntityBlock {
     public static final String ID = "kaleidoscope_chinesefood:stripped_bamboo_bench";
+    private record PendingLock(int x, int y, int z, boolean locked, long nanos) { }
+    private static final ThreadLocal<PendingLock> PENDING_LOCK = new ThreadLocal<>();
     public BambooBenchBehavior(BlockDefinition block) { super(block); }
     @Override public void initControllerId(int id) { }
-    @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new BambooBenchController(entity, this); }
+    @Override public BlockEntityController createBlockEntityController(BlockEntity entity) {
+        PendingLock pending = PENDING_LOCK.get();
+        boolean locked = false;
+        if (pending != null) {
+            long age = System.nanoTime() - pending.nanos();
+            if (age < 1_000_000_000L && pending.x() == entity.pos.x() && pending.y() == entity.pos.y() && pending.z() == entity.pos.z()) {
+                PENDING_LOCK.remove();
+                locked = pending.locked();
+            } else if (age >= 1_000_000_000L) {
+                PENDING_LOCK.remove();
+            }
+        }
+        return new BambooBenchController(entity, this, locked);
+    }
+
+    private boolean isLocked(Location location) {
+        var entity = BukkitAdaptor.adapt(location.getWorld()).storageWorld()
+                .getBlockEntityAtIfLoaded(new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+        var controller = entity == null ? null : entity.controller.get(BambooBenchController.class, 0);
+        return controller != null && controller.locked();
+    }
 
     private int neighbor(Location location, Direction.Axis facingAxis) {
         if (!location.getWorld().isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) return 0;
         if (!Bukkit.isOwnedByCurrentRegion(location)) return -1;
         var state = CraftEngineBlocks.getCustomBlockState(location.getBlock());
-        return state != null && state.owner().value() == blockDefinition && !state.get(state.<Boolean>getProperty("locked"))
+        return state != null && state.owner().value() == blockDefinition && !isLocked(location)
                 && state.get(state.<Direction>getProperty("facing")).axis() == facingAxis ? 1 : 0;
     }
     public ImmutableBlockState connected(Location location, ImmutableBlockState state) {
-        if (state.get(state.<Boolean>getProperty("locked"))) return state;
+        if (isLocked(location)) return state;
+        return connectedUnlocked(location, state);
+    }
+    private ImmutableBlockState connectedUnlocked(Location location, ImmutableBlockState state) {
         Direction.Axis facing = state.get(state.<Direction>getProperty("facing")).axis();
         int dx = facing == Direction.Axis.Z ? 1 : 0, dz = facing == Direction.Axis.X ? 1 : 0;
         int negative = neighbor(location.clone().add(-dx, 0, -dz), facing), positive = neighbor(location.clone().add(dx, 0, dz), facing);
@@ -41,10 +67,12 @@ public final class BambooBenchBehavior extends BukkitBlockBehavior implements En
     }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
         boolean locked = context.getPlayer() != null && context.getPlayer().isSecondaryUseActive();
-        state = state.with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite())
-                .with(state.<Boolean>getProperty("locked"), locked).with(state.<Integer>getProperty("position"), 0);
         var pos = context.getClickedPos();
-        var next = connected(new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z()), state);
+        PENDING_LOCK.set(new PendingLock(pos.x(), pos.y(), pos.z(), locked, System.nanoTime()));
+        state = state.with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite())
+                .with(state.<Integer>getProperty("position"), 0);
+        if (locked) return state;
+        var next = connectedUnlocked(new Location((World) context.getLevel().platformWorld(), pos.x(), pos.y(), pos.z()), state);
         return next == null ? state : next;
     }
     @Override public Object updateShape(Object block, Object[] args) {

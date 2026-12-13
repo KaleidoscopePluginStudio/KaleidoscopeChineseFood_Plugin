@@ -4,21 +4,13 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
-import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.namedOneOf;
@@ -31,8 +23,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
     @Target(ElementType.PARAMETER)
     public @interface HookSlot { }
 
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
     private final int slot;
     private final Object[] bundle;
@@ -66,39 +57,23 @@ final class ChefWorkplaceHooks implements AutoCloseable {
         NativeHookInstaller.setSlotActive(this.serverLoader, this.slot, false);
         int boundSlot = this.slot;
 
-        this.agent = NativeHookInstaller.instrumentation();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> type.getName().endsWith(".PoiTypes")
-                        ? builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(ForState.class)
-                                        .on(named("forState").and(takesArguments(1))))
-                                .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Has.class)
-                                        .on(named("hasPoi").and(takesArguments(1))))
-                        : builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Matches.class)
-                                        .on(named("is").and(takesArguments(1))))
-                                .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(States.class)
-                                        .on(named("matchingStates").and(takesArguments(0)))))
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.containsAll(targets)) {
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    KEY_WORKPLACE,
+                    namedOneOf(targets.toArray(String[]::new)),
+                    targets.size(),
+                    (builder, type, loader, module, domain) -> type.getName().endsWith(".PoiTypes")
+                            ? builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(ForState.class)
+                                            .on(named("forState").and(takesArguments(1))))
+                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Has.class)
+                                            .on(named("hasPoi").and(takesArguments(1))))
+                            : builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Matches.class)
+                                            .on(named("is").and(takesArguments(1))))
+                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(States.class)
+                                            .on(named("matchingStates").and(takesArguments(0)))));
+        } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Chef native POI hooks failed", failure.get());
+            throw error;
         }
     }
 
@@ -118,9 +93,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
         this.closed = true;
         this.active = false;
         NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-        if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Chef POI hook reset rejected");
-        }
+        this.hook.close();
     }
 
     public static final class ForState {

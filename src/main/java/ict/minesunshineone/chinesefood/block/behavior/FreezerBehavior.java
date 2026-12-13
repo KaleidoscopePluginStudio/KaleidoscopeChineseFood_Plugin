@@ -32,8 +32,9 @@ public final class FreezerBehavior extends BukkitBlockBehavior implements Entity
             if (!Bukkit.isOwnedByCurrentRegion(location) || !context.getLevel().getBlock(target).canBeReplaced(context)) return null;
             if (context.getPlayer() != null && !BukkitCraftEngine.instance().antiGriefProvider().test((Player) context.getPlayer().platformPlayer(), Flag.PLACE, location)) return null;
         }
-        return state.with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite()).with(state.<Boolean>getProperty("top"), false)
-                .with(state.<Boolean>getProperty("upper_open"), false).with(state.<Boolean>getProperty("lower_open"), false);
+        return FreezerStructure.withDoorState(
+                state.with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite()),
+                false, false, false);
     }
     @Override public Object updateShape(Object block, Object[] args) {
         var state = BlockStateUtils.getNullableCustomBlockState(args[0]); if (state == null) return args[0];
@@ -45,7 +46,11 @@ public final class FreezerBehavior extends BukkitBlockBehavior implements Entity
         var neighbor = BlockStateUtils.getNullableCustomBlockState(args[updateShape$neighborState]);
         if (!FreezerStructure.samePair(state, neighbor)) return BlocksProxy.AIR$defaultState;
         var next = state.with(state.<Direction>getProperty("facing"), neighbor.get(neighbor.<Direction>getProperty("facing")));
-        for (String property : new String[]{"upper_open", "lower_open"}) next = next.with(next.<Boolean>getProperty(property), neighbor.get(neighbor.<Boolean>getProperty(property)));
+        if (top) {
+            next = FreezerStructure.withDoorState(next, true, FreezerStructure.upperOpen(state), FreezerStructure.lowerOpen(neighbor));
+        } else {
+            next = FreezerStructure.withDoorState(next, false, false, FreezerStructure.lowerOpen(state));
+        }
         return next.customBlockState().minecraftState();
     }
     @Override public boolean canUseOnBlockIfSecondaryUseActive(UseOnContext context, ImmutableBlockState state) { return true; }

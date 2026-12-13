@@ -22,7 +22,6 @@ blocks:
       type: kaleidoscope_chinesefood:kongming_lantern
     state:
       state: minecraft:barrier
-      transparent: true
       entity_renderer:
         item: show:kaleidoscope_chinesefood/kongming_lantern
     loot:

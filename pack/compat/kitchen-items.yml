@@ -122,6 +122,50 @@ items:
     $$<26.3:
       settings:
         fuel_time: 300
+  kaleidoscope_chinesefood:candied_golden_apple_skewer:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.candied_golden_apple_skewer>
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:stick
+      components:
+        minecraft:rarity: rare
+        minecraft:food:
+          nutrition: 16
+          saturation: 9.6
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      attribute_modifiers:
+        - type: minecraft:attack_knockback
+          slot: mainhand
+          id: kaleidoscope_chinesefood:candied_skewer_knockback
+          amount: 3.0
+          operation: add_value
+      $$>=26.3:
+        remove_components:
+          - minecraft:compostable
+      lore:
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.candied_golden_apple_skewer>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable_sneak>
+    model: kaleidoscope_chinesefood:item/candied_golden_apple_skewer
+    behavior:
+      type: kaleidoscopecookery:candied_skewer_item
+      upright_block: kaleidoscope_chinesefood:candied_golden_apple_skewer_upright
+      side_block: kaleidoscope_chinesefood:candied_golden_apple_skewer_side
+    events:
+      - on: consume
+        functions:
+          - type: potion_effect
+            potion_effect: minecraft:regeneration
+            duration: 100
+            amplifier: 1
+          - type: potion_effect
+            potion_effect: minecraft:absorption
+            duration: 2400
+            amplifier: 0
   kaleidoscope_chinesefood:century_egg:
     material: minecraft:apple
     data:
@@ -484,6 +528,37 @@ items:
     model: kaleidoscope_chinesefood:item/golden_apple_platter
     behavior:
       type: kaleidoscope_chinesefood:golden_apple_platter
+  kaleidoscope_chinesefood:golden_apple_skewer:
+    material: minecraft:apple
+    data:
+      item_name: <!i><lang:item.kaleidoscope_chinesefood.golden_apple_skewer>
+      $$>=1.21.2:
+        use_remainder:
+          id: minecraft:stick
+      components:
+        minecraft:rarity: rare
+        minecraft:food:
+          nutrition: 8
+          saturation: 4.8
+          can_always_eat: true
+        minecraft:consumable:
+          consume_seconds: 1.6
+          animation: eat
+      $$>=26.3:
+        remove_components:
+          - minecraft:compostable
+    model: kaleidoscope_chinesefood:item/golden_apple_skewer
+    events:
+      - on: consume
+        functions:
+          - type: potion_effect
+            potion_effect: minecraft:regeneration
+            duration: 100
+            amplifier: 1
+          - type: potion_effect
+            potion_effect: minecraft:absorption
+            duration: 2400
+            amplifier: 0
   kaleidoscope_chinesefood:hk_milk_tea:
     material: minecraft:paper
     data:

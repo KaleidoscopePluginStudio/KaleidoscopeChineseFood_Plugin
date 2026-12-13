@@ -30,7 +30,7 @@ public final class FreezerItemBehavior extends BlockItemBehavior {
     }
     @Override protected ImmutableBlockState updateBlockStateProperties(ImmutableBlockState state, Item item) {
         var next = super.updateBlockStateProperties(state, item);
-        return next.with(next.<Boolean>getProperty("top"), false).with(next.<Boolean>getProperty("upper_open"), false).with(next.<Boolean>getProperty("lower_open"), false);
+        return FreezerStructure.withDoorState(next, false, false, false);
     }
     @Override protected boolean placeBlock(Location location, ImmutableBlockState lower, List<BlockState> revert) {
         Location upper = location.clone().add(0, 1, 0);
@@ -44,7 +44,7 @@ public final class FreezerItemBehavior extends BlockItemBehavior {
         }
         revert.add(upper.getBlock().getState());
         try {
-            if (!super.placeBlock(location, lower, revert) || !CraftEngineBlocks.place(upper, lower.with(lower.<Boolean>getProperty("top"), true), false))
+            if (!super.placeBlock(location, lower, revert) || !CraftEngineBlocks.place(upper, FreezerStructure.withDoorState(lower, true, false, false), false))
                 throw new IllegalStateException("Freezer placement did not commit both halves");
             return true;
         } catch (RuntimeException failure) {

@@ -4,7 +4,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.lang.instrument.Instrumentation;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -12,8 +11,6 @@ import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -22,13 +19,9 @@ import java.util.function.Predicate;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.AgentBuilder;
-import net.momirealms.craftengine.libraries.bytebuddy.agent.builder.ResettableClassFileTransformer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
-import net.momirealms.craftengine.libraries.bytebuddy.description.type.TypeDescription;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
-import net.momirealms.craftengine.libraries.bytebuddy.utility.JavaModule;
 
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.isStatic;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
@@ -47,8 +40,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
     @Target(ElementType.PARAMETER)
     public @interface HookSlot { }
 
-    private final Instrumentation agent;
-    private final ResettableClassFileTransformer transformer;
+    private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
     private final ChefCareerCompat career;
     private final int slot;
@@ -149,65 +141,49 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.bundle);
         int boundSlot = this.slot;
 
-        this.agent = NativeHookInstaller.instrumentation();
-        Set<String> applied = ConcurrentHashMap.newKeySet();
-        AtomicReference<Throwable> failure = new AtomicReference<>();
         String absName = abstractVillagerName;
-        this.transformer = new AgentBuilder.Default()
-                .disableClassFormatChanges()
-                .with(AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)
-                .with(new AgentBuilder.Listener.Adapter() {
-                    @Override
-                    public void onError(String name, ClassLoader loader, JavaModule module, boolean loaded, Throwable error) {
-                        failure.compareAndSet(null, error);
-                    }
-
-                    @Override
-                    public void onTransformation(TypeDescription type, ClassLoader loader, JavaModule module,
-                                                 boolean loaded, DynamicType dynamic) {
-                        applied.add(type.getName());
-                    }
-                })
-                .type(namedOneOf(targets.toArray(String[]::new)))
-                .transform((builder, type, loader, module, domain) -> {
-                    String name = type.getName();
-                    if (absName != null && name.equals(absName)) {
-                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
-                                .on(namedOneOf("addOffersFromItemListings", "addOffersFromItemListingsWithoutDuplicates")
-                                        .and(isStatic()).and(takesArguments(5))));
-                    }
-                    if (name.equals(villagerName)) {
-                        DynamicType.Builder<?> next = builder.visit(Advice.withCustomMapping()
-                                .bind(HookSlot.class, boundSlot).to(RestockPrice.class)
-                                .on(named("updateSpecialPrices").and(takesArguments(1)).and(returns(void.class))));
-                        if (needsDeferredCareer) {
-                            if (hasTwoArgAiStep) {
-                                next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick2.class)
-                                        .on(named("customServerAiStep").and(takesArguments(2)).and(takesArgument(1, boolean.class))));
-                            } else {
-                                next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick0.class)
-                                        .on(named("customServerAiStep").and(takesArguments(0))));
-                            }
-                            next = ChefCareerWeaveCompat.apply(next, boundSlot);
+        try {
+            this.hook = NativeHookInstaller.retransform(
+                    KEY_TRADES,
+                    namedOneOf(targets.toArray(String[]::new)),
+                    targets.size(),
+                    (builder, type, loader, module, domain) -> {
+                        String name = type.getName();
+                        if (absName != null && name.equals(absName)) {
+                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
+                                    .on(namedOneOf("addOffersFromItemListings", "addOffersFromItemListingsWithoutDuplicates")
+                                            .and(isStatic()).and(takesArguments(5))));
                         }
-                        return next;
-                    }
-                    if (name.endsWith(".VillagerTrade")) {
-                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Offer.class)
-                                .on(named("getOffer").and(takesArguments(1))));
-                    }
-                    if (name.endsWith(".ServerPlayer")) {
-                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Preview.class)
-                                .on(named("sendMerchantOffers").and(takesArguments(6))));
-                    }
-                    return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Cost.class)
-                            .on(named("satisfiedBy").and(takesArguments(2))));
-                })
-                .installOn(this.agent);
-        if (failure.get() != null || !applied.containsAll(targets)) {
+                        if (name.equals(villagerName)) {
+                            DynamicType.Builder<?> next = builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, boundSlot).to(RestockPrice.class)
+                                    .on(named("updateSpecialPrices").and(takesArguments(1)).and(returns(void.class))));
+                            if (needsDeferredCareer) {
+                                if (hasTwoArgAiStep) {
+                                    next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick2.class)
+                                            .on(named("customServerAiStep").and(takesArguments(2)).and(takesArgument(1, boolean.class))));
+                                } else {
+                                    next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick0.class)
+                                            .on(named("customServerAiStep").and(takesArguments(0))));
+                                }
+                                next = ChefCareerWeaveCompat.apply(next, boundSlot);
+                            }
+                            return next;
+                        }
+                        if (name.endsWith(".VillagerTrade")) {
+                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Offer.class)
+                                    .on(named("getOffer").and(takesArguments(1))));
+                        }
+                        if (name.endsWith(".ServerPlayer")) {
+                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Preview.class)
+                                    .on(named("sendMerchantOffers").and(takesArguments(6))));
+                        }
+                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Cost.class)
+                                .on(named("satisfiedBy").and(takesArguments(2))));
+                    });
+        } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-            this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION);
-            throw new IllegalStateException("Native chef trade hooks failed", failure.get());
+            throw error;
         }
     }
 
@@ -255,9 +231,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         this.closed = true;
         this.career.clear();
         NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
-        if (!this.transformer.reset(this.agent, AgentBuilder.RedefinitionStrategy.RETRANSFORMATION)) {
-            throw new IllegalStateException("Chef trade hook reset rejected");
-        }
+        this.hook.close();
     }
 
     public static final class CareerTick2 {

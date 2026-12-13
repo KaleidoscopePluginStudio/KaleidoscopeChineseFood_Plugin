@@ -214,6 +214,19 @@ recipes:
       - minecraft:golden_apple
       - minecraft:bowl
     unlock_on_ingredient_obtained: false
+  kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/golden_apple_skewer:
+    type: shaped
+    result:
+      id: kaleidoscope_chinesefood:golden_apple_skewer
+      count: 1
+    pattern:
+      - G
+      - G
+      - S
+    ingredients:
+      G: minecraft:golden_apple
+      S: minecraft:stick
+    unlock_on_ingredient_obtained: false
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/horizontal_banner:
     type: shapeless
     result:

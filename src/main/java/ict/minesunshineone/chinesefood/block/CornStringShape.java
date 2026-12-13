@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.block;
 
+import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
+import net.kaleidoscope.lib.block.ShapeStateCache;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
@@ -8,7 +10,6 @@ import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.libraries.nbt.CompoundTag;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.AABBProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.phys.shapes.ShapesProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.level.block.state.BlockBehaviourProxy;
 import org.bukkit.event.*;
 import java.util.*;
 
@@ -23,7 +24,7 @@ public final class CornStringShape implements BlockShape, Listener, AutoCloseabl
     }
     @EventHandler public void reload(CraftEngineReloadEvent event) { bind(); }
     public void bind() {
-        close(); var definition = CraftEngineBlocks.byId(Key.of("kaleidoscope_chinesefood:corn_ristra")); if (definition == null) return;
+        close(); var definition = CraftEngineBlocks.byId(Key.of(ChineseFoodIds.CORN_RISTRA)); if (definition == null) return;
         Map<Object,Object> next = new IdentityHashMap<>();
         for (var state : definition.getPossibleStates(new CompoundTag())) {
             Object raw = state.customBlockState().minecraftState(); Object owner = BlockStateUtils.getBlockOwner(raw);
@@ -32,13 +33,13 @@ public final class CornStringShape implements BlockShape, Listener, AutoCloseabl
             next.put(raw,state.get(state.<Boolean>getProperty("is_head")) ? head : body);
         }
         shapes = Collections.unmodifiableMap(next);
-        bindings.forEach((block,binding) -> { block.shapeDelegate().bindValue(this); binding.states.forEach(state -> BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.initCache(state)); });
+        bindings.forEach((block,binding) -> { block.shapeDelegate().bindValue(this); binding.states.forEach(ShapeStateCache::rebuildGeometry); });
     }
     @Override public Object getShape(Object block,Object state,Object world,Object pos,Object context) { return shapes.getOrDefault(state,head); }
     @Override public Object getCollisionShape(Object block,Object state,Object world,Object pos,Object context) { return empty; }
     @Override public Object getSupportShape(Object block,Object state,Object world,Object pos) { return empty; }
     @Override public void close() {
-        bindings.forEach((block,binding) -> { if (block.shapeDelegate().value() == this) { block.shapeDelegate().bindValue(binding.original); binding.states.forEach(state -> BlockBehaviourProxy.BlockStateBaseProxy.INSTANCE.initCache(state)); } });
+        bindings.forEach((block,binding) -> { if (block.shapeDelegate().value() == this) { block.shapeDelegate().bindValue(binding.original); binding.states.forEach(ShapeStateCache::rebuildGeometry); } });
         bindings.clear(); shapes = Map.of();
     }
 }
