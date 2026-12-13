@@ -7,8 +7,7 @@
 **基于 [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) 的 Minecraft Java 服务端移植插件**
 
 [![CI & Release](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/actions/workflows/ci-release.yml/badge.svg)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/actions/workflows/ci-release.yml)
-[![Version](https://img.shields.io/badge/Version-26.12.11-blue?style=flat-square)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases)
-![Visibility](https://img.shields.io/badge/Repo-Private-555555?style=flat-square)
+[![Release](https://img.shields.io/github/v/release/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin?style=flat-square&label=Release)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1--26.3-4CAF50?style=flat-square)
 ![Platform](https://img.shields.io/badge/Paper%20%7C%20Folia-Java%2021-EF6C00?style=flat-square)
 ![CraftEngine](https://img.shields.io/badge/CraftEngine-26.11-4C8BF5?style=flat-square)
@@ -36,7 +35,7 @@
 | 依赖项 | 类型 | 版本要求 | 说明 |
 | --- | --- | --- | --- |
 | [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) | **必需前置** | `26.11` | 自定义方块、物品与资源包核心框架 |
-| [KaleidoscopeCookery_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin) | **必需前置** | **与本插件同版本**（如 `v26.12.11`） | 森罗物语厨房核心插件，提供共享库 `kaleidoscope-lib` 与厨具机制 |
+| [KaleidoscopeCookery_Plugin](https://github.com/KaleidoscopePluginStudio/KaleidoscopeCookery_Plugin) | **必需前置** | **与本插件同版本** | 森罗物语厨房核心插件，提供共享库 `kaleidoscope-lib` 与厨具机制 |
 | [KaleidoscopeClientEnhanced_Mod](https://github.com/KaleidoscopePluginStudio/KaleidoscopeClientEnhanced_Mod) | 可选增强 | MC `1.21–26.3` | 统一 Fabric 客户端增强模组（状态效果 HUD、方块注视卡片与厨师外观表现，无需 Fabric API） |
 
 **安装方式（二选一）**：
@@ -76,4 +75,4 @@ settings:
 
 - **服务端移植维护**：[KaleidoscopePluginStudio](https://github.com/KaleidoscopePluginStudio)（`MineSunshineOne`）
 - **原版模组与版权归属**：[**森罗物语：国味 / 中华美食 (Kaleidoscope Chinese Food)**](https://modrinth.com/mod/kaleidoscopechinesefood) · 作者：`BmtUltra, Chenjdy, Bfxm` · [MC百科 #24652](https://www.mcmod.cn/class/24652.html)
-- **许可与隐私声明**：原版模组为 **`All Rights Reserved`**（闭源），上游代码与素材归属说明见 `pack/licenses/` 及产物 JAR 内 `licenses/`。本私有仓库仅用于内部学习、服务端适配与受控测试，**严禁公开再分发上游闭源资源**。
+- **许可与归属声明**：原版模组为 **`All Rights Reserved`**（原作者 `BmtUltra, Chenjdy, Bfxm`），上游模组名称、设定与素材版权归原作者所有，详细归属与移植说明见 `pack/licenses/` 及产物 JAR 内 `licenses/`。
