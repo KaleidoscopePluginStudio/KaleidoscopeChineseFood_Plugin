@@ -1,12 +1,13 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.block.*;
+import net.kaleidoscope.lib.block.StructureNeighbors;
+import net.kaleidoscope.lib.block.StructurePlacement;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.core.block.*;
 import net.momirealms.craftengine.core.block.behavior.PrioritizedFallOnHandler;
 import net.momirealms.craftengine.core.entity.player.*;
-import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.VersionHelper;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
@@ -17,16 +18,17 @@ public final class StrawBedBehavior extends BukkitBlockBehavior implements Prior
     private final StrawBedSleep sleep;
     public StrawBedBehavior(BlockDefinition block,StrawBedSleep sleep){super(block);this.sleep=sleep;}
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){
-        var pos=context.getClickedPos().relative(context.getHorizontalDirection());var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
-        if(!StrawBedStructure.known(at)||!at.getWorld().getWorldBorder().isInside(at)||!context.getLevel().getBlock(pos).canBeReplaced(context))return null;
-        return state.with(state.<Direction>getProperty("facing"),context.getHorizontalDirection()).with(state.<String>getProperty("part"),"foot");
+        var facing = context.getHorizontalDirection();
+        var head = StructureNeighbors.offset(StructurePlacement.clicked(context), facing, 1);
+        if (!StructurePlacement.replaceable(context, head)) return null;
+        return StructureNeighbors.facing(state, facing).with(state.<String>getProperty("part"), "foot");
     }
     @Override public Object updateShape(Object block,Object[] args){
         var state=BlockStateUtils.getNullableCustomBlockState(args[0]);if(!StrawBedStructure.bed(state))return args[0];
         var facing=StrawBedStructure.facing(state);var toward=StrawBedStructure.head(state)?facing.opposite():facing;
         if(DirectionUtils.fromNMSDirection(args[updateShape$direction])!=toward)return args[0];
         var pos=LocationUtils.fromBlockPos(args[updateShape$blockPos]);var at=new Location(LevelProxy.INSTANCE.getWorld(args[updateShape$level]),pos.x(),pos.y(),pos.z());
-        if(!StrawBedStructure.known(at)||StrawBedStructure.editing(at))return args[0];
+        if(!StrawBedStructure.known(at)||StrawBedStructure.editing(at)||!StrawBedStructure.known(StrawBedStructure.other(at,state)))return args[0];
         var other=BlockStateUtils.getNullableCustomBlockState(args[updateShape$neighborState]);if(!StrawBedStructure.pair(state,other))return BlocksProxy.AIR$defaultState;
         return args[0];
     }

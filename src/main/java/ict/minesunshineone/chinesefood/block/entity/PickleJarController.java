@@ -89,7 +89,14 @@ public final class PickleJarController extends BlockEntityController {
         changed();
     }
     private PickleJarRecipe recipe() {
-        return plugin.pickles().match(Arrays.stream(stacks).map(stack -> new PickleJarRecipe.Stack(Items.id(stack), stack.getAmount())).toList());
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty() && stack.getAmount() != 4) return null;
+        }
+        List<PickleJarRecipe.Stack> inputs = new ArrayList<>(4);
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty()) inputs.add(new PickleJarRecipe.Stack(Items.id(stack), 4));
+        }
+        return plugin.pickles().match(inputs);
     }
     private boolean start() {
         var recipe = recipe(); if (recipe == null) return false;

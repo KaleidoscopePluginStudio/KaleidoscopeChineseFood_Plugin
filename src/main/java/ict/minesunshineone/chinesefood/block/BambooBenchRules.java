@@ -1,8 +1,10 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.StructureNeighbors;
+
 public final class BambooBenchRules {
     private BambooBenchRules() { }
-    public static int position(boolean negative, boolean positive) { return negative ? positive ? 2 : 1 : positive ? 3 : 0; }
+    public static int position(boolean negative, boolean positive) { return StructureNeighbors.position(negative, positive); }
     public static double[][] boxes(String facing, int position) {
         if (position < 0 || position > 3) throw new IllegalArgumentException("Invalid bench position");
         if ((facing.equals("south") || facing.equals("west")) && position % 2 == 1) position = 4 - position;

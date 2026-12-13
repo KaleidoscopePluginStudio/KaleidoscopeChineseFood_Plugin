@@ -1,6 +1,8 @@
 package ict.minesunshineone.chinesefood.block;
 
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructureAccess;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -21,14 +23,15 @@ public final class FreezerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void protect(BlockBreakEvent event) {
         var block = event.getBlock(); var state = CraftEngineBlocks.getCustomBlockState(block); if (!FreezerStructure.freezer(state)) return;
-        var other = block.getLocation().add(0, FreezerStructure.top(state) ? -1 : 1, 0);
-        if (!Bukkit.isOwnedByCurrentRegion(other) || !BukkitCraftEngine.instance().antiGriefProvider().test(event.getPlayer(), Flag.BREAK, other)) event.setCancelled(true);
+        var other = FreezerStructure.other(block.getLocation(), state);
+        if (!StructureAccess.canBreak(event.getPlayer(), java.util.List.of(block.getLocation(), other),
+                BlockControllers::owned, (index, live) -> index == 1)) event.setCancelled(true);
     }
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void drops(BlockBreakEvent event) {
         var block = event.getBlock(); var state = CraftEngineBlocks.getCustomBlockState(block); if (!FreezerStructure.freezer(state)) return;
-        for (var location : new Location[]{block.getLocation(), block.getLocation().add(0, FreezerStructure.top(state) ? -1 : 1, 0)}) {
-            if (!Bukkit.isOwnedByCurrentRegion(location)) continue;
+        for (var location : new Location[]{block.getLocation(), FreezerStructure.other(block.getLocation(), state)}) {
+            if (!BlockControllers.owned(location)) continue;
             var controller = FreezerStructure.controller(location);
             if (controller != null) {
                 controller.dropPolicy(event.isDropItems(), event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE

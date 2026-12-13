@@ -1,29 +1,34 @@
 package ict.minesunshineone.chinesefood.item;
 
 import ict.minesunshineone.chinesefood.block.FreezerStructure;
-import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
+import net.kaleidoscope.lib.block.BlockControllers;
+import net.kaleidoscope.lib.block.StructurePlacement;
+import net.kaleidoscope.lib.block.StructurePlacement.Cell;
+import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.bukkit.item.behavior.BlockItemBehavior;
-import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.util.Key;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.world.context.BlockPlaceContext;
-import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.block.BlockState;
 import java.util.List;
 
 public final class FreezerItemBehavior extends BlockItemBehavior {
     private static final ThreadLocal<BlockPlaceContext> ACTIVE = new ThreadLocal<>();
-    private static final class PlacementRejected extends RuntimeException { }
     public FreezerItemBehavior(Key id) { super(id); }
+    @Override public InteractionResult useOnBlock(UseOnContext context) {
+        return StructurePlacement.local(context) ? super.useOnBlock(context) : InteractionResult.FAIL;
+    }
     @Override public InteractionResult place(BlockPlaceContext context) {
-        var pos = context.getClickedPos(); var world = (World) context.getLevel().platformWorld();
-        if (!Bukkit.isOwnedByCurrentRegion(new Location(world, pos.x(), pos.y(), pos.z()))) return InteractionResult.FAIL;
+        Location lower = StructurePlacement.clicked(context);
+        if (!BlockControllers.owned(lower) || !BlockControllers.owned(lower.getWorld(), context.getAgainstPos())) {
+            return InteractionResult.FAIL;
+        }
         var previous = ACTIVE.get(); ACTIVE.set(context);
-        try (var scope = FreezerStructure.placement(new Location(world, pos.x(), pos.y(), pos.z()))) { return super.place(context); }
-        catch (PlacementRejected rejected) { return InteractionResult.FAIL; }
+        try (var scope = FreezerStructure.placement(lower)) { return super.place(context); }
+        catch (StructurePlacement.Rejected rejected) { return InteractionResult.FAIL; }
         catch (RuntimeException error) { throw error; }
         catch (Exception error) { throw new IllegalStateException("Could not close freezer placement scope", error); }
         finally { if (previous == null) ACTIVE.remove(); else ACTIVE.set(previous); }
@@ -33,23 +38,11 @@ public final class FreezerItemBehavior extends BlockItemBehavior {
         return FreezerStructure.withDoorState(next, false, false, false);
     }
     @Override protected boolean placeBlock(Location location, ImmutableBlockState lower, List<BlockState> revert) {
-        Location upper = location.clone().add(0, 1, 0);
-        if (!Bukkit.isOwnedByCurrentRegion(upper) || upper.getBlockY() >= upper.getWorld().getMaxHeight()) throw new PlacementRejected();
         var context = ACTIVE.get();
         if (context == null) throw new IllegalStateException("Freezer placement context is missing");
-        for (int y = 0; y <= 1; y++) {
-            var pos = context.getClickedPos().offset(0, y, 0); var target = location.clone().add(0, y, 0);
-            if (!context.getLevel().getBlock(pos).canBeReplaced(context)
-                    || context.getPlayer() != null && !BukkitCraftEngine.instance().antiGriefProvider().test((org.bukkit.entity.Player) context.getPlayer().platformPlayer(), Flag.PLACE, target)) throw new PlacementRejected();
-        }
-        revert.add(upper.getBlock().getState());
-        try {
-            if (!super.placeBlock(location, lower, revert) || !CraftEngineBlocks.place(upper, FreezerStructure.withDoorState(lower, true, false, false), false))
-                throw new IllegalStateException("Freezer placement did not commit both halves");
-            return true;
-        } catch (RuntimeException failure) {
-            for (BlockState previous : revert) previous.update(true, false);
-            throw failure;
-        }
+        if (!FreezerStructure.fits(context, location)) throw new StructurePlacement.Rejected();
+        var upper = new Cell(FreezerStructure.other(location, lower), FreezerStructure.withDoorState(lower, true, false, false));
+        return StructurePlacement.pair(new Cell(location, lower), upper, revert,
+                () -> super.placeBlock(location, lower, revert));
     }
 }

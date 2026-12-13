@@ -4,7 +4,12 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.kaleidoscope.lib.effect.EffectEntities;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import org.bukkit.Bukkit;
@@ -37,6 +42,8 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
 
     private final JavaPlugin plugin;
     private final GoalKey<Creature> goalKey;
+    // The mob owns its goal. Do not keep unloaded mobs alive just for disable cleanup.
+    private final Set<TemptGoal> installed = Collections.newSetFromMap(new WeakHashMap<>());
     private volatile boolean closed;
 
     public CandiedSkewerTempt(JavaPlugin plugin) {
@@ -46,10 +53,16 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
 
     public void attachLoaded() {
         for (World world : Bukkit.getWorlds()) {
-            for (Creature mob : world.getEntitiesByClass(Creature.class)) {
-                if (isFriendly(mob)) {
-                    SafeScheduler.runEntity(this.plugin, mob, () -> attach(mob));
-                }
+            for (var chunk : world.getLoadedChunks()) {
+                int x = chunk.getX(), z = chunk.getZ();
+                SafeScheduler.runRegion(this.plugin, world, x, z, () -> {
+                    if (this.closed || !world.isChunkLoaded(x, z)) return;
+                    var loaded = world.getChunkAt(x, z, false);
+                    if (!loaded.isEntitiesLoaded()) return;
+                    for (Entity entity : loaded.getEntities()) {
+                        if (entity instanceof Creature mob && isFriendly(mob)) attach(mob);
+                    }
+                });
             }
         }
     }
@@ -66,23 +79,43 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
     }
 
     private void attach(Creature mob) {
-        if (this.closed || !this.plugin.isEnabled() || !mob.isValid() || !Bukkit.isOwnedByCurrentRegion(mob)) {
+        if (this.closed || !this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(mob) || !mob.isValid()) {
             return;
         }
-        if (!Bukkit.getMobGoals().hasGoal(mob, this.goalKey)) {
-            Bukkit.getMobGoals().addGoal(mob, PRIORITY, new TemptGoal(mob));
+        var goals = Bukkit.getMobGoals();
+        var existing = goals.getGoal(mob, this.goalKey);
+        synchronized (this.installed) {
+            if (this.closed || (existing != null && this.installed.contains(existing))) return;
         }
+        // A previous plugin instance may still have a pending owner-thread cleanup.
+        if (existing != null) goals.removeGoal(mob, existing);
+        TemptGoal goal = new TemptGoal(mob);
+        goals.addGoal(mob, PRIORITY, goal);
+        synchronized (this.installed) {
+            if (!this.closed) {
+                this.installed.add(goal);
+                return;
+            }
+        }
+        goals.removeGoal(mob, goal);
     }
 
     @Override
     public void close() {
-        this.closed = true;
-        for (World world : Bukkit.getWorlds()) {
-            for (Creature mob : world.getEntitiesByClass(Creature.class)) {
-                if (Bukkit.isOwnedByCurrentRegion(mob)) {
-                    Bukkit.getMobGoals().removeGoal(mob, this.goalKey);
-                }
-            }
+        List<TemptGoal> snapshot;
+        synchronized (this.installed) {
+            this.closed = true;
+            snapshot = List.copyOf(this.installed);
+            this.installed.clear();
+        }
+        if (Bukkit.isStopping()) return;
+        var host = Bukkit.getPluginManager().getPlugin("CraftEngine");
+        for (TemptGoal goal : snapshot) {
+            Runnable remove = () -> {
+                if (goal.mob.isValid()) Bukkit.getMobGoals().removeGoal(goal.mob, goal);
+            };
+            if (Bukkit.isOwnedByCurrentRegion(goal.mob)) remove.run();
+            else SafeScheduler.runEntity(host, goal.mob, remove);
         }
     }
 
@@ -124,7 +157,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
                 this.calmDown--;
                 return false;
             }
-            if (!this.mob.isValid() || !Bukkit.isOwnedByCurrentRegion(this.mob)) {
+            if (!Bukkit.isOwnedByCurrentRegion(this.mob) || !this.mob.isValid()) {
                 return false;
             }
             this.target = findNearestPlayer();
@@ -136,7 +169,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
             if (CandiedSkewerTempt.this.closed || !CandiedSkewerTempt.this.plugin.isEnabled()) {
                 return false;
             }
-            if (this.target == null || !this.mob.isValid() || !Bukkit.isOwnedByCurrentRegion(this.mob)) {
+            if (this.target == null || !Bukkit.isOwnedByCurrentRegion(this.mob) || !this.mob.isValid()) {
                 return false;
             }
             if (!Bukkit.isOwnedByCurrentRegion(this.target) || !isHoldingSkewer(this.target)) {
@@ -150,7 +183,8 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
 
         @Override
         public void tick() {
-            if (this.target == null || !Bukkit.isOwnedByCurrentRegion(this.target)) {
+            if (this.target == null || !Bukkit.isOwnedByCurrentRegion(this.mob)
+                    || !Bukkit.isOwnedByCurrentRegion(this.target) || this.mob.getWorld() != this.target.getWorld()) {
                 return;
             }
             this.mob.lookAt(this.target);
@@ -164,7 +198,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         @Override
         public void stop() {
             this.target = null;
-            if (this.mob.isValid() && Bukkit.isOwnedByCurrentRegion(this.mob)) {
+            if (Bukkit.isOwnedByCurrentRegion(this.mob) && this.mob.isValid()) {
                 this.mob.getPathfinder().stopPathfinding();
             }
             this.calmDown = CALM_DOWN_TICKS;
@@ -183,11 +217,14 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         private Player findNearestPlayer() {
             Player nearest = null;
             double bestDistSq = TEMPT_RANGE_SQ;
-            for (Player player : this.mob.getLocation().getNearbyPlayers(TEMPT_RANGE)) {
+            var at = this.mob.getLocation();
+            var players = Bukkit.isOwnedByCurrentRegion(at, 1) ? at.getNearbyPlayers(TEMPT_RANGE)
+                    : EffectEntities.nearbyOwned(this.mob, org.bukkit.util.BoundingBox.of(at, TEMPT_RANGE, TEMPT_RANGE, TEMPT_RANGE), Player.class);
+            for (Player player : players) {
                 if (!Bukkit.isOwnedByCurrentRegion(player) || !isHoldingSkewer(player)) {
                     continue;
                 }
-                double distSq = this.mob.getLocation().distanceSquared(player.getLocation());
+                double distSq = at.distanceSquared(player.getLocation());
                 if (distSq <= bestDistSq) {
                     bestDistSq = distSq;
                     nearest = player;

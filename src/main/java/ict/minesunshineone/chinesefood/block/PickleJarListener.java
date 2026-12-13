@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block;
 
+import net.kaleidoscope.lib.block.BlockControllers;
 import ict.minesunshineone.chinesefood.block.entity.PickleJarController;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import net.momirealms.craftengine.bukkit.api.*;
@@ -22,8 +23,8 @@ public final class PickleJarListener implements Listener {
     public void drops(BlockBreakEvent event) {
         var block = event.getBlock(); var state = CraftEngineBlocks.getCustomBlockState(block);
         if (state == null || !state.owner().value().id().asString().equals(ChineseFoodIds.PICKLE_JAR)) return;
-        var entity = BukkitAdaptor.adapt(block.getWorld()).storageWorld().getBlockEntityAtIfLoaded(new BlockPos(block.getX(), block.getY(), block.getZ()));
-        var controller = entity == null ? null : entity.controller.get(PickleJarController.class, 0);
+        var controller = BlockControllers.existing(block.getWorld(),
+                new BlockPos(block.getX(), block.getY(), block.getZ()), PickleJarController.class);
         if (controller != null) controller.suppressDrops(!event.isDropItems());
     }
 }

@@ -1,6 +1,8 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.block.FreezerStructure;
+import net.kaleidoscope.lib.block.StructureNeighbors;
+import net.kaleidoscope.lib.block.StructurePlacement;
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
@@ -25,15 +27,9 @@ public final class FreezerBehavior extends BukkitBlockBehavior implements Entity
     @Override public void initControllerId(int id) { }
     @Override public BlockEntityController createBlockEntityController(BlockEntity entity) { return new FreezerController(entity, plugin); }
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context, ImmutableBlockState state) {
-        var pos = context.getClickedPos(); var world = (World) context.getLevel().platformWorld();
-        if (pos.y() + 1 >= world.getMaxHeight()) return null;
-        for (int y = 0; y <= 1; y++) {
-            var target = pos.offset(0, y, 0); var location = new Location(world, target.x(), target.y(), target.z());
-            if (!Bukkit.isOwnedByCurrentRegion(location) || !context.getLevel().getBlock(target).canBeReplaced(context)) return null;
-            if (context.getPlayer() != null && !BukkitCraftEngine.instance().antiGriefProvider().test((Player) context.getPlayer().platformPlayer(), Flag.PLACE, location)) return null;
-        }
+        if (!FreezerStructure.fits(context, StructurePlacement.clicked(context))) return null;
         return FreezerStructure.withDoorState(
-                state.with(state.<Direction>getProperty("facing"), context.getHorizontalDirection().opposite()),
+                StructureNeighbors.facing(state, context.getHorizontalDirection().opposite()),
                 false, false, false);
     }
     @Override public Object updateShape(Object block, Object[] args) {
@@ -45,7 +41,7 @@ public final class FreezerBehavior extends BukkitBlockBehavior implements Entity
         if (FreezerStructure.placing(new Location(world, pos.x(), pos.y(), pos.z()), state)) return args[0];
         var neighbor = BlockStateUtils.getNullableCustomBlockState(args[updateShape$neighborState]);
         if (!FreezerStructure.samePair(state, neighbor)) return BlocksProxy.AIR$defaultState;
-        var next = state.with(state.<Direction>getProperty("facing"), neighbor.get(neighbor.<Direction>getProperty("facing")));
+        var next = StructureNeighbors.facing(state, StructureNeighbors.facing(neighbor));
         if (top) {
             next = FreezerStructure.withDoorState(next, true, FreezerStructure.upperOpen(state), FreezerStructure.lowerOpen(neighbor));
         } else {
