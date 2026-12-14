@@ -141,7 +141,7 @@ pot_exact_foods:
       - minecraft:carrot
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
-      - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice
+      - '#c:raw_ham'
       - kaleidoscopecookery:cooked_rice
     carrier: minecraft:bowl
     cooking_time: 200
@@ -753,7 +753,7 @@ source_fuzzy_foods:
         ingredients:
           - minecraft:carrot
           - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
-          - kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice
+          - '#c:raw_ham'
           - kaleidoscopecookery:cooked_rice
         carrier: minecraft:bowl
         cooking_time: 200
@@ -972,8 +972,8 @@ conditional_exact_foods:
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
-      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
-      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
     carrier: minecraft:bowl
     cooking_time: 200
     stir_fry_count: 3
@@ -986,8 +986,8 @@ conditional_exact_foods:
       - minecraft:potato
       - kaleidoscopecookery:green_chili
       - kaleidoscopecookery:green_chili
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
     carrier: minecraft:bowl
     cooking_time: 200
     stir_fry_count: 3
@@ -1000,8 +1000,8 @@ conditional_exact_foods:
       - minecraft:potato
       - kaleidoscopecookery:green_chili
       - kaleidoscopecookery:green_chili
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
       - kaleidoscopecookery:raw_noodles
     carrier: minecraft:bowl
     cooking_time: 200
@@ -1011,9 +1011,9 @@ conditional_exact_foods:
     result: kaleidoscope_chinesefood:dry_pot_chicken
     count: 1
     ingredients:
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
-      - '#c:foods/raw_chicken|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
+      - '#c:foods/raw_chicken|minecraft:chicken'
       - kaleidoscopecookery:green_chili
       - kaleidoscopecookery:red_chili
     carrier: minecraft:bowl
@@ -1026,7 +1026,7 @@ conditional_exact_foods:
     ingredients:
       - kaleidoscopecookery:rice
       - minecraft:carrot
-      - '#c:raw_meats|kaleidoscope_grilling:beef_chunks|kaleidoscope_grilling:chicken_skin|kaleidoscope_grilling:chicken_wing|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscope_nether:raw_strider_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_cut_small_meats|kaleidoscopecookery:raw_lamb_chops|kaleidoscopecookery:raw_pork_belly|kaleidoscopecookery:sashimi|minecraft:beef|minecraft:chicken|minecraft:cod|minecraft:mutton|minecraft:porkchop|minecraft:salmon|minecraft:tropical_fish'
+      - '#c:raw_meats|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscope_nether:raw_strider_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_cut_small_meats|kaleidoscopecookery:raw_lamb_chops|kaleidoscopecookery:raw_pork_belly|kaleidoscopecookery:sashimi|minecraft:beef|minecraft:chicken|minecraft:cod|minecraft:mutton|minecraft:porkchop|minecraft:salmon|minecraft:tropical_fish'
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
     carrier: minecraft:bowl
     cooking_time: 200
@@ -1036,9 +1036,9 @@ conditional_exact_foods:
     result: kaleidoscope_chinesefood:stir_fried_yellow_beef
     count: 1
     ingredients:
-      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
-      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
-      - '#c:foods/raw_beef|kaleidoscope_grilling:beef_chunks|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
       - kaleidoscopecookery:green_chili
       - kaleidoscopecookery:red_chili
     carrier: minecraft:bowl
@@ -1053,7 +1053,7 @@ conditional_exact_foods:
       - minecraft:potato
       - kaleidoscopecookery:fried_egg|minecraft:egg|minecraft:turtle_egg
       - kaleidoscopecookery:raw_meatball
-      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
     carrier: minecraft:bowl
     cooking_time: 300
     liquid:
@@ -1065,8 +1065,8 @@ conditional_exact_foods:
     ingredients:
       - kaleidoscope_chinesefood:chinese_sauerkraut
       - kaleidoscope_chinesefood:chinese_sauerkraut
-      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
-      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
+      - '#c:foods/raw_beef|kaleidoscopecookery:raw_cow_offal|minecraft:beef'
       - kaleidoscopecookery:raw_noodles
       - kaleidoscopecookery:raw_noodles
       - kaleidoscopecookery:raw_noodles
@@ -1079,9 +1079,9 @@ conditional_exact_foods:
     result: kaleidoscope_chinesefood:sichuan_boiled_pork_slices
     count: 1
     ingredients:
-      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
-      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
-      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop|kaleidoscope_grilling:beef_chunks'
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop'
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop'
+      - '#c:foods/raw_pork|#c:foods/raw_beef|kaleidoscope_nether:ham|kaleidoscope_nether:ham_slice|kaleidoscope_nether:raw_piglin_meat|kaleidoscopecookery:raw_cow_offal|kaleidoscopecookery:raw_pork_belly|minecraft:beef|minecraft:porkchop'
       - kaleidoscopecookery:lettuce
       - kaleidoscopecookery:lettuce
     carrier: minecraft:bowl
@@ -1090,15 +1090,11 @@ conditional_exact_foods:
       - minecraft:lava_bucket
     cook: stockpot
 item_tags:
-  c:foods/raw_beef:
-    - craftengine:kaleidoscope_grilling:beef_chunks
-  c:foods/raw_chicken:
-    - craftengine:kaleidoscope_grilling:chicken_skin
-    - craftengine:kaleidoscope_grilling:chicken_wing
-  c:raw_meats:
-    - craftengine:kaleidoscope_grilling:beef_chunks
-    - craftengine:kaleidoscope_grilling:chicken_skin
-    - craftengine:kaleidoscope_grilling:chicken_wing
+  # Optional members from the source tag; older providers may not declare it themselves.
+  c:raw_ham:
+    - craftengine:farmersdelight:ham
+    - craftengine:kaleidoscope_nether:ham
+    - craftengine:kaleidoscope_nether:ham_slice
   c:seeds:
     - craftengine:kaleidoscope_chinesefood:eggplant_seed
   kaleidoscopecookery:tea_bags:

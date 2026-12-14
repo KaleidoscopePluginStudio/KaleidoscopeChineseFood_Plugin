@@ -80,6 +80,7 @@ import net.kaleidoscope.cookery.api.CookeryExtensionRegistry;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
 import net.kaleidoscope.lib.hud.BlockHudService;
+import net.kaleidoscope.lib.block.CropRegistry;
 import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.InstantSmeltingPolicy;
 import net.kaleidoscope.lib.plugin.LegacyMigrationRegistry;
@@ -126,7 +127,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 7;
+        return 8;
     }
 
     @Override
@@ -327,6 +328,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 false);
 
         getServer().getPluginManager().registerEvents(new WallDecorationBucket(this), this);
+        CropRegistry.registerAge(this, EggplantBehavior.ID, 7, true, true);
         BlockBehaviors.register(Key.of(EggplantBehavior.ID), EggplantBehavior::new);
         BlockBehaviors.register(Key.of(SaltBehavior.ID), (block, section) -> new SaltBehavior(block));
         ItemBehaviors.register(Key.of(SaltBehavior.ITEM), (pack, path, id, section) -> new SaltItemBehavior());
