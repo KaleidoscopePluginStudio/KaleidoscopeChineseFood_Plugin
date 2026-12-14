@@ -1,0 +1,14 @@
+entries:
+  - file: configuration/crop/eggplant.yml
+    block: kaleidoscope_chinesefood:eggplant_crop
+    group: farmland
+    pool: tripwire
+    models:
+      '0': kaleidoscope_chinesefood:block/crop/eggplant/stage0
+      '1': kaleidoscope_chinesefood:block/crop/eggplant/stage0
+      '2': kaleidoscope_chinesefood:block/crop/eggplant/stage2
+      '3': kaleidoscope_chinesefood:block/crop/eggplant/stage2
+      '4': kaleidoscope_chinesefood:block/crop/eggplant/stage4
+      '5': kaleidoscope_chinesefood:block/crop/eggplant/stage5
+      '6': kaleidoscope_chinesefood:block/crop/eggplant/stage6
+      '7': kaleidoscope_chinesefood:block/crop/eggplant/stage7

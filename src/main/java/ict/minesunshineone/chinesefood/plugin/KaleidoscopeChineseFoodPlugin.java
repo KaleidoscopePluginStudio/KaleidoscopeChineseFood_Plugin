@@ -126,7 +126,20 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 6;
+        return 7;
+    }
+
+    @Override
+    protected int bstatsPluginId() {
+        return 36051;
+    }
+
+    @Override
+    protected net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget updateCheckTarget() {
+        return new net.kaleidoscope.lib.plugin.KaleidoscopeUpdateChecker.ReleaseTarget(
+                "森罗物语 · 国味 / 中华美食",
+                "KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin",
+                "https://www.minebbs.com/resources/kaleidoscope-chinese-food.19364/");
     }
 
     @Override
@@ -193,6 +206,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         super.onEnable();
         if (!isEnabled()) return;
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                EggplantBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.FuBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.CoupletBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.BannerBehavior.class));
