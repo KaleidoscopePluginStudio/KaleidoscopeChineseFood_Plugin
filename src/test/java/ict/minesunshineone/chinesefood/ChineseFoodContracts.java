@@ -200,7 +200,9 @@ public final class ChineseFoodContracts {
                 "configuration/decoration/couplet.yml",
                 "configuration/decoration/fu_character.yml")) {
             String yml = Files.readString(packDir.resolve(rel), StandardCharsets.UTF_8);
-            check(yml.contains("id: kaleidoscope/hidden_sapling_dry"), rel + " must use shared sapling dry ID");
+            check(!yml.contains("id: kaleidoscope/hidden_sapling_dry") && !yml.contains("type: sapling"),
+                    rel + " must not consume sapling pool via hidden_sapling_dry");
+            check(yml.contains("id: kaleidoscope/hidden_plant_dry"), rel + " must use shared plant dry ID");
             check(yml.contains("id: kaleidoscope/hidden_kelp_wet"), rel + " must use shared kelp wet ID");
         }
         String eggplant = Files.readString(packDir.resolve("configuration/crop/eggplant.yml"), StandardCharsets.UTF_8);
@@ -208,10 +210,11 @@ public final class ChineseFoodContracts {
         // Option 1 state & visual pool slimming contracts
         for (String rel : List.of("compat/kitchen-blocks.yml", "configuration/block/kitchen_blocks.yml")) {
             String yml = Files.readString(packDir.resolve(rel), StandardCharsets.UTF_8);
-            check(!yml.contains("kaleidoscope_chinesefood/candied_skewer"), rel + " must share kaleidoscope/hidden_sapling_dry");
-            check(yml.contains("id: kaleidoscope/hidden_sapling_dry"), rel + " must reference kaleidoscope/hidden_sapling_dry");
+            check(!yml.contains("kaleidoscope_chinesefood/candied_skewer"), rel + " must share kaleidoscope/hidden_plant_dry");
+            check(!yml.contains("id: kaleidoscope/hidden_sapling_dry") && !yml.contains("type: sapling"),
+                    rel + " must not consume sapling pool via hidden_sapling_dry");
             check(!yml.contains("minecraft:tripwire["), rel + " must not use fixed higher_tripwire override");
-            check(yml.contains("id: kaleidoscope/hidden_plant_dry"), rel + " corn_ristra must share kaleidoscope/hidden_plant_dry");
+            check(yml.contains("id: kaleidoscope/hidden_plant_dry"), rel + " candied skewers and corn_ristra must share kaleidoscope/hidden_plant_dry");
         }
         String freezerYml = Files.readString(packDir.resolve("configuration/appliance/freezer.yml"), StandardCharsets.UTF_8);
         check(freezerYml.contains("door_state:") && !freezerYml.contains("upper_open") && !freezerYml.contains("lower_open"),
