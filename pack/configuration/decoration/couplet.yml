@@ -44,8 +44,8 @@ blocks:
       appearances:
         facing=north,part=lower,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -60,8 +60,8 @@ blocks:
             yaw: 180
         facing=north,part=middle,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -76,8 +76,8 @@ blocks:
             yaw: 180
         facing=north,part=upper,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -92,8 +92,8 @@ blocks:
             yaw: 180
         facing=east,part=lower,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -108,8 +108,8 @@ blocks:
             yaw: 270
         facing=east,part=middle,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -124,8 +124,8 @@ blocks:
             yaw: 270
         facing=east,part=upper,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -140,8 +140,8 @@ blocks:
             yaw: 270
         facing=south,part=lower,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -156,8 +156,8 @@ blocks:
             yaw: 0
         facing=south,part=middle,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -172,8 +172,8 @@ blocks:
             yaw: 0
         facing=south,part=upper,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper
@@ -188,8 +188,8 @@ blocks:
             yaw: 0
         facing=west,part=lower,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/lower
@@ -204,8 +204,8 @@ blocks:
             yaw: 90
         facing=west,part=middle,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/middle
@@ -220,8 +220,8 @@ blocks:
             yaw: 90
         facing=west,part=upper,waterlogged=false:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/couplet/upper

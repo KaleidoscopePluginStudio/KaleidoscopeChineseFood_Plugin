@@ -106,160 +106,160 @@ blocks:
       appearances:
         count=1,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
             yaw: 180
         count=1,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
             yaw: 270
         count=1,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
             yaw: 0
         count=1,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_1
             yaw: 90
         count=2,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
             yaw: 180
         count=2,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
             yaw: 270
         count=2,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
             yaw: 0
         count=2,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_2
             yaw: 90
         count=3,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
             yaw: 180
         count=3,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
             yaw: 270
         count=3,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
             yaw: 0
         count=3,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_3
             yaw: 90
         count=4,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
             yaw: 180
         count=4,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
             yaw: 270
         count=4,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
             yaw: 0
         count=4,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_4
             yaw: 90
         count=5,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
             yaw: 180
         count=5,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
             yaw: 270
         count=5,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
             yaw: 0
         count=5,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/upright_5
@@ -399,128 +399,128 @@ blocks:
       appearances:
         count=1,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
             yaw: 180
         count=1,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
             yaw: 270
         count=1,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
             yaw: 0
         count=1,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_1
             yaw: 90
         count=2,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
             yaw: 180
         count=2,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
             yaw: 270
         count=2,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
             yaw: 0
         count=2,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_2
             yaw: 90
         count=3,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
             yaw: 180
         count=3,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
             yaw: 270
         count=3,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
             yaw: 0
         count=3,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_3
             yaw: 90
         count=4,facing=north:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
             yaw: 180
         count=4,facing=east:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
             yaw: 270
         count=4,facing=south:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4
             yaw: 0
         count=4,facing=west:
           auto_state:
-            type: sapling
-            id: kaleidoscope/hidden_sapling_dry
+            type: sugar_cane
+            id: kaleidoscope/hidden_plant_dry
           transparent: true
           entity_renderer:
             item: show:kaleidoscope_chinesefood/candied_golden_apple_skewer/side_4

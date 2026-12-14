@@ -126,7 +126,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 5;
+        return 6;
     }
 
     @Override
@@ -192,6 +192,10 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         manage(compat.createChefMetadata());
         super.onEnable();
         if (!isEnabled()) return;
+        manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                ict.minesunshineone.chinesefood.block.behavior.FuBehavior.class,
+                ict.minesunshineone.chinesefood.block.behavior.CoupletBehavior.class,
+                ict.minesunshineone.chinesefood.block.behavior.BannerBehavior.class));
 
         InstantSmeltingPolicy.instance().registerBlockBudgetOverride(this, this::isEnabled);
         LegacyMigrationRegistry.instance().register(this, KitchenEffectMigration.LEGACY, KitchenEffectMigration::migrate);
