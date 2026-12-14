@@ -77,6 +77,14 @@ settings:
 
 - [配置与开发手册（`docs/CONFIGURATION_GUIDE.md`）](docs/CONFIGURATION_GUIDE.md) —— 目录结构、`pack/compat/` 联装替换机制、`config.yml` 与 `/kcf` 指令、冰箱/泡菜坛/竹家具/春联/厨师交易/食物效果与岩浆游泳完整参考
 
+## 统计数据
+
+<p align="center">
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051">
+    <img src="https://bstats.org/signatures/bukkit/KaleidoscopeChineseFoodPlugin.svg" alt="bStats 统计曲线" />
+  </a>
+</p>
+
 ## 版权、许可与致谢
 
 - **服务端移植维护**：[KaleidoscopePluginStudio](https://github.com/KaleidoscopePluginStudio)（`MineSunshineOne`）
