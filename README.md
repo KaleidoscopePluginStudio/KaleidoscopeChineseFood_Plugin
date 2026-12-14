@@ -1,20 +1,25 @@
-<div align="center">
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="森罗物语 · 中华美食" width="100%" />
+</p>
 
-<img src="docs/assets/banner.jpg" width="840" alt="森罗物语 · 中华美食" />
+<p align="center">
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/actions/workflows/ci-release.yml"><img src="https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/actions/workflows/ci-release.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases"><img src="https://img.shields.io/github/v/release/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin?logo=github&label=Release&color=1bd96a" alt="Release" /></a>
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051"><img src="https://img.shields.io/bstats/servers/36051?label=bStats%20Servers&color=3b82f6" alt="bStats Servers" /></a>
+  <a href="https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051"><img src="https://img.shields.io/bstats/players/36051?label=bStats%20Players&color=10b981" alt="bStats Players" /></a>
+  <img src="https://img.shields.io/badge/Paper%20%2F%20Folia-1.21.1%E2%80%9326.3-orange" alt="Paper & Folia 1.21.1-26.3" />
+  <img src="https://img.shields.io/badge/CraftEngine-26.11%2B-4c8bf5" alt="CraftEngine 26.11+" />
+  <img src="https://img.shields.io/badge/Upstream-All%20Rights%20Reserved-d32f2f" alt="Upstream All Rights Reserved" />
+  <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info"><img src="https://img.shields.io/badge/QQ%20%E4%BA%A4%E6%B5%81%E7%BE%A4-713747443-12B7F5?logo=tencentqq&logoColor=white" alt="QQ 交流群 713747443" /></a>
+</p>
 
-# 森罗物语 · 国味 / 中华美食（Kaleidoscope Chinese Food）
-
-**基于 [CraftEngine](https://github.com/Xiao-MoMi/craft-engine) 的森罗物语厨房附属插件 · Minecraft 1.21.1–26.3 · Paper / Folia**
-
-[![Release](https://img.shields.io/github/v/release/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin?style=flat-square&label=Release&color=1976D2)](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases)
-[![Servers](https://img.shields.io/bstats/servers/36051?style=flat-square&label=Servers&color=1565C0)](https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051)
-[![Players](https://img.shields.io/bstats/players/36051?style=flat-square&label=Players&color=2E7D32)](https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051)
-[![MineBBS](https://img.shields.io/badge/MineBBS-发布帖-FF8F00?style=flat-square)](https://www.minebbs.com/resources/kaleidoscope-chinese-food.19364/)
-[![QQ 群](https://img.shields.io/badge/QQ%E7%BE%A4-713747443-12B7F5?style=flat-square)](https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info)
-
-[发布版](https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases) · [配置手册](docs/CONFIGURATION_GUIDE.md) · [bStats](https://bstats.org/plugin/bukkit/KaleidoscopeChineseFoodPlugin/36051) · [MineBBS](https://www.minebbs.com/resources/kaleidoscope-chinese-food.19364/) · [QQ 群](https://qun.qq.com/universal-share/share?ac=1&authKey=rzHoizd0h%2BAuWJN7lwcG3o2ieMDa9maHpgJz%2FdN%2FHTm4il746sC%2FbXaWkqIcxLhv&busi_data=eyJncm91cENvZGUiOiI3MTM3NDc0NDMiLCJ0b2tlbiI6IlpJUnY3aDJqZG5nQW1wb1dTQ0NRQ1ZzeFdWTU9ORTZxS0JmWXNKa0kveDh0a2JKc1Q4TjdnaE1UbjJkTHAyejgiLCJ1aW4iOiI0MzQ5NTAxNzkifQ%3D%3D&data=dQuaM0mZNOJwbKHC59aPMnwt1lSEKDOqkdczg9aPVj1FAbnVqHm-IXs5e0Lc6XUWayEUNTlsURh2ZSFG4_76NA&svctype=4&tempid=h5_group_info) · [MC百科](https://www.mcmod.cn/class/24652.html) · [Modrinth](https://modrinth.com/mod/kaleidoscopechinesefood)
-
-</div>
+<p align="center">
+  <a href="https://github.com/KaleidoscopePluginStudio/KaleidoscopeChineseFood_Plugin/releases"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E5%8F%91%E5%B8%83%E7%89%88-2563eb?style=flat" alt="下载发布版" /></a>
+  <a href="docs/CONFIGURATION_GUIDE.md"><img src="https://img.shields.io/badge/%E9%85%8D%E7%BD%AE%E6%89%8B%E5%86%8C-64748b?style=flat" alt="配置手册" /></a>
+  <a href="https://www.minebbs.com/resources/kaleidoscope-chinese-food.19364/"><img src="https://img.shields.io/badge/MineBBS-64748b?style=flat" alt="MineBBS" /></a>
+  <a href="https://www.mcmod.cn/class/24652.html"><img src="https://img.shields.io/badge/MC%E7%99%BE%E7%A7%91-64748b?style=flat" alt="MC百科" /></a>
+  <a href="https://modrinth.com/mod/kaleidoscopechinesefood"><img src="https://img.shields.io/badge/Modrinth-64748b?style=flat" alt="Modrinth" /></a>
+</p>
 
 ---
 
