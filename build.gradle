@@ -3,18 +3,25 @@ plugins {
 }
 
 group = 'ict.minesunshineone'
-version = providers.gradleProperty('version').orElse('26.12.17').get()
+version = providers.gradleProperty('version').orElse('26.12.18').get()
 
 repositories {
     mavenLocal()
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     maven { url = 'https://repo.momirealms.net/releases/' }
+    if (providers.gradleProperty('craftEngineVersion').orElse('').get().endsWith('-SNAPSHOT')) {
+        maven {
+            url = 'https://repo.momirealms.net/snapshots/'
+            mavenContent { snapshotsOnly() }
+            content { includeGroup 'net.momirealms' }
+        }
+    }
 }
 
 def craftEngineVersion = providers.gradleProperty('craftEngineVersion').orElse('26.11').get()
-def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.17').get()
-def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.17').get()
+def libVersion = providers.gradleProperty('kaleidoscopeLibVersion').orElse(providers.gradleProperty('libVersion')).orElse('26.12.18').get()
+def cookeryVersion = providers.gradleProperty('kaleidoscopeCookeryVersion').orElse(providers.gradleProperty('cookeryVersion')).orElse('26.12.18').get()
 def serverDir = providers.gradleProperty('serverDir').orElse(providers.environmentVariable('KALEIDOSCOPE_SERVER_DIR'))
 def serverHome = file(serverDir.orElse('local-server').get())
 def detectServerJar = { File home ->
