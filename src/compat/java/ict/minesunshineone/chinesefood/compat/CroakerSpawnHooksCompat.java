@@ -8,6 +8,8 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -15,6 +17,7 @@ import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -22,12 +25,20 @@ import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
+import net.momirealms.craftengine.libraries.bytebuddy.dynamic.ClassFileLocator;
+import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassReader;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.ClassVisitor;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.MethodVisitor;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.Opcodes;
+import net.momirealms.craftengine.libraries.bytebuddy.jar.asm.Type;
 
+import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.hasDescriptor;
+import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.is;
 import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.named;
-import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArgument;
-import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatchers.takesArguments;
 
 /**
  * Multi-version NaturalSpawner hooks supporting both 1.21.1 and 26.3 via NativeHookRegistry
@@ -67,21 +78,8 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
             Consumer<Object> selectCallback,
             Consumer<Object> createCallback,
             MembershipFn membershipCallback) {
-        int mobsAtArity = findArity(NaturalSpawner.class, "mobsAt", ServerLevel.class, MobCategory.class, 3);
-        int spawnPosArity = findArity(NaturalSpawner.class, "spawnCategoryForPosition", MobCategory.class, ServerLevel.class, 1);
+        Layout layout = Layout.resolve();
         Class<?> codClass = EntityClassResolver.cod();
-        try {
-            NaturalSpawner.class.getDeclaredMethod("isValidSpawnPostitionForType",
-                    ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
-                    MobSpawnSettings.SpawnerData.class, BlockPos.MutableBlockPos.class, double.class);
-            NaturalSpawner.class.getDeclaredMethod("getMobForSpawn", ServerLevel.class, EntityType.class);
-            NaturalSpawner.class.getDeclaredMethod("canSpawnMobAt",
-                    ServerLevel.class, StructureManager.class, ChunkGenerator.class, MobCategory.class,
-                    MobSpawnSettings.SpawnerData.class, BlockPos.class);
-        } catch (ReflectiveOperationException error) {
-            throw new IllegalStateException("Native croaker spawn signatures changed", error);
-        }
-
         MethodHandle poolHandle;
         MethodHandle membershipHandle;
         try {
@@ -118,18 +116,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                     KEY_SPAWNS,
                     named("net.minecraft.world.level.NaturalSpawner"),
                     1,
-                    (builder, type, loader, module, domain) -> builder
-                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
-                                    .on(named("mobsAt").and(takesArguments(mobsAtArity))))
-                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Scope.class)
-                                    .on(named("spawnCategoryForPosition").and(takesArguments(spawnPosArity))
-                                            .and(takesArgument(0, MobCategory.class))))
-                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Select.class)
-                                    .on(named("isValidSpawnPostitionForType").and(takesArguments(7))))
-                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Membership.class)
-                                    .on(named("canSpawnMobAt").and(takesArguments(6))))
-                            .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).bind(TargetClass.class, codClass)
-                                    .to(Create.class).on(named("getMobForSpawn").and(takesArguments(2)))));
+                    (builder, type, loader, module, domain) -> layout.apply(builder, boundSlot, codClass));
         } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
             throw error;
@@ -146,23 +133,100 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         return !active.getAsBoolean() || fn.test(entry, level, pos);
     }
 
-    private static int findArity(Class<?> owner, String name, Class<?> arg0, Class<?> argAt, int index) {
-        int best = -1;
-        for (Method method : owner.getDeclaredMethods()) {
-            if (!name.equals(method.getName())) {
-                continue;
-            }
-            Class<?>[] params = method.getParameterTypes();
-            if (params.length > index && params[0] == arg0 && params[index] == argAt) {
-                if (params.length > best) {
-                    best = params.length;
+    record Layout(String loop, Method pool, Method validate, Method membership, Method create,
+                  Method chunkPool, Method chunkValidate) {
+        static Layout resolve() {
+            try {
+                Class<NaturalSpawner> owner = NaturalSpawner.class;
+                Method create = owner.getDeclaredMethod("getMobForSpawn", ServerLevel.class, EntityType.class);
+                Method validate = owner.getDeclaredMethod("isValidSpawnPostitionForType",
+                        ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
+                        MobSpawnSettings.SpawnerData.class, BlockPos.MutableBlockPos.class, double.class);
+                Method membership = owner.getDeclaredMethod("canSpawnMobAt",
+                        ServerLevel.class, StructureManager.class, ChunkGenerator.class, MobCategory.class,
+                        MobSpawnSettings.SpawnerData.class, BlockPos.class);
+                Method pool;
+                try {
+                    pool = owner.getDeclaredMethod("mobsAt", ServerLevel.class, StructureManager.class,
+                            ChunkGenerator.class, MobCategory.class, BlockPos.class, Holder.class);
+                } catch (NoSuchMethodException withoutBiome) {
+                    pool = owner.getDeclaredMethod("mobsAt", ServerLevel.class, StructureManager.class,
+                            ChunkGenerator.class, MobCategory.class, BlockPos.class);
                 }
+                Method chunkPool = null;
+                Method chunkValidate = null;
+                for (Method method : owner.getDeclaredMethods()) {
+                    if (method.getName().equals("mobsAtWithChunk")) {
+                        chunkPool = withChunk(method, pool, false);
+                    } else if (method.getName().equals("isValidSpawnPostitionForTypeWithChunk")) {
+                        chunkValidate = withChunk(method, validate, true);
+                    }
+                }
+                if ((chunkPool == null) != (chunkValidate == null)) {
+                    throw new IllegalStateException("Incomplete NaturalSpawner WithChunk hooks");
+                }
+                return new Layout(spawnLoop(create), pool, validate, membership, create, chunkPool, chunkValidate);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Native croaker spawn signatures changed", error);
             }
         }
-        if (best < 0) {
-            throw new IllegalStateException("Missing NaturalSpawner." + name);
+
+        private static Method withChunk(Method method, Method original, boolean allowFirstAttempt) {
+            List<Class<?>> expected = new ArrayList<>(List.of(original.getParameterTypes()));
+            expected.add(LevelChunk.class);
+            if (allowFirstAttempt && method.getParameterCount() == expected.size() + 1) {
+                expected.add(boolean.class);
+            }
+            if (!expected.equals(List.of(method.getParameterTypes())) || method.getReturnType() != original.getReturnType()) {
+                throw new IllegalStateException("Unexpected NaturalSpawner signature: " + method);
+            }
+            return method;
         }
-        return best;
+
+        // Leaf retains the eight-argument overload as a delegating wrapper. Scope only the
+        // method that creates mobs, never both the wrapper and the loop it calls.
+        private static String spawnLoop(Method create) {
+            String owner = Type.getInternalName(NaturalSpawner.class);
+            String target = Type.getMethodDescriptor(create);
+            List<String> loops = new ArrayList<>();
+            new ClassReader(ClassFileLocator.ForClassLoader.read(NaturalSpawner.class)).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if (!name.equals("spawnCategoryForPosition") || (access & Opcodes.ACC_STATIC) == 0) {
+                        return null;
+                    }
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String type, String method, String desc, boolean itf) {
+                            if (opcode == Opcodes.INVOKESTATIC && owner.equals(type) && create.getName().equals(method)
+                                    && target.equals(desc)) {
+                                loops.add(descriptor);
+                            }
+                        }
+                    };
+                }
+            }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            if (loops.size() != 1) {
+                throw new IllegalStateException("Unexpected NaturalSpawner spawn loops: " + loops);
+            }
+            return loops.getFirst();
+        }
+
+        DynamicType.Builder<?> apply(DynamicType.Builder<?> builder, int slot, Class<?> codClass) {
+            var pools = is(pool);
+            var validators = is(validate);
+            if (chunkPool != null) {
+                pools = pools.or(is(chunkPool));
+                validators = validators.or(is(chunkValidate));
+            }
+            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Pool.class).on(pools))
+                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Scope.class)
+                            .on(named("spawnCategoryForPosition").and(hasDescriptor(loop))))
+                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Select.class).on(validators))
+                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Membership.class).on(is(membership)))
+                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).bind(TargetClass.class, codClass)
+                            .to(Create.class).on(is(create)));
+        }
     }
 
     synchronized void setActive(boolean active) {
@@ -218,17 +282,29 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
     }
 
     public static final class Select {
-        @Advice.OnMethodEnter
+        @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void enter(@Advice.Argument(1) MobCategory category,
-                                 @Advice.Argument(4) Object entry,
-                                 @HookSlot int slot) {
+        public static void exit(@Advice.Argument(0) Object level,
+                                @Advice.Argument(1) MobCategory category,
+                                @Advice.Argument(4) Object entry,
+                                @Advice.Argument(5) Object pos,
+                                @Advice.Origin("#m") String method,
+                                @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
+                                @HookSlot int slot) throws Throwable {
             if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
             Object raw = NativeHookRegistry.getSlot(slot);
             if (raw instanceof Object[] hooks && hooks[2] instanceof Consumer select) {
-                select.accept(entry);
+                // Leaf inlines WeightedList.contains (value equality), and can skip it on the
+                // first attempt. Only narrow native SUCCESS; never undo a denial or event.
+                boolean accepted = result instanceof Enum<?> status && status.name().equals("SUCCESS");
+                if (accepted && method.equals("isValidSpawnPostitionForTypeWithChunk")
+                        && hooks[4] instanceof MethodHandle handle && !(boolean) handle.invokeExact(entry, level, pos)) {
+                    result = Enum.valueOf(((Enum) result).getDeclaringClass(), "FAIL");
+                    accepted = false;
+                }
+                select.accept(accepted ? entry : null);
             }
         }
     }
