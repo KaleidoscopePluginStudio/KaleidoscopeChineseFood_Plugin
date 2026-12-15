@@ -118,7 +118,7 @@ public final class ChineseFoodRecipeGuide {
                     recipe.result(),
                     1,
                     List.of(
-                            "整组转换，产物数量与投入一致",
+                            recipe.quality() == null ? "整组转换，产物数量与投入一致" : "整组转换，数量不变并保留原料品质",
                             "基础耗时：" + formatSeconds(recipe.baseTime()),
                             "每多1件原料增加0.5秒"))));
         }
@@ -183,14 +183,15 @@ public final class ChineseFoodRecipeGuide {
         for (Map.Entry<Key, FreezerRecipes.Recipe> entry : sorted) {
             FreezerRecipes.Recipe recipe = entry.getValue();
             String zone = recipe.top() ? "上层 · 冷藏室" : "下层 · 冷冻室";
-            list.add(RecipeEntry.builder(entry.getKey().asString(), recipe.result(), 1)
+            RecipeEntry.Builder builder = RecipeEntry.builder(entry.getKey().asString(), recipe.result(), 1)
                     .input(recipe.inputs(), 1)
                     .note("分区：" + zone)
                     .note("整组转换：产出堆叠数量与投入数量一致")
                     .note("耗时公式：基础 " + formatSeconds(recipe.baseTime()) + " + (数量 - 1) × 0.5 秒")
                     .searchTerm("冰箱")
-                    .searchTerm(recipe.top() ? "冷藏室" : "冷冻室")
-                    .build());
+                    .searchTerm(recipe.top() ? "冷藏室" : "冷冻室");
+            if (recipe.quality() != null) builder.note("保留原料品质").searchTerm("品质");
+            list.add(builder.build());
         }
         return list;
     }

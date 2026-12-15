@@ -159,6 +159,7 @@ public final class FreezerController extends BlockEntityController implements In
         }
     }
     private void recomputeAllSlots() {
+        long revision = this.plugin.freezers().revision();
         long mask = 0L;
         for (int slot = 0; slot < this.stacks.length; slot++) {
             Item stack = this.stacks[slot];
@@ -169,7 +170,7 @@ public final class FreezerController extends BlockEntityController implements In
             }
         }
         this.activeSlotsMask = mask;
-        this.recipeRevision = this.plugin.freezers().revision();
+        this.recipeRevision = revision;
     }
     private void door(boolean value) {
         if (!owned()) return;
@@ -245,12 +246,21 @@ public final class FreezerController extends BlockEntityController implements In
             }
             if (this.progress.advance(slot, recipe.baseTime(), stack.count())) {
                 ItemStack result = Items.create(recipe.result(), stack.count());
-                if (result == null || result.getAmount() > result.getMaxStackSize()) {
+                boolean fits = result != null && result.getAmount() == stack.count() && result.getAmount() <= result.getMaxStackSize();
+                if (!fits) {
                     if (this.missingOutputs.add(recipe.result())) {
                         this.plugin.getLogger().warning("Freezer output unavailable/too small for complete input stack: " + recipe.result() + "; preserving input");
                     }
+                    if (recipe.quality() == null) continue;
+                }
+                if (recipe.quality() != null && (!fits || !recipe.quality().transfer((ItemStack) stack.platformItem(), result))) {
+                    // Keep the entire original stack and retry only after an inventory or recipe change.
+                    this.activeSlotsMask &= ~(1L << slot);
+                    this.progress.clear(slot);
+                    completed = true;
                     continue;
                 }
+                if (this.plugin.freezers().match(this.top, stack.id()) != recipe) continue;
                 this.stacks[slot] = ItemStackUtils.wrap(result);
                 this.progress.clear(slot);
                 recomputeSlot(slot);
