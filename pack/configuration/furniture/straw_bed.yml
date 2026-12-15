@@ -1,4 +1,13 @@
-# Older clients have incompatible brown-bed rendering. Reserve otherwise inactive half-height carriers instead.
+# Legacy clients share one dry, unlit CE slab; only the display varies by facing and part.
+items:
+  $$<26.3:
+    show:kaleidoscope_chinesefood/straw_bed/foot:
+      material: minecraft:paper
+      model: kaleidoscope_chinesefood:block/straw_bed
+    show:kaleidoscope_chinesefood/straw_bed/head:
+      material: minecraft:paper
+      model: kaleidoscope_chinesefood:block/straw_bed_head
+
 block_state_mappings:
   $$>=26.3:
     minecraft:straw_bed[facing=north,part=foot,occupied=true]: minecraft:straw_bed[facing=north,part=foot,occupied=false]
@@ -9,15 +18,6 @@ block_state_mappings:
     minecraft:straw_bed[facing=south,part=head,occupied=true]: minecraft:straw_bed[facing=south,part=head,occupied=false]
     minecraft:straw_bed[facing=west,part=head,occupied=true]: minecraft:straw_bed[facing=west,part=head,occupied=false]
     minecraft:straw_bed[facing=east,part=head,occupied=true]: minecraft:straw_bed[facing=east,part=head,occupied=false]
-  $$<26.3:
-    minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
-    minecraft:calibrated_sculk_sensor[facing=north,power=9,sculk_sensor_phase=inactive,waterlogged=false]: minecraft:calibrated_sculk_sensor[facing=north,power=0,sculk_sensor_phase=inactive,waterlogged=false]
 blocks:
   kaleidoscope_chinesefood:straw_bed:
     settings:
@@ -55,61 +55,109 @@ blocks:
           default: foot
       appearances:
         facing=north,part=foot:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=north,part=foot,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=2,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed
-            y: 180
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=north,part=foot,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed
+              y: 180
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/foot
+              display_context: none
+              yaw: 0
         facing=south,part=foot:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=south,part=foot,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=3,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed
-            y: 0
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=south,part=foot,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed
+              y: 0
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/foot
+              display_context: none
+              yaw: 180
         facing=west,part=foot:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=west,part=foot,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=4,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed
-            y: 90
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=west,part=foot,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed
+              y: 90
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/foot
+              display_context: none
+              yaw: 270
         facing=east,part=foot:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=east,part=foot,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=5,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed
-            y: 270
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=east,part=foot,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed
+              y: 270
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/foot
+              display_context: none
+              yaw: 90
         facing=north,part=head:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=north,part=head,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=6,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed_head
-            y: 180
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=north,part=head,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed_head
+              y: 180
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/head
+              display_context: none
+              yaw: 0
         facing=south,part=head:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=south,part=head,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=7,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed_head
-            y: 0
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=south,part=head,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed_head
+              y: 0
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/head
+              display_context: none
+              yaw: 180
         facing=west,part=head:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=west,part=head,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=8,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed_head
-            y: 90
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=west,part=head,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed_head
+              y: 90
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/head
+              display_context: none
+              yaw: 270
         facing=east,part=head:
-          state:
-            $$>=26.3: minecraft:straw_bed[facing=east,part=head,occupied=true]
-            $$<26.3: minecraft:calibrated_sculk_sensor[facing=north,power=9,sculk_sensor_phase=inactive,waterlogged=false]
-          model:
-            path: kaleidoscope_chinesefood:block/straw_bed_head
-            y: 270
+          $$>=26.3:
+            state: minecraft:straw_bed[facing=east,part=head,occupied=true]
+            model:
+              path: kaleidoscope_chinesefood:block/straw_bed_head
+              y: 270
+          $$<26.3:
+            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
+            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            entity_renderer:
+              item: show:kaleidoscope_chinesefood/straw_bed/head
+              display_context: none
+              yaw: 90
       variants:
         facing=north,part=foot:
           appearance: facing=north,part=foot

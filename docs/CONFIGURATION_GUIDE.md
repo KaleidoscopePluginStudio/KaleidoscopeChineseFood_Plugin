@@ -231,7 +231,7 @@ blocks:
 - 通过 `StrawBedSleep` + `StrawBedCompat` 接入完整原版入睡、躺姿与重生点逻辑；
 - 跨版本双载体映射（`furniture/straw_bed.yml`）：
   - `$$>=26.3`：使用原版 `minecraft:straw_bed[facing=...,part=...,occupied=true]`；
-  - `$$<26.3`：复用未激活的半高 `minecraft:calibrated_sculk_sensor`（`power=2..9`）映射，兼容旧版客户端渲染。
+  - `$$<26.3`：床头、床尾四向共用一个不发光的 `minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]`。零面模型保留草席破坏粒子，每半床由一个静态展示按朝向绘制。保留 CE 对应的涂蜡台阶映射；旧版普通客户端仍是半格碰撞，服务端形状不变。
 
 ### 🧧 福字、春联与横批（`WallText` + `couplet_font`）
 
