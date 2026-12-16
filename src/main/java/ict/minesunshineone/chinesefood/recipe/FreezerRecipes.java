@@ -4,6 +4,7 @@ import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.plugin.IntegrationStatus;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kaleidoscope.lib.recipe.ProcessingQuality;
 import net.momirealms.craftengine.core.pack.Pack;
 import net.momirealms.craftengine.core.plugin.config.*;
@@ -12,13 +13,18 @@ import net.momirealms.craftengine.core.util.Key;
 import java.nio.file.Path;
 import java.util.*;
 
-public final class FreezerRecipes extends RetainingSectionParser {
-    public record Recipe(boolean top, Set<String> inputs, String result, int baseTime, ProcessingQuality quality) {
+public final class FreezerRecipes extends RetainingSectionParser implements net.kaleidoscope.lib.recipe.GameplayCatalog.Recipes {
+    public record Recipe(boolean top, Set<String> inputs, String result, int baseTime, ProcessingQuality quality, String id) {
+        public Recipe(boolean top, Set<String> inputs, String result, int baseTime, ProcessingQuality quality) {
+            this(top, inputs, result, baseTime, quality, null);
+        }
+
         public Recipe(boolean top, Set<String> inputs, String result, int baseTime) {
             this(top, inputs, result, baseTime, null);
         }
 
         boolean available() { return quality == null || quality.available(); }
+        boolean allowed() { return available() && (id == null ? CraftingPolicy.allowedResult(result) : CraftingPolicy.allowed(id, result)); }
     }
     private final KaleidoscopeChineseFoodPlugin plugin;
     private final LoadingStage stage = new LoadingStage("chinesefood freezer recipes");
@@ -69,7 +75,7 @@ public final class FreezerRecipes extends RetainingSectionParser {
         for (String input : inputs) {
             if (!seen.add(input)) throw new IllegalArgumentException("Overlapping freezer input: " + input);
         }
-        pending.put(id, new Recipe(top, Set.copyOf(inputs), result, base, quality));
+        pending.put(id, new Recipe(top, Set.copyOf(inputs), result, base, quality, id.asString()));
     }
     private static boolean itemsPresent(ProcessingQuality route) {
         return Items.create(route.input(), 1) != null && Items.create(route.output(), 1) != null;
@@ -88,19 +94,19 @@ public final class FreezerRecipes extends RetainingSectionParser {
             (recipe.top ? top : bottom).put(Key.of(input), recipe);
         recipes = new Index(Map.copyOf(top), Map.copyOf(bottom), Map.copyOf(entries), recipes.revision() + 1);
     }
-    public long revision() { return recipes.revision() + ProcessingQuality.revision(); }
+    public long revision() { return recipes.revision() + ProcessingQuality.revision() + plugin.contentGeneration(); }
     public Recipe match(boolean top, String input) { return match(top, Key.of(input)); }
     public Recipe match(boolean top, Key input) {
         var current = recipes;
         var recipe = (top ? current.top : current.bottom).get(input);
-        return recipe != null && recipe.available() ? recipe : null;
+        return recipe != null && recipe.allowed() ? recipe : null;
     }
     public Map<Key, Recipe> recipes() {
         var current = recipes.entries;
         for (Recipe recipe : current.values()) {
-            if (!recipe.available()) {
+            if (!recipe.allowed()) {
                 var visible = new LinkedHashMap<>(current);
-                visible.values().removeIf(r -> !r.available());
+                visible.values().removeIf(r -> !r.allowed());
                 return Map.copyOf(visible);
             }
         }

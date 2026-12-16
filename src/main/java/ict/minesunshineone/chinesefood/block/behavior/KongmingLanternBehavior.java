@@ -1,7 +1,7 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
-import ict.minesunshineone.chinesefood.entity.*;
+import ict.minesunshineone.chinesefood.entity.KongmingLanterns;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -11,7 +11,6 @@ import net.momirealms.craftengine.core.entity.player.InteractionResult;
 import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -45,16 +44,15 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
         if (heldType != Material.FLINT_AND_STEEL && heldType != Material.FIRE_CHARGE) {
             return InteractionResult.PASS;
         }
-        if (!hasPermissions(actor, at)) {
-            return InteractionResult.FAIL;
+        // FAIL only stops CE processing; cancel vanilla ignition as well on a refused launch.
+        if (!this.lanterns.canLaunch() || !hasPermissions(actor, at)) {
+            return InteractionResult.SUCCESS_AND_CANCEL;
         }
-        ItemDisplay lantern = this.lanterns.spawn(at.clone().add(0.5, 0.5, 0.5), new Vector(), actor.getUniqueId());
-        if (lantern == null) {
-            return InteractionResult.FAIL;
-        }
-        if (!canCommitLaunch(actor, at, slot, held, state) || !CompatBridge.get().lanterns().removeLanternBlock(at)) {
-            lantern.remove();
-            return InteractionResult.FAIL;
+        if (!this.lanterns.launch(at.clone().add(0.5, 0.5, 0.5), new Vector(), actor.getUniqueId(),
+                () -> canCommitLaunch(actor, at, slot, held, state)
+                        && context.getPlayer().getItemInHand(context.getHand()).minecraftItem() == context.getItem().minecraftItem()
+                        && CompatBridge.get().lanterns().removeLanternBlock(at))) {
+            return InteractionResult.SUCCESS_AND_CANCEL;
         }
         if (actor.getGameMode() != GameMode.CREATIVE) {
             if (heldType == Material.FLINT_AND_STEEL) {
@@ -88,7 +86,7 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
     }
 
     private boolean canCommitLaunch(Player actor, Location at, EquipmentSlot slot, ItemStack held, ImmutableBlockState state) {
-        return isActorReady(actor, at)
+        return canIgnite(actor, at) && hasPermissions(actor, at)
                 && actor.getInventory().getItem(slot).equals(held)
                 && CraftEngineBlocks.getCustomBlockState(at.getBlock()) == state;
     }

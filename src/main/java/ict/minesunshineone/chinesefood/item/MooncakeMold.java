@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.item;
 
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -19,6 +20,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 public final class MooncakeMold implements Listener {
+    public static final String RECIPE = "kaleidoscope_chinesefood:mooncake_mold_shaping";
     public static final String MOLD = "kaleidoscope_chinesefood:mooncake_mold";
     public static final String DOUGH = "kaleidoscopecookery:stuffed_dough_food";
     public static final String OUTPUT = "kaleidoscope_chinesefood:raw_mooncake";
@@ -27,8 +29,10 @@ public final class MooncakeMold implements Listener {
         return player.getInventory().getItem(hand == EquipmentSlot.HAND ? EquipmentSlot.OFF_HAND : EquipmentSlot.HAND);
     }
 
+    public static boolean allowed() { return CraftingPolicy.allowed(RECIPE, OUTPUT); }
+
     private boolean ready(Player player, EquipmentSlot hand) {
-        return Bukkit.isOwnedByCurrentRegion(player)
+        return allowed() && Bukkit.isOwnedByCurrentRegion(player)
                 && player.getGameMode() != GameMode.SPECTATOR
                 && Items.id(dough(player, hand)).equals(DOUGH);
     }
@@ -80,6 +84,7 @@ public final class MooncakeMold implements Listener {
             player.sendActionBar(Component.text("生月饼尚未由 CraftEngine 加载，材料已保留"));
             return used;
         }
+        if (!allowed()) return used;
         if (player.getGameMode() != GameMode.CREATIVE) {
             dough(player, hand).subtract(1);
         }

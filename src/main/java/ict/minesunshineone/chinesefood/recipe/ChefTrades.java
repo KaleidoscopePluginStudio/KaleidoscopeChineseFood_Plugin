@@ -10,9 +10,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.cookery.util.RecipeUtils;
+import net.kaleidoscope.lib.plugin.FeatureSwitches;
 import net.kaleidoscope.lib.plugin.RetainingSectionParser;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
@@ -27,8 +29,11 @@ import org.bukkit.Bukkit;
 import org.bukkit.Registry;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.event.entity.VillagerCareerChangeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -55,6 +60,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
             SourceRecipeInfo sourceRecipe) { }
 
     private final JavaPlugin plugin;
+    private final BooleanSupplier naturalChefs;
     private final CompatBridge.ChefTradeService nativeTrades;
     private final AutoCloseable hooks;
     private final LoadingStage stage = new LoadingStage("chinesefood chef trades");
@@ -67,6 +73,8 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
 
     public ChefTrades(JavaPlugin plugin) {
         this.plugin = plugin;
+        this.naturalChefs = plugin instanceof FeatureSwitches.Provider provider
+                ? provider.features().bind("chef-natural-spawn") : () -> true;
         this.nativeTrades = CompatBridge.get().chefTrades();
         this.hooks = this.nativeTrades.installHooks(
                 () -> this.plugin.isEnabled() && active(),
@@ -75,6 +83,32 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
                 this::offer,
                 this::match,
                 this::projectOffers);
+    }
+
+    private static boolean chef(Villager.Profession profession) {
+        String id = profession.getKey().toString();
+        return CHEF_ID.equals(id) || "kaleidoscopecookery:chef".equals(id);
+    }
+
+    // Keep stove POIs available to existing chefs. Only block new employment, not restocking or job loss.
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void employed(VillagerCareerChangeEvent event) {
+        if (event.getReason() == VillagerCareerChangeEvent.ChangeReason.EMPLOYED
+                && !this.naturalChefs.getAsBoolean() && chef(event.getProfession())
+                && !chef(event.getEntity().getProfession())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void spawned(CreatureSpawnEvent event) {
+        if (!(event.getEntity() instanceof Villager villager) || this.naturalChefs.getAsBoolean()) return;
+        var reason = event.getSpawnReason();
+        if ((reason == CreatureSpawnEvent.SpawnReason.NATURAL || reason == CreatureSpawnEvent.SpawnReason.CHUNK_GEN)
+                && chef(villager.getProfession())) {
+            // Keep the village population; do not touch loaded, summoned or cured villagers.
+            villager.setProfession(Villager.Profession.NONE);
+        }
     }
 
     public boolean active() {

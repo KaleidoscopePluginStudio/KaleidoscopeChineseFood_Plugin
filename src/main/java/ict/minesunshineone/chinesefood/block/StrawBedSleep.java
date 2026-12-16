@@ -5,6 +5,7 @@ import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.kaleidoscope.lib.plugin.FeatureSwitches;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -75,7 +76,12 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
                 && BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, at);
     }
 
+    private boolean sleepingEnabled() {
+        return !(plugin instanceof FeatureSwitches.Provider owner) || owner.features().enabled("furniture-sleeping");
+    }
+
     public InteractionResult use(Player player, Object rawPlayer, Location at, ImmutableBlockState state) {
+        if (!sleepingEnabled()) return InteractionResult.PASS;
         if (this.pending.get() != null || player.isSleeping()
                 || !StrawBedStructure.intact(at, state) || !allowed(player, at)) {
             return InteractionResult.FAIL;
@@ -159,7 +165,8 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
             return false;
         }
         Pos headKey = key(session.head());
-        if (this.occupiedBeds.putIfAbsent(headKey, session) != null) {
+        // Protection and bed entry callbacks may have reloaded the switch since use().
+        if (!sleepingEnabled() || this.occupiedBeds.putIfAbsent(headKey, session) != null) {
             return false;
         }
         try {

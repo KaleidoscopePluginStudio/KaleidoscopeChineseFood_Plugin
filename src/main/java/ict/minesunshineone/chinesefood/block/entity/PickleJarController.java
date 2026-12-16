@@ -150,17 +150,28 @@ public final class PickleJarController extends BlockEntityController {
         return true;
     }
     public void tick() {
-        boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != this.plugin.pickles().revision());
+        boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != this.plugin.pickles().version());
         if (!this.dirty && !this.fermenting && !needsRecipeCheck) {
             return;
         }
         if (!owned()) return;
         if (!this.open && this.fermenting) {
+            if (needsRecipeCheck) {
+                recipeDirty = false;
+                recipeRevision = plugin.pickles().version();
+                if (recipe() == null) {
+                    // No input is consumed until finish. Unlock the original stacks on opt-out.
+                    progress = maximum = 0;
+                    flags(false, false, false);
+                    render();
+                    return;
+                }
+            }
             progress++;
             if (progress >= maximum) finish();
             else if (progress % 20 == 0) blockEntity.world.blockEntityChanged(blockEntity.pos);
         } else if (needsRecipeCheck) {
-            recipeDirty = false; recipeRevision = plugin.pickles().revision();
+            recipeDirty = false; recipeRevision = plugin.pickles().version();
             start();
         }
         render();
@@ -184,6 +195,7 @@ public final class PickleJarController extends BlockEntityController {
             prepared[slot] = base.asQuantity(count);
             remaining -= count;
         }
+        if (recipe() != recipe) { progress = maximum = 0; flags(false, false, false); return; }
         System.arraycopy(prepared, 0, stacks, 0, 4);
         while (remaining > 0) {
             int dropCount = Math.min(Math.max(1, base.getMaxStackSize()), remaining);

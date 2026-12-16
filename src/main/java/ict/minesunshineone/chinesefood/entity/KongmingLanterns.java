@@ -1,16 +1,20 @@
 package ict.minesunshineone.chinesefood.entity;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
+import net.kaleidoscope.lib.util.OwnedEntityCleanup;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
-import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
@@ -33,10 +37,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
@@ -52,13 +56,12 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
     private static final int CLOCK_PERSIST_INTERVAL = 20;
     private static final float LANTERN_VIEW_RANGE = 1.5f;
 
-    private final JavaPlugin plugin;
+    private final AddonPlugin plugin;
     private final CompatBridge.LanternService nativeLantern;
-    private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
+    private final LanternFlights<Flight> flights = new LanternFlights<>();
+    private final Set<UUID> igniting = ConcurrentHashMap.newKeySet();
     private final Set<String> dispensing = ConcurrentHashMap.newKeySet();
     private volatile boolean closed;
-    private volatile boolean ready;
-    private boolean recovered;
 
     private static final class Flight {
         final ItemDisplay display;
@@ -67,7 +70,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         final UUID owner;
         int life;
         int age;
-        ScheduledTask task;
+        volatile ScheduledTask task;
 
         Flight(ItemDisplay display, int life, int age, UUID owner) {
             this.display = display;
@@ -79,7 +82,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         }
     }
 
-    public KongmingLanterns(JavaPlugin plugin) {
+    public KongmingLanterns(AddonPlugin plugin) {
         this.plugin = plugin;
         this.nativeLantern = CompatBridge.get().lanterns();
     }
@@ -94,66 +97,97 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
 
     public boolean marked(Entity entity) {
         return entity instanceof ItemDisplay
+                && entity.getPersistentDataContainer().has(MARK, PersistentDataType.INTEGER)
                 && Integer.valueOf(1).equals(entity.getPersistentDataContainer().get(MARK, PersistentDataType.INTEGER));
     }
 
-    private boolean ensureReady() {
-        if (this.ready) {
-            return true;
-        }
-        ItemStack model = Items.create(MODEL, 1);
-        if (model != null && !model.isEmpty()) {
-            this.ready = true;
-            return true;
-        }
-        return false;
+    public void reloadLimits() {
+        this.flights.reload(this.plugin.getConfig(), this.plugin.getLogger());
+    }
+
+    private boolean enabled() {
+        return !this.closed && this.plugin.isEnabled() && this.plugin.features().enabled("lantern-launch") && ItemPolicy.special(ID);
+    }
+
+    public boolean canLaunch() {
+        return enabled() && this.flights.available();
     }
 
     public ItemDisplay spawn(Location at, Vector velocity, UUID owner) {
-        if (this.closed || !this.plugin.isEnabled() || !known(at)) {
-            return null;
+        return launchDisplay(at, velocity, owner, () -> true);
+    }
+
+    public boolean launch(Location at, Vector velocity, UUID owner, BooleanSupplier commit) {
+        if (owner != null && !this.igniting.add(owner)) return false;
+        try {
+            return launchDisplay(at, velocity, owner, commit) != null;
+        } finally {
+            if (owner != null) this.igniting.remove(owner);
         }
-        ItemStack model = Items.create(MODEL, 1);
-        if (model == null || model.isEmpty()) {
-            return null;
-        }
-        this.ready = true;
-        ItemDisplay result = at.getWorld().spawn(at, ItemDisplay.class, display -> {
-            display.getPersistentDataContainer().set(MARK, PersistentDataType.INTEGER, 1);
-            display.getPersistentDataContainer().set(CLOCK, PersistentDataType.LONG, clock(400, 0));
-            if (owner != null) {
-                display.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, owner.toString());
+    }
+
+    private ItemDisplay launchDisplay(Location at, Vector velocity, UUID owner, BooleanSupplier commit) {
+        if (!enabled() || !known(at)) return null;
+        try (var reservation = this.flights.reserve()) {
+            if (reservation == null) return null;
+            ItemStack model = Items.create(MODEL, 1);
+            if (model == null || model.isEmpty()) return null;
+            // EntityAddToWorld fires inside spawn. Publish MARK only after the source has
+            // committed, so a provisional display cannot be adopted or saved as a free flight.
+            ItemDisplay display = at.getWorld().spawn(at, ItemDisplay.class, entity -> {
+                entity.setPersistent(false);
+                entity.setItemStack(model);
+                entity.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                entity.setTransformation(new Transformation(new Vector3f(0, 0.5f, 0), new Quaternionf(), new Vector3f(1), new Quaternionf()));
+                entity.setBrightness(BRIGHT);
+                entity.setShadowRadius(0.3f);
+                entity.setDisplayWidth(1);
+                entity.setDisplayHeight(1);
+                entity.setTeleportDuration(1);
+                entity.setViewRange(LANTERN_VIEW_RANGE);
+                entity.setGravity(false);
+                entity.setInvulnerable(true);
+                Object raw = BukkitAdaptor.adapt(entity).minecraftEntity();
+                this.nativeLantern.geometry(raw);
+                this.nativeLantern.velocity(raw, velocity.getX(), velocity.getY(), velocity.getZ());
+            });
+            boolean committed = false;
+            Flight flight = null;
+            try {
+                if (!enabled() || !Bukkit.isOwnedByCurrentRegion(display) || !display.isValid()
+                        || display.getWorld() != at.getWorld()) return null;
+                flight = new Flight(display, reservation.lifetime(), 0, owner);
+                if (!reservation.attach(display.getUniqueId(), flight) || !schedule(flight)) return null;
+                persistClock(flight);
+                PersistentDataContainer data = display.getPersistentDataContainer();
+                if (owner != null) data.set(OWNER, PersistentDataType.STRING, owner.toString());
+                if (!enabled() || !reservation.current(display.getUniqueId(), flight) || !display.isValid()
+                        || !commit.getAsBoolean()) return null;
+                committed = true;
+                data.set(MARK, PersistentDataType.INTEGER, 1);
+                display.setPersistent(true);
+                return display;
+            } finally {
+                if (!committed) {
+                    if (flight != null) detach(flight);
+                    if (!Bukkit.isOwnedByCurrentRegion(display) || display.isValid()) {
+                        OwnedEntityCleanup.discard(display, this.plugin.getLogger());
+                    }
+                }
             }
-            display.setItemStack(model);
-            display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            display.setTransformation(new Transformation(new Vector3f(0, 0.5f, 0), new Quaternionf(), new Vector3f(1), new Quaternionf()));
-            display.setBrightness(BRIGHT);
-            display.setShadowRadius(0.3f);
-            display.setDisplayWidth(1);
-            display.setDisplayHeight(1);
-            display.setTeleportDuration(1);
-            display.setViewRange(LANTERN_VIEW_RANGE);
-            display.setGravity(false);
-            display.setInvulnerable(true);
-            display.setPersistent(true);
-            Object raw = BukkitAdaptor.adapt(display).minecraftEntity();
-            this.nativeLantern.geometry(raw);
-            this.nativeLantern.velocity(raw, velocity.getX(), velocity.getY(), velocity.getZ());
-        });
-        if (!result.isValid()) {
-            return null;
         }
-        adopt(result);
-        return result;
     }
 
     private void adopt(ItemDisplay display) {
-        if (this.closed || !ensureReady() || !this.plugin.isEnabled()
-                || !Bukkit.isOwnedByCurrentRegion(display) || this.flights.containsKey(display.getUniqueId())) {
+        if (this.closed || !this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(display)
+                || this.flights.get(display.getUniqueId()) != null) return;
+        PersistentDataContainer data = display.getPersistentDataContainer();
+        if ((data.has(CLOCK) && !data.has(CLOCK, PersistentDataType.LONG))
+                || (data.has(OWNER) && !data.has(OWNER, PersistentDataType.STRING))) {
+            display.remove();
             return;
         }
-        PersistentDataContainer data = display.getPersistentDataContainer();
-        long saved = data.getOrDefault(CLOCK, PersistentDataType.LONG, clock(400, 0));
+        long saved = data.getOrDefault(CLOCK, PersistentDataType.LONG, clock(LanternFlights.Limits.DEFAULT.lifetime(), 0));
         int life = (int) saved;
         int age = (int) (saved >>> 32);
         UUID owner = null;
@@ -166,26 +200,52 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
             display.remove();
             return;
         }
-        if (life < 0 || life > 400 || age < 0 || age > 400) {
+        if (life <= 0 || age < 0 || (long) life + age > Integer.MAX_VALUE) {
             display.remove();
             return;
         }
         Flight flight = new Flight(display, life, age, owner);
-        if (this.flights.putIfAbsent(display.getUniqueId(), flight) != null) {
-            return;
+        if (!this.flights.restore(display.getUniqueId(), flight)) return;
+        boolean scheduled = false;
+        try {
+            scheduled = schedule(flight);
+        } finally {
+            // A retired scheduler normally means unload. Do not strand a live display.
+            if (!scheduled && !this.closed && this.plugin.isEnabled()
+                    && Bukkit.isOwnedByCurrentRegion(display) && display.isValid()) display.remove();
         }
-        this.nativeLantern.geometry(flight.raw);
-        flight.task = display.getScheduler().runAtFixedRate(this.plugin, task -> {
-            if (this.closed || !this.plugin.isEnabled() || !display.isValid()) {
-                task.cancel();
-                this.flights.remove(display.getUniqueId(), flight);
-                return;
-            }
-            tick(flight);
-        }, () -> this.flights.remove(display.getUniqueId(), flight), 1, 1);
-        if (flight.task == null) {
-            this.flights.remove(display.getUniqueId(), flight);
+    }
+
+    private boolean schedule(Flight flight) {
+        ItemDisplay display = flight.display;
+        UUID id = display.getUniqueId();
+        boolean scheduled = false;
+        try {
+            this.nativeLantern.geometry(flight.raw);
+            flight.task = SafeScheduler.runEntityAtFixedRate(this.plugin, display, task -> {
+                if (this.closed || !this.plugin.isEnabled() || !display.isValid()) {
+                    task.cancel();
+                    this.flights.remove(id, flight);
+                    return;
+                }
+                try {
+                    tick(flight);
+                } catch (RuntimeException | Error error) {
+                    detach(flight);
+                    if (Bukkit.isOwnedByCurrentRegion(display) && display.isValid()) display.remove();
+                    throw error;
+                }
+            }, () -> this.flights.remove(id, flight), 1, 1);
+            scheduled = flight.task != null && this.flights.get(id) == flight;
+            return scheduled;
+        } finally {
+            if (!scheduled) detach(flight);
         }
+    }
+
+    private void detach(Flight flight) {
+        this.flights.remove(flight.display.getUniqueId(), flight);
+        if (flight.task != null) flight.task.cancel();
     }
 
     private void tick(Flight flight) {
@@ -250,31 +310,26 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
 
     @EventHandler
     public void added(EntityAddToWorldEvent event) {
-        if (marked(event.getEntity())) {
-            adopt((ItemDisplay) event.getEntity());
+        if (!this.closed && event.getEntity() instanceof ItemDisplay display
+                && Bukkit.isOwnedByCurrentRegion(display) && marked(display)) {
+            adopt(display);
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void reload(CraftEngineReloadEvent event) {
-        if (this.closed) {
-            return;
-        }
-        this.ready = true;
-        if (this.recovered) {
-            return;
-        }
-        this.recovered = true;
+    // Saved displays already contain the model. Recovery does not need a CE reload event.
+    public void recoverLoaded() {
+        if (this.closed) return;
         for (World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
                 int x = chunk.getX();
                 int z = chunk.getZ();
-                Bukkit.getRegionScheduler().execute(this.plugin, world, x, z, () -> {
+                SafeScheduler.runRegion(this.plugin, world, x, z, () -> {
                     if (this.closed || !world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
                         return;
                     }
-                    for (Entity entity : world.getChunkAt(x, z).getEntities()) {
-                        if (marked(entity) && Bukkit.isOwnedByCurrentRegion(entity)) {
+                    if (!chunk.isEntitiesLoaded()) return;
+                    for (Entity entity : chunk.getEntities()) {
+                        if (Bukkit.isOwnedByCurrentRegion(entity) && marked(entity)) {
                             adopt((ItemDisplay) entity);
                         }
                     }
@@ -289,42 +344,54 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
 
     @EventHandler
     public void chunkUnload(ChunkUnloadEvent event) {
-        if (this.flights.isEmpty()) {
-            return;
+        if (!this.flights.isEmpty() && event.getChunk().isEntitiesLoaded()) {
+            for (Entity entity : event.getChunk().getEntities()) saveIfTracked(entity);
         }
-        for (Entity entity : event.getChunk().getEntities()) {
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void entitiesUnload(EntitiesUnloadEvent event) {
+        if (this.flights.isEmpty()) return;
+        for (Entity entity : event.getEntities()) {
+            Flight flight = saveIfTracked(entity);
+            if (flight != null) detach(flight);
+        }
+    }
+
+    private Flight saveIfTracked(Entity entity) {
+        if (entity instanceof ItemDisplay) {
             Flight flight = this.flights.get(entity.getUniqueId());
-            if (flight != null && Bukkit.isOwnedByCurrentRegion(flight.display)) {
+            if (flight != null && flight.display == entity && Bukkit.isOwnedByCurrentRegion(flight.display)) {
                 persistClock(flight);
+                return flight;
             }
         }
+        return null;
     }
 
     @EventHandler
     public void removed(EntityRemoveFromWorldEvent event) {
-        Flight flight = this.flights.remove(event.getEntity().getUniqueId());
-        if (flight != null) {
-            if (!flight.display.isDead() && Bukkit.isOwnedByCurrentRegion(flight.display)) {
-                persistClock(flight);
-            }
-            if (flight.task != null) {
-                flight.task.cancel();
-            }
+        Entity entity = event.getEntity();
+        if (!(entity instanceof ItemDisplay)) return;
+        Flight flight = this.flights.get(entity.getUniqueId());
+        if (flight != null && flight.display == entity) {
+            detach(flight);
+            if (Bukkit.isOwnedByCurrentRegion(entity) && !entity.isDead()) persistClock(flight);
         }
     }
 
     public Object dispense(Object source, Object raw) {
-        if (this.closed || !this.plugin.isEnabled()) {
-            return null;
-        }
         ItemStack stack = ItemStackUtils.asCraftMirror(raw);
         if (!Items.id(stack).equals(ID)) {
             return null;
         }
         Location at = this.nativeLantern.source(source);
-        if (!known(at) || at.getBlock().getType() != Material.DISPENSER) {
+        if (!known(at)) return raw;
+        if (at.getBlock().getType() != Material.DISPENSER) {
             return null;
         }
+        // A null result delegates to vanilla (and would eject the item).
+        if (!canLaunch()) return raw;
         int slot = this.nativeLantern.sourceSlot(source, raw);
         if (slot < 0) {
             return raw;
@@ -344,7 +411,7 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
             Vector velocity = new Vector(direction.getModX() * 0.3, 0.1, direction.getModZ() * 0.3);
             ItemStack item = before.clone();
             item.setAmount(1);
-            BlockDispenseEvent event = new BlockDispenseEvent(at.getBlock(), item, velocity);
+            BlockDispenseEvent event = new BlockDispenseEvent(at.getBlock(), item.clone(), velocity);
             if (!event.callEvent() || !event.getItem().isSimilar(item) || event.getItem().getAmount() != 1
                     || !known(at) || !stack.equals(before) || !at.getBlock().getBlockData().equals(state)
                     || !this.nativeLantern.sourceOwns(source, raw, slot)) {
@@ -354,16 +421,12 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
             if (!Double.isFinite(motion.getX()) || !Double.isFinite(motion.getY()) || !Double.isFinite(motion.getZ())) {
                 return this.nativeLantern.sourceItem(source, slot);
             }
-            ItemDisplay lantern = spawn(target.clone().add(0.5, 0.5, 0.5), motion, null);
-            if (lantern == null) {
-                return this.nativeLantern.sourceItem(source, slot);
-            }
-            if (!known(at) || !stack.equals(before) || !at.getBlock().getBlockData().equals(state)
-                    || !this.nativeLantern.sourceOwns(source, raw, slot)) {
-                lantern.remove();
-                return this.nativeLantern.sourceItem(source, slot);
-            }
-            this.nativeLantern.consume(raw);
+            if (!launch(target.clone().add(0.5, 0.5, 0.5), motion, null, () -> {
+                if (!known(at) || !stack.equals(before) || !at.getBlock().getBlockData().equals(state)
+                        || !this.nativeLantern.sourceOwns(source, raw, slot)) return false;
+                this.nativeLantern.consume(raw);
+                return true;
+            })) return this.nativeLantern.sourceItem(source, slot);
             this.nativeLantern.launchSound(target);
             return this.nativeLantern.sourceItem(source, slot);
         } finally {
@@ -374,12 +437,11 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
     @Override
     public void close() {
         this.closed = true;
-        for (Flight flight : this.flights.values()) {
-            if (flight.task != null) {
-                flight.task.cancel();
-            }
+        for (Flight flight : this.flights.close()) {
+            if (flight.task != null) flight.task.cancel();
+            if (Bukkit.isOwnedByCurrentRegion(flight.display) && flight.display.isValid()) persistClock(flight);
         }
-        this.flights.clear();
+        this.igniting.clear();
         this.dispensing.clear();
     }
 }

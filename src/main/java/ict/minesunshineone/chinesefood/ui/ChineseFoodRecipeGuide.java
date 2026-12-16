@@ -19,6 +19,7 @@ import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
 import net.kaleidoscope.lib.recipe.RecipeGuide;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.ui.GuiIcons;
 import net.momirealms.craftengine.core.item.recipe.AbstractFixedResultRecipe;
@@ -56,27 +57,27 @@ public final class ChineseFoodRecipeGuide {
                         "腌菜缸",
                         ChineseFoodIds.PICKLE_JAR,
                         List.of("四槽泡菜发酵工艺", "每槽固定放入 4 件原料，潜行合盖开始发酵"),
-                        RecipeHub.indexed(() -> pickles == null ? null : pickles.recipes(),
+                        RecipeHub.indexed(() -> pickles == null ? null : pickles.version(),
                                 () -> pickleEntries(pickles))),
                 RecipeHub.Station.of(
                         STATION_FREEZER,
                         "冰箱冷藏 / 冷冻",
                         ChineseFoodIds.FREEZER,
                         List.of("上层冷藏室与下层冷冻室", "整组转换，耗时随堆叠数每多 1 件增加 0.5 秒"),
-                        RecipeHub.indexed(() -> freezers == null ? null : freezers.recipes(),
+                        RecipeHub.indexed(() -> freezers == null ? null : freezers.revision(),
                                 () -> freezerEntries(freezers))),
                 RecipeHub.Station.of(
                         STATION_MOONCAKE_MOLD,
                         "月饼模具",
                         MooncakeMold.MOLD,
                         List.of("主副手双手交互成型", "不消耗月饼模具，消耗带馅面团产出生月饼"),
-                        RecipeHub.indexed(ChineseFoodRecipeGuide::mooncakeMoldEntries)),
+                        RecipeHub.indexed(MooncakeMold::allowed, ChineseFoodRecipeGuide::mooncakeMoldEntries)),
                 RecipeHub.Station.of(
                         STATION_SUGAR_SYRUP,
                         "糖浆汤锅蘸取",
                         ChineseFoodIds.CANDIED_GOLDEN_APPLE_SKEWER,
                         List.of("汤锅加水熬煮 1–9 份糖制成热糖浆", "手持金苹果串右键蘸取，1 份糖可蘸取 1 串"),
-                        RecipeHub.indexed(ChineseFoodRecipeGuide::sugarSyrupEntries)),
+                        RecipeHub.indexed(ChineseFoodRecipeGuide::sugarSyrupAllowed, ChineseFoodRecipeGuide::sugarSyrupEntries)),
                 RecipeHub.Station.of(
                         STATION_CHEF_TRADES,
                         "厨师村民交易",
@@ -197,10 +198,10 @@ public final class ChineseFoodRecipeGuide {
     }
 
     private static List<RecipeEntry> mooncakeMoldEntries() {
-        if (Items.create(MooncakeMold.OUTPUT, 1) == null) {
+        if (!MooncakeMold.allowed() || Items.create(MooncakeMold.OUTPUT, 1) == null) {
             return List.of();
         }
-        return List.of(RecipeEntry.builder("kaleidoscope_chinesefood:mooncake_mold_shaping", MooncakeMold.OUTPUT, 1)
+        return List.of(RecipeEntry.builder(MooncakeMold.RECIPE, MooncakeMold.OUTPUT, 1)
                 .tool(MooncakeMold.MOLD)
                 .input(MooncakeMold.DOUGH, 1)
                 .note("操作方式：一手持月饼模具、另一手持带馅面团，长按右键成型")
@@ -212,8 +213,18 @@ public final class ChineseFoodRecipeGuide {
                 .build());
     }
 
+    private static boolean sugarSyrupAllowed() {
+        // The guide combines the nine stockpot variants into one display entry.
+        if (!CraftingPolicy.restricted()) return true;
+        for (int sugar = 1; sugar <= 9; sugar++) {
+            if (CraftingPolicy.allowed("kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/sugar_syrup_golden_apple_" + sugar,
+                    ChineseFoodIds.CANDIED_GOLDEN_APPLE_SKEWER)) return true;
+        }
+        return false;
+    }
+
     private static List<RecipeEntry> sugarSyrupEntries() {
-        if (Items.create(ChineseFoodIds.CANDIED_GOLDEN_APPLE_SKEWER, 1) == null
+        if (!sugarSyrupAllowed() || Items.create(ChineseFoodIds.CANDIED_GOLDEN_APPLE_SKEWER, 1) == null
                 || Items.create(ChineseFoodIds.GOLDEN_APPLE_SKEWER, 1) == null) {
             return List.of();
         }

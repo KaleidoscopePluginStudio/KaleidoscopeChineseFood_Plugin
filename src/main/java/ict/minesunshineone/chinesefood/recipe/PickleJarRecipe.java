@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.recipe;
 
 import java.util.*;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 
 public record PickleJarRecipe(String id, List<Set<String>> ingredients, String result, int count, int ticks) {
     public record Stack(String id, int count) { }
@@ -57,6 +58,8 @@ public record PickleJarRecipe(String id, List<Set<String>> ingredients, String r
         }
         return true;
     }
+
+    public boolean allowed() { return CraftingPolicy.allowed(id, result); }
 
     public int totalOutput() { return Math.min(count * 4, 16); }
 }

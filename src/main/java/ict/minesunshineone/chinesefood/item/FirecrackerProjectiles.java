@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
 import ict.minesunshineone.chinesefood.block.FirecrackerEffects;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
@@ -20,15 +22,15 @@ import org.bukkit.entity.Snowball;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
+import net.kaleidoscope.lib.plugin.AddonPlugin;
 
 public final class FirecrackerProjectiles {
     public static final NamespacedKey MARK = new NamespacedKey("kaleidoscope_chinesefood", "firecracker_projectile");
-    private final JavaPlugin plugin;
+    private final AddonPlugin plugin;
     private final CompatBridge.FirecrackerService nativeFirecrackers;
     private final Set<UUID> launching = ConcurrentHashMap.newKeySet();
 
-    public FirecrackerProjectiles(JavaPlugin plugin) {
+    public FirecrackerProjectiles(AddonPlugin plugin) {
         this.plugin = plugin;
         this.nativeFirecrackers = CompatBridge.get().firecrackers();
     }
@@ -44,7 +46,8 @@ public final class FirecrackerProjectiles {
     }
 
     public boolean launch(Player actor, Object nativeActor, EquipmentSlot slot) {
-        if (!this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()
+        if (!this.plugin.isEnabled() || !ItemPolicy.special(FirecrackerEffects.ID) || !this.plugin.features().enabled("firecracker-throwing")
+                || !Bukkit.isOwnedByCurrentRegion(actor) || !actor.isValid() || actor.isDead()
                 || actor.getGameMode() == GameMode.SPECTATOR || !this.launching.add(actor.getUniqueId())) {
             return false;
         }
@@ -93,7 +96,8 @@ public final class FirecrackerProjectiles {
     }
 
     private boolean ready(Player actor, EquipmentSlot slot, ItemStack held, Location origin) {
-        return this.plugin.isEnabled() && Bukkit.isOwnedByCurrentRegion(actor) && actor.isValid() && !actor.isDead()
+        return this.plugin.isEnabled() && ItemPolicy.special(FirecrackerEffects.ID) && this.plugin.features().enabled("firecracker-throwing")
+                && Bukkit.isOwnedByCurrentRegion(actor) && actor.isValid() && !actor.isDead()
                 && actor.getGameMode() != GameMode.SPECTATOR && actor.getWorld() == origin.getWorld()
                 && actor.getLocation().distanceSquared(origin) < 1e-12
                 && actor.getInventory().getItem(slot).equals(held);
