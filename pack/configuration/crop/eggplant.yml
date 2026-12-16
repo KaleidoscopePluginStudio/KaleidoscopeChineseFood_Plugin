@@ -138,6 +138,8 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_chinesefood:eggplant_seed
+          functions:
+            - type: kaleidoscopecookery:crop_drops
         - rolls: 1
           conditions:
             - type: match_block_property
@@ -146,3 +148,5 @@ blocks:
           entries:
             - type: item
               item: kaleidoscope_chinesefood:eggplant
+          functions:
+            - type: kaleidoscopecookery:crop_drops

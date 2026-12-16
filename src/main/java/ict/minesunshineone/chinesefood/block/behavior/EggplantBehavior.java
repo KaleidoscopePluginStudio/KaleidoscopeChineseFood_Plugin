@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
+import net.kaleidoscope.lib.recipe.CropLoot;
+import net.kaleidoscope.lib.recipe.CropSettings;
 import net.kaleidoscope.lib.block.NativeCropGrowth;
 import net.kaleidoscope.lib.compat.GameRuleCompat;
 import net.kaleidoscope.lib.item.Items;
@@ -27,7 +29,7 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
     public static final String ID="kaleidoscope_chinesefood:eggplant_crop", FRUIT="kaleidoscope_chinesefood:eggplant", SEED="kaleidoscope_chinesefood:eggplant_seed";
     private final IntegerProperty age;
     private final CropBlockBehavior bonemeal;
-    public EggplantBehavior(BlockDefinition block,ConfigSection section){super(block);age=(IntegerProperty)block.<Integer>getProperty("age");bonemeal=CropBlockBehavior.FACTORY.create(block,section);}
+    public EggplantBehavior(BlockDefinition block,ConfigSection section){super(block);age=(IntegerProperty)block.<Integer>getProperty("age");bonemeal=CropBlockBehavior.FACTORY.create(block,CropSettings.of(block).growthSection(section));}
     public static EggplantBehavior from(ImmutableBlockState state){return state==null?null:state.behavior().getFirst(EggplantBehavior.class);}
     @Override public ImmutableBlockState updateStateForPlacement(BlockPlaceContext context,ImmutableBlockState state){return state.with(age,0);}
     @Override public boolean canRandomlyTick(ImmutableBlockState state){return state.get(age)<7;}
@@ -50,7 +52,7 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
     private boolean sameTrample(org.bukkit.entity.Entity actor,Location at,ImmutableBlockState state){return Bukkit.isOwnedByCurrentRegion(actor)&&Bukkit.isOwnedByCurrentRegion(at)&&actor.isValid()&&!actor.isDead()&&actor.getWorld()==at.getWorld()&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==state;}
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
         if(context.getPlayer()!=null&&(!Bukkit.isOwnedByCurrentRegion((Player)context.getPlayer().platformPlayer())||!Bukkit.isOwnedByCurrentRegion(location(context))))return InteractionResult.FAIL;
-        if(context.getItem().id().asString().equals("kaleidoscopecookery:sickle"))return InteractionResult.PASS;
+        if(CropLoot.isRangeTool(context.getItem()) || state.get(age)==7 && !CropSettings.of(state).hand())return InteractionResult.PASS;
         if(state.get(age)==7&&context.getPlayer()!=null){
             var at=location(context);var actor=(Player)context.getPlayer().platformPlayer();
             return harvest(actor,at,state,false,context.getHand()==net.momirealms.craftengine.core.entity.player.InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND)?InteractionResult.SUCCESS_AND_CANCEL:InteractionResult.FAIL;
@@ -67,11 +69,13 @@ public final class EggplantBehavior extends BukkitBlockBehavior implements Bonem
         var before=actor.getLocation();
         if(!unchanged(actor,before,at,expected)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.BREAK,at)||!unchanged(actor,before,at,expected)
             ||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!unchanged(actor,before,at,expected))return false;
+        var rule=CropSettings.of(expected);
+        if(!rule.allow(sickle))return false;
         var fruit=Items.create(FRUIT,1);var seed=sickle?Items.create(SEED,1):null;if(fruit==null||sickle&&seed==null)return false;
         var drops=new ArrayList<ItemStack>();drops.add(fruit);if(seed!=null)drops.add(seed);
-        var event=new PlayerHarvestBlockEvent(actor,at.getBlock(),hand,drops);
+        var event=new PlayerHarvestBlockEvent(actor,at.getBlock(),hand,CropLoot.adjust(expected,sickle,drops));
         if(!event.callEvent()||!unchanged(actor,before,at,expected))return false;
-        var next=expected.with(age,sickle?0:5);if(!CraftEngineBlocks.place(at,next,false))return false;
+        var next=expected.with(age,rule.reset(sickle,sickle?0:5,7));if(!CraftEngineBlocks.place(at,next,false))return false;
         if(!unchanged(actor,before,at,next)){if(Bukkit.isOwnedByCurrentRegion(at)&&CraftEngineBlocks.getCustomBlockState(at.getBlock())==next)CraftEngineBlocks.place(at,expected,false);return false;}
         if(GameRuleCompat.blockDrops(at.getWorld()))for(var drop:event.getItemsHarvested())if(drop!=null&&!drop.isEmpty())at.getWorld().dropItemNaturally(at.clone().add(.5,.5,.5),drop);
         at.getWorld().playSound(at,Sound.BLOCK_CROP_BREAK,SoundCategory.BLOCKS,1,1);return true;

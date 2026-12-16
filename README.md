@@ -76,6 +76,7 @@ settings:
 
 ## 进阶文档
 
+- [服主配置字段表](docs/SETTINGS.md) —— 默认值、取值范围、生效方式、逐件开关与本模块作物设置。
 - [配置与开发手册（`docs/CONFIGURATION_GUIDE.md`）](docs/CONFIGURATION_GUIDE.md) —— 目录结构、`pack/compat/` 联装替换机制、`config.yml` 与 `/kcf` 指令、冰箱/泡菜坛/竹家具/春联/厨师交易/食物效果与岩浆游泳完整参考
 
 ## 统计数据

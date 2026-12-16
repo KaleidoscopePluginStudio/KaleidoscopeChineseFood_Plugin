@@ -1,5 +1,7 @@
 # 📘 森罗物语 · 国味 / 中华美食 配置与开发手册
 
+> **服主入口**：[配置字段表、默认值、范围与重载方式](SETTINGS.md) · [本模块作物 ID 与产量设置](SETTINGS.md#planting)。下文保留 CE 行为与配方的详细写法。
+
 > 返回主说明文档：[README.md](../README.md)
 
 ## 基本标识与前置
@@ -12,7 +14,7 @@
 | **主命名空间** | `kaleidoscope_chinesefood:`（另含上游竹家具物品 `kaleidoscopecookery:stripped_bamboo_*` 与冻馒头 `kaleidoscope_twilight:frozen_bun`） |
 | **展示模型命名空间** | `show:kaleidoscope_chinesefood/` |
 | **行为与自定义段命名空间** | `kaleidoscope_chinesefood:`（联装厨房时菜肴、茶盘、悬挂串复用 `kaleidoscopecookery:` 行为） |
-| **API / 平台要求** | Minecraft `1.21.1–26.3`（Paper / Folia），Java `21+`，`kaleidoscope-lib API >= 10` |
+| **API / 平台要求** | Minecraft `1.21.1–26.3`（Paper / Folia），Java `21+`，`kaleidoscope-lib API >= 12` |
 
 ### 🔗 必需前置与部署方式
 
