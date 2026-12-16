@@ -1,7 +1,10 @@
 package ict.minesunshineone.chinesefood.item;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.chinesefood.block.behavior.MooncakeBehavior;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
+import ict.minesunshineone.chinesefood.plugin.FestivalSettings;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -10,6 +13,7 @@ import net.kaleidoscope.lib.effect.EffectCategory;
 import net.kaleidoscope.lib.effect.EffectDefinition;
 import net.kaleidoscope.lib.effect.EffectService;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.recipe.GameplaySettings;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import org.bukkit.Registry;
 import org.bukkit.entity.LivingEntity;
@@ -25,71 +29,111 @@ import org.bukkit.potion.PotionEffectType;
 public final class MooncakeFood implements Listener {
     private final KaleidoscopeChineseFoodPlugin plugin;
 
-    private record Choice(String id, PotionEffectType vanilla) { }
+    private record Choice(String id, PotionEffectType vanilla) {
+        boolean available() {
+            if (!GameplaySettings.effectAllowed(id)) return false;
+            if (vanilla != null) return true;
+            EffectService service = EffectService.instance();
+            return service.definition(id) != null && service.isRegistered(id) && service.effectEnabled(id);
+        }
+    }
 
-    private volatile List<Choice> positive = List.of();
+    private record Pool(List<Choice> choices, FestivalSettings.Effects settings) { }
+    private record Pools(Pool day, Pool night) { }
+    private volatile Pools pools;
 
     public MooncakeFood(KaleidoscopeChineseFoodPlugin plugin) {
         this.plugin = plugin;
-        reload();
+        reloadSettings();
     }
 
     @EventHandler
-    public void reload(CraftEngineReloadEvent event) {
-        reload();
+    public void firstReload(CraftEngineReloadEvent event) {
+        // AddonPlugin reloads config on subsequent CE events, but not during initial load.
+        if (event.isFirstReload()) reloadSettings();
     }
 
     @EventHandler
     public void pluginEnabled(PluginEnableEvent event) {
         if (event.getPlugin().getName().startsWith("Kaleidoscope")) {
-            reload();
+            reloadSettings();
         }
     }
 
     @EventHandler
     public void pluginDisabled(PluginDisableEvent event) {
         if (event.getPlugin().getName().startsWith("Kaleidoscope")) {
-            reload();
+            reloadSettings();
         }
     }
 
-    private void reload() {
-        Map<String, Choice> available = new TreeMap<>();
+    public synchronized void reloadSettings() {
+        FestivalSettings settings = plugin.festivalSettings();
+        Map<String, Choice> positive = new TreeMap<>();
+        Map<String, Choice> known = new TreeMap<>();
         for (PotionEffectType type : Registry.EFFECT) {
+            String id = type.getKey().toString();
+            Choice choice = new Choice(id, type);
+            known.put(id, choice);
             if (type.getEffectCategory() == PotionEffectType.Category.BENEFICIAL && !type.isInstant()) {
-                available.put(type.getKey().toString(), new Choice(type.getKey().toString(), type));
+                positive.put(id, choice);
             }
         }
-        for (String id : EffectService.instance().idsByCategory(EffectCategory.BENEFICIAL)) {
-            EffectDefinition definition = EffectService.instance().definition(id);
-            if (definition != null && !definition.instant()) {
-                available.putIfAbsent(id, new Choice(id, null));
+        EffectService service = EffectService.instance();
+        for (EffectCategory category : EffectCategory.values()) {
+            for (String id : service.idsByCategory(category)) {
+                EffectDefinition definition = service.definition(id);
+                if (definition == null) continue;
+                Choice choice = new Choice(id, null);
+                known.putIfAbsent(id, choice);
+                if (category == EffectCategory.BENEFICIAL && !definition.instant()) positive.putIfAbsent(id, choice);
             }
         }
-        this.positive = List.copyOf(available.values());
+        pools = new Pools(pool(settings.day(), known, positive), pool(settings.night(), known, positive));
+    }
+
+    private Pool pool(FestivalSettings.Effects settings, Map<String, Choice> known, Map<String, Choice> positive) {
+        Map<String, Choice> selected = new TreeMap<>();
+        for (String id : settings.ids()) {
+            if (id.equals("*")) selected.putAll(positive);
+            else if (known.containsKey(id)) selected.put(id, known.get(id));
+            else plugin.getLogger().warning("月饼效果未注册，跳过: " + id);
+        }
+        return new Pool(List.copyOf(selected.values()), settings);
     }
 
     public void consumed(LivingEntity actor, ItemStack food) {
-        if (!(actor instanceof Player player) || !Items.id(food).equals(MooncakeBehavior.ITEM)) {
+        if (!(actor instanceof Player player) || !plugin.features().enabled("food-effects")
+                || !ItemPolicy.special(MooncakeBehavior.ITEM) || !GameplaySettings.foodEnabled(MooncakeBehavior.ITEM) || !Items.id(food).equals(MooncakeBehavior.ITEM)) {
             return;
         }
-        if (!MooncakeRules.daytime(MooncakeClock.time(player.getWorld()))) {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 200, 0));
-            return;
-        }
-        List<Choice> available = this.positive;
-        if (available.isEmpty()) {
-            return;
-        }
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        Choice choice = available.get(random.nextInt(available.size()));
+        Pools current = pools;
+        Pool pool = MooncakeRules.daytime(MooncakeClock.time(player.getWorld())) ? current.day : current.night;
+        Choice choice = choose(pool.choices);
+        if (choice == null) return;
         String id = choice.id();
-        int duration = 300 + random.nextInt(201);
+        FestivalSettings.Effects settings = pool.settings;
+        int duration = settings.minTicks() + ThreadLocalRandom.current().nextInt(settings.maxTicks() - settings.minTicks() + 1);
         PotionEffectType type = choice.vanilla();
         if (type != null) {
-            player.addPotionEffect(new PotionEffect(type, duration, 0));
-        } else if (!EffectService.instance().apply(player, id, duration, 0)) {
+            player.addPotionEffect(new PotionEffect(type, duration, settings.amplifier()));
+        } else if (!EffectService.instance().apply(player, id, duration, settings.amplifier()) && !EffectService.instance().isRegistered(id)) {
             this.plugin.getLogger().warning("Mooncake effect provider became unavailable: " + id);
         }
+    }
+
+    private static Choice choose(List<Choice> available) {
+        if (available.isEmpty()) return null;
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Choice first = available.get(random.nextInt(available.size()));
+        if (first.available()) return first;
+        // Check live policy at consumption, not just on CE reload. Reservoir sampling on a
+        // disabled hit keeps the remaining candidates equiprobable without a temporary list.
+        Choice selected = null;
+        int count = 0;
+        for (Choice candidate : available) {
+            if (candidate.available() && random.nextInt(++count) == 0) selected = candidate;
+        }
+        return selected;
     }
 }

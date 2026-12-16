@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.item.MooncakeRules;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
@@ -26,7 +28,7 @@ public final class MooncakeBehavior extends BukkitBlockBehavior {
                 && BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.INTERACT, location);
     }
     public static InteractionResult append(UseOnContext context, ImmutableBlockState state, boolean sound) {
-        if (!allowed(context) || !mooncake(state) || CraftEngineBlocks.getCustomBlockState(location(context).getBlock()) != state
+        if (!ItemPolicy.placeable(ITEM) || !allowed(context) || !mooncake(state) || CraftEngineBlocks.getCustomBlockState(location(context).getBlock()) != state
                 || context.getItem().isEmpty() || !context.getItem().id().asString().equals(ITEM)) return InteractionResult.FAIL;
         var count = state.<Integer>getProperty("stack_count"); int current = state.get(count);
         if (current >= 4 || !CraftEngineBlocks.place(location(context), state.with(count, current + 1), false)) return InteractionResult.FAIL;

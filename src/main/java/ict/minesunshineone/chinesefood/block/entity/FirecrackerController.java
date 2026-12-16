@@ -1,5 +1,7 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
+import net.kaleidoscope.lib.recipe.ItemPolicy;
+
 import ict.minesunshineone.chinesefood.block.FirecrackerEffects;
 import net.momirealms.craftengine.bukkit.api.*;
 import net.momirealms.craftengine.bukkit.util.*;
@@ -18,7 +20,7 @@ public final class FirecrackerController extends BlockEntityController {
     public int fuse(){return fuse;}
     private void changed(){blockEntity.world.blockEntityChanged(blockEntity.pos);}
     private void schedule(){LevelAccessorProxy.INSTANCE.scheduleTick$0(BukkitAdaptor.adapt(location().getWorld()).minecraftWorld(),LocationUtils.toBlockPos(blockEntity.pos),BlockStateUtils.getBlockOwner(blockEntity.blockState.customBlockState().minecraftState()),1);}
-    public boolean ignite(){if(!valid()||fuse!=-1)return false;fuse=30;changed();location().getWorld().playSound(location().add(.5,.5,.5),Sound.ENTITY_CREEPER_PRIMED,SoundCategory.BLOCKS,1,1);schedule();return true;}
+    public boolean ignite(){if(!ItemPolicy.special(FirecrackerEffects.ID)||!valid()||fuse!=-1)return false;fuse=30;changed();location().getWorld().playSound(location().add(.5,.5,.5),Sound.ENTITY_CREEPER_PRIMED,SoundCategory.BLOCKS,1,1);schedule();return true;}
     public void tick(){if(!valid()||fuse<=0)return;fuse--;changed();var center=location().add(.5,.5,.5);FirecrackerEffects.fuse(center);if(fuse==0){FirecrackerEffects.explode(center);CraftEngineBlocks.remove(location().getBlock(),null,false,false,false);}else schedule();}
     @Override public void onLoad(){loaded=true;if(fuse>0)schedule();}
     @Override public void onUnload(){loaded=false;}

@@ -2,12 +2,13 @@ package ict.minesunshineone.chinesefood.recipe;
 
 import java.util.*;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kaleidoscope.lib.recipe.IngredientSelectors;
 import net.kaleidoscope.lib.recipe.ItemRecipeCatalog;
 import net.momirealms.craftengine.core.plugin.config.ConfigSection;
 import net.momirealms.craftengine.core.util.Key;
 
-public final class PickleJarRecipes extends ItemRecipeCatalog<PickleJarSelectors, PickleJarRecipes.Index> {
+public final class PickleJarRecipes extends ItemRecipeCatalog<PickleJarSelectors, PickleJarRecipes.Index> implements net.kaleidoscope.lib.recipe.GameplayCatalog.Recipes {
     record Index(List<PickleJarRecipe> all, Map<Integer, List<PickleJarRecipe>> bySize) { }
     private final KaleidoscopeChineseFoodPlugin plugin;
 
@@ -44,10 +45,15 @@ public final class PickleJarRecipes extends ItemRecipeCatalog<PickleJarSelectors
         int size = PickleJarRecipe.fullSlots(slots);
         if (size <= 0) return null;
         for (var recipe : index().bySize().getOrDefault(size, List.of())) {
-            if (recipe.matchesFull(slots)) return recipe;
+            if (recipe.matchesFull(slots)) return recipe.allowed() ? recipe : null;
         }
         return null;
     }
 
-    public List<PickleJarRecipe> recipes() { return index().all(); }
+    public long version() { return revision() + plugin.contentGeneration(); }
+
+    public List<PickleJarRecipe> recipes() {
+        var recipes = index().all();
+        return CraftingPolicy.restricted() ? recipes.stream().filter(PickleJarRecipe::allowed).toList() : recipes;
+    }
 }

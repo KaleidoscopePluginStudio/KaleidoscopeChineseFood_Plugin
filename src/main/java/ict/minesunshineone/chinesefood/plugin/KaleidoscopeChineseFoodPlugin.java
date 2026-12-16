@@ -103,7 +103,29 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     private ChefTrades chefTrades;
     private ConditionalCraftingRecipes conditionalCrafting;
     private BowlContainers bowlContainers;
-    private MooncakeFood mooncakeFood;
+    private volatile MooncakeFood mooncakeFood;
+    private volatile MidAutumnGift midAutumnGift;
+    private volatile FestivalSettings festivalSettings = FestivalSettings.DEFAULT;
+    private volatile KongmingLanterns activeLanterns;
+
+    @Override
+    public void reloadConfig() {
+        super.reloadConfig();
+        festivalSettings = festivalSettings.read(getConfig(), getLogger());
+        MooncakeFood food = this.mooncakeFood;
+        if (food != null) food.reloadSettings();
+        MidAutumnGift gift = this.midAutumnGift;
+        if (gift != null) {
+            gift.reload(festivalSettings.gift());
+            gift.start();
+        }
+        KongmingLanterns lanterns = this.activeLanterns;
+        if (lanterns != null) lanterns.reloadLimits();
+    }
+
+    public FestivalSettings festivalSettings() {
+        return festivalSettings;
+    }
 
     @Override
     public String namespace() {
@@ -127,7 +149,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 8;
+        return 10;
     }
 
     @Override
@@ -219,7 +241,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
         registerSourceFoods(new SourceFoodEffectProfiles(this, SourceFoodEffectProfiles.QualityDurationPolicy.STRICT, true),
                 (actor, food) -> {
-                    if (this.mooncakeFood != null) this.mooncakeFood.consumed(actor, food);
+                    MooncakeFood current = this.mooncakeFood;
+                    if (current != null) current.consumed(actor, food);
                 }, null);
 
         manage(compat.createChefWorkplaces(this));
@@ -257,8 +280,11 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(new CoupletListener(), this);
 
         KongmingLanterns lanterns = manage(new KongmingLanterns(this));
+        this.activeLanterns = lanterns;
+        lanterns.reloadLimits();
         manage(compat.lanterns().installDispenserHooks(this::isEnabled, lanterns::dispense));
         getServer().getPluginManager().registerEvents(lanterns, this);
+        lanterns.recoverLoaded();
         Key lanternId = Key.of(KongmingLanterns.ID);
         BlockBehaviors.register(lanternId, (block, section) -> new KongmingLanternBehavior(block, this, lanterns));
         ItemBehaviors.register(lanternId, (pack, path, id, section) ->
@@ -345,7 +371,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         }
 
         Key optionalRecipe = OptionalShapelessSerializer.ID;
-        this.conditionalCrafting = manage(new ConditionalCraftingRecipes());
+        this.conditionalCrafting = manage(new ConditionalCraftingRecipes(this));
         registerManagedParser(this.conditionalCrafting);
         getServer().getPluginManager().registerEvents(this.conditionalCrafting, this);
 
@@ -365,6 +391,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         this.effects.start();
 
         MidAutumnGift midAutumn = manage(new MidAutumnGift(this));
+        this.midAutumnGift = midAutumn;
+        midAutumn.reload(festivalSettings.gift());
         getServer().getPluginManager().registerEvents(midAutumn, this);
         midAutumn.start();
 
@@ -443,6 +471,9 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     public void onDisable() {
+        this.activeLanterns = null;
+        this.midAutumnGift = null;
+        this.mooncakeFood = null;
         RuntimeException failure = null;
         try {
             BannerTextDisplay.close(this);

@@ -5,6 +5,7 @@ import net.kaleidoscope.lib.block.StructureBench;
 import net.kaleidoscope.lib.block.StructureNeighbors;
 import net.kaleidoscope.lib.block.StructurePlacement;
 import ict.minesunshineone.chinesefood.block.entity.BambooBenchController;
+import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.util.*;
 import net.momirealms.craftengine.core.block.*;
@@ -16,6 +17,7 @@ import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.proxy.minecraft.world.level.LevelProxy;
 import org.bukkit.*;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public final class BambooBenchBehavior extends BukkitBlockBehavior implements EntityBlock {
     public static final String ID = "kaleidoscope_chinesefood:stripped_bamboo_bench";
@@ -86,6 +88,10 @@ public final class BambooBenchBehavior extends BukkitBlockBehavior implements En
         var player = context.getPlayer();
         if (player == null || player.isSecondaryUseActive()) return InteractionResult.PASS;
         if (context.getHand() != InteractionHand.MAIN_HAND) return InteractionResult.FAIL;
-        return StructureBench.sit(context, blockDefinition, emptyHand ? InteractionResult.FAIL : InteractionResult.PASS);
+        // Preserve item placement, but never fall through to CE's empty-hand seat_block.
+        InteractionResult unavailable = emptyHand ? InteractionResult.FAIL : InteractionResult.PASS;
+        var plugin = JavaPlugin.getPlugin(KaleidoscopeChineseFoodPlugin.class);
+        if (!plugin.isEnabled() || !plugin.features().enabled("furniture-seating")) return unavailable;
+        return StructureBench.sit(context, blockDefinition, unavailable);
     }
 }

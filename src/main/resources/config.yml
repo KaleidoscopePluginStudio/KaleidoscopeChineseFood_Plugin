@@ -1,3 +1,29 @@
+# 本目录的 items.yml、effects.yml、recipes.yml 分别控制单件物品、食用效果和配方。
+# 首次加载 CE 后自动生成，升级只追加新 ID。修改这三份文件后执行 /ce reload all。
+# 玩法开关：旧配置缺项默认开启。除标明需重启的项目外，修改后执行 /ce reload all。
+features:
+  # 中秋登录和重生赠送月饼，关闭不清除领取记录。
+  mid-autumn-gift: true
+  # 允许手持投掷鞭炮，不影响地面摆放和已投出的鞭炮。
+  firecracker-throwing: true
+  # 食物效果表和月饼昼夜特殊效果，不改原版物品组件。
+  food-effects: true
+  # 岩浆游泳及配套预测。
+  lava-swimming: true
+  # 允许玩家或发射器新放飞孔明灯，不中断已有飞行。
+  lantern-launch: true
+  # 竹凳入座，不影响已有乘客离开。
+  furniture-seating: true
+  # 允许使用草床睡眠，不取消进行中的睡眠。
+  furniture-sleeping: true
+  # 允许自然生成厨师和村民新就职厨师，不删除已有职业及交易。
+  chef-natural-spawn: true
+
+# 全服同时在飞的已加载孔明灯上限；0 表示不限。时长只影响新放飞的灯。
+lantern:
+  max-active: 0
+  lifetime-ticks: 400  # 正整数，400 tick 约 20 秒
+
 # Gameplay data is loaded from the CE content pack. Kitchen effect settings now belong to KaleidoscopeCookeryPlugin.
 
 # 玩偶系列（含 CE 分类、方块、实体和配方）。修改后须完整重启服务器。
@@ -13,3 +39,24 @@ metrics:
 update-checker:
   enabled: true
   notify-op: true
+
+# 玩法参数（时间均按对应键名标注的单位）
+# 空效果池表示此时段不施加附加效果。* 代表已注册的非瞬时有益效果池。
+mooncake:
+  day:
+    effects: ["*"]
+    min-duration-ticks: 300
+    max-duration-ticks: 500
+    amplifier: 0
+  night:
+    effects: ["minecraft:levitation"]
+    min-duration-ticks: 200
+    max-duration-ticks: 200
+    amplifier: 0
+mid-autumn-gift:
+  dates: ["2026-09-25", "2027-09-15", "2028-10-03", "2029-09-22", "2030-09-12", "2031-10-01", "2032-09-19"]
+  duration-days: 3
+  item: kaleidoscope_chinesefood:mooncake
+  count: 1
+corn-ristra:
+  uncraft-count: 6  # 1~6；改动后执行 /ce reload all
