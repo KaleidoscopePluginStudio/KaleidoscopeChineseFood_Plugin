@@ -195,5 +195,11 @@
   "category.kaleidoscope_chinesefood.dolls": "玩偶",
   "tooltip.kaleidoscope_chinesefood.placeable": "可放置",
   "tooltip.kaleidoscope_chinesefood.placeable_sneak": "[潜行 + 右键] 放置",
-  "entity.kaleidoscope_chinesefood.source_chef": "厨师"
+  "entity.kaleidoscope_chinesefood.source_chef": "厨师",
+  "tooltip.kaleidoscope_chinesefood.bowl_stack.use": "最多三个碗；空手取碗，潜行空手切换木碗/瓷碗外观",
+  "tooltip.kaleidoscope_chinesefood.freezer.capacity": "两格高：上层36格冷藏，下层54格冷冻",
+  "tooltip.kaleidoscope_chinesefood.freezer.open": "右键对应门打开；每槽独立、整组等量处理",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.open": "潜行右键开合，开盖时放入或取出材料",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.capacity": "四槽，每槽四件；材料齐全后合盖发酵",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "发酵时锁定存取，比较器输出已占槽数"
 }

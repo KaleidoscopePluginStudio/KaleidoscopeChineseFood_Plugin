@@ -113,7 +113,7 @@ items:
             speed_multiplier: 1.0
       lore:
         - <!i><dark_gray><lang:block.kaleidoscope_chinesefood.bowl_stack.desc>
-        - <!i><gray>最多三个碗；空手取碗，潜行空手切换木碗/瓷碗外观
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.bowl_stack.use>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/bowl_stack
     behavior:
@@ -421,8 +421,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer
     behavior:
@@ -433,8 +433,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_green>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer_green
     behavior:
@@ -445,8 +445,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_light_blue>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer_light_blue
     behavior:
@@ -457,8 +457,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_orange>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer_orange
     behavior:
@@ -469,8 +469,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_pink>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer_pink
     behavior:
@@ -481,8 +481,8 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.freezer_yellow>
       lore:
-        - <!i><gray>两格高：上层36格冷藏，下层54格冷冻
-        - <!i><gray>右键对应门打开；每槽独立、整组等量处理
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.capacity>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.freezer.open>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/freezer_yellow
     behavior:
@@ -676,9 +676,9 @@ items:
     data:
       item_name: <!i><lang:block.kaleidoscope_chinesefood.pickle_jar>
       lore:
-        - <!i><gray>潜行右键开合，开盖时放入或取出材料
-        - <!i><gray>四槽，每槽四件；材料齐全后合盖发酵
-        - <!i><dark_gray>发酵时锁定存取，比较器输出已占槽数
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.pickle_jar.open>
+        - <!i><gray><lang:tooltip.kaleidoscope_chinesefood.pickle_jar.capacity>
+        - <!i><dark_gray><lang:tooltip.kaleidoscope_chinesefood.pickle_jar.locked>
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
     model: kaleidoscope_chinesefood:item/pickle_jar
     behavior:

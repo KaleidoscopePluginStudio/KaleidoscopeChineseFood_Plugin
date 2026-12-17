@@ -197,5 +197,11 @@
   "category.kaleidoscope_chinesefood.dolls": "Dolls",
   "tooltip.kaleidoscope_chinesefood.placeable": "Placeable",
   "tooltip.kaleidoscope_chinesefood.placeable_sneak": "[Sneak + Right-click] Place",
-  "entity.kaleidoscope_chinesefood.source_chef": "Chef"
+  "entity.kaleidoscope_chinesefood.source_chef": "Chef",
+  "tooltip.kaleidoscope_chinesefood.bowl_stack.use": "Holds three bowls. Use an empty hand to take one, or sneak to switch between wood and ceramic.",
+  "tooltip.kaleidoscope_chinesefood.freezer.capacity": "Two blocks tall: 36 chilled slots above and 54 frozen slots below.",
+  "tooltip.kaleidoscope_chinesefood.freezer.open": "Right-click a door to open it. Each slot processes its entire stack independently.",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.open": "Sneak and right-click to toggle the lid. Add or remove ingredients while open.",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.capacity": "Four slots, four items each. Close the lid with all ingredients inside to ferment.",
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "Locked during fermentation. A comparator reports the number of occupied slots."
 }
