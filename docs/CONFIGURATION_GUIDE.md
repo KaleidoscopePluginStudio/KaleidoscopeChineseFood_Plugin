@@ -85,7 +85,7 @@ dolls:
 
 ```yaml
 namespace: kaleidoscope_chinesefood
-version: 26.12.14
+version: 26.12.20
 author: MineSunshineOne; original attribution in licenses/
 ```
 

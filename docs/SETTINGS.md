@@ -4,7 +4,7 @@
 
 编辑 **`plugins/KaleidoscopeChineseFoodPlugin/config.yml`**。表中点号表示 YAML 层级，例如 `features.food-effects` 是 `features:` 下的 `food-effects:`，不是带点号的键。布尔值写 `true` 或 `false`，不要加引号。20 tick 约为 1 秒。
 
-这份说明对应共享库 **API 12** 的 `26.12.19` 同版本更新。首次升级请停服备份，配套更换核心和所用附属，完整重启。旧版同名文件不保证包含种植配置。日常修改执行 `/ce reload all` 并等待工作流完成；表中注明重启的设置除外。只改本模块一般玩法参数也可用 `/kcf reload`，它不能重新编译 CE 内容或厨房的全局规则。旧配置不会自动补齐所有新键；缺项可对照上方默认文件手动合并。
+这份说明对应共享库 **API 14** 的 `26.12.20` 同版本更新（本模块要求共享库 `API >= 12`）。首次升级请停服备份，配套更换核心和所用附属，完整重启。旧版同名文件不保证包含种植配置。日常修改执行 `/ce reload all` 并等待工作流完成；表中注明重启的设置除外。只改本模块一般玩法参数也可用 `/kcf reload`，它不能重新编译 CE 内容或厨房的全局规则。旧配置不会自动补齐所有新键；缺项可对照上方默认文件手动合并。
 
 **只想调产量？** 请改厨房目录的 [crops.yml](#planting)，不是本模块的 CE 模型或配方文件。
 
@@ -42,7 +42,7 @@
 |---|---|---|---|
 | `metrics.enabled` | `true` | 布尔 | 是否在启用插件时启动 bStats 匿名统计。改后重启。 |
 | `update-checker.enabled` | `true` | 布尔 | 是否参加异步版本检查；厨房关闭时所有模块停止统一检查，不会自动下载或安装。改后重启。 |
-| `update-checker.notify-op` | `true` | 布尔 | 是否向有权限的管理员提示更新；同时受厨房通知开关约束。改后重启。 |
+| `update-checker.notify-op` | `true` | 布尔 | 是否向 OP 或拥有 `kaleidoscope.update.notify` 权限的玩家提示更新；同时受厨房通知开关约束。改后重启。 |
 
 ### `mooncake`
 
@@ -71,6 +71,17 @@
 | 字段路径 | 出厂值 | 类型或范围 | 作用与限制 |
 |---|---|---|---|
 | `corn-ristra.uncraft-count` | `6` | 整数 1～6 | 拆解一串玉米获得的数量，不超过制作成本。改后执行 `/ce reload all`。 |
+
+## 命令与权限速查
+
+| 命令 / 权限节点 | 默认归属 | 说明 |
+|---|---|---|
+| `/kcf status` | 所有玩家 / 控制台 | 查看本模块物品数、泡菜坛/冰柜/厨师交易配方与茄子作物状态。 |
+| `/kcf recipes [设备] [页码]` · `/kcfrecipe [设备]` | OP | 打开国味配方中心（需 `kaleidoscope_chinesefood.recipe.browse` 或未显式拒绝时的 `kaleidoscopecookery.recipe.browse.all`）。 |
+| `/kcf reload` · `/kcf give <玩家> <物品ID> [数量]` | OP | 重载 `config.yml` 或发放本模块物品。 |
+| `kaleidoscope_chinesefood.admin` | OP | 允许执行 `/kcf reload`、`/kcf give` 及查看缺失原料详情。 |
+| `kaleidoscope_chinesefood.recipe.browse` | OP | 允许浏览本模块配方界面。 |
+| `kaleidoscope.update.notify` | OP | 登录时接收本模块更新提醒。 |
 
 ## 节日与旧存档
 
