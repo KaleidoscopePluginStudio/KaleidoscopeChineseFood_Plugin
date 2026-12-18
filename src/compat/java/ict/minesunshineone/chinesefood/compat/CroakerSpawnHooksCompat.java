@@ -19,6 +19,7 @@ import net.kaleidoscope.lib.hook.NativeHookRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.NaturalSpawner;
@@ -123,14 +124,19 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         }
     }
 
+    // Canvas supplies the spawning chunk instead of a ServerLevel to both pool callbacks.
+    private static Object spawnLevel(Object source) {
+        return source instanceof LevelChunk chunk ? chunk.getLevel() : source;
+    }
+
     @SuppressWarnings("unused")
     private static Object invokePool(BooleanSupplier active, PoolFn fn, Object level, Object pos, Object original) {
-        return active.getAsBoolean() ? fn.apply(level, pos, original) : original;
+        return active.getAsBoolean() ? fn.apply(spawnLevel(level), pos, original) : original;
     }
 
     @SuppressWarnings("unused")
     private static boolean invokeMembership(BooleanSupplier active, MembershipFn fn, Object entry, Object level, Object pos) {
-        return !active.getAsBoolean() || fn.test(entry, level, pos);
+        return !active.getAsBoolean() || fn.test(entry, spawnLevel(level), pos);
     }
 
     record Layout(String loop, Method pool, Method validate, Method membership, Method create,
@@ -139,18 +145,30 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
             try {
                 Class<NaturalSpawner> owner = NaturalSpawner.class;
                 Method create = owner.getDeclaredMethod("getMobForSpawn", ServerLevel.class, EntityType.class);
-                Method validate = owner.getDeclaredMethod("isValidSpawnPostitionForType",
-                        ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
-                        MobSpawnSettings.SpawnerData.class, BlockPos.MutableBlockPos.class, double.class);
+                Method validate;
+                Class<?> poolSource;
+                try {
+                    validate = owner.getDeclaredMethod("isValidSpawnPostitionForType",
+                            ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
+                            MobSpawnSettings.SpawnerData.class, BlockPos.MutableBlockPos.class, double.class);
+                    poolSource = ServerLevel.class;
+                } catch (NoSuchMethodException standardMissing) {
+                    // Canvas passes the chunk and RNG before distance; selection arguments stay at 4/5.
+                    validate = owner.getDeclaredMethod("isValidSpawnPostitionForType",
+                            ServerLevel.class, MobCategory.class, StructureManager.class, ChunkGenerator.class,
+                            MobSpawnSettings.SpawnerData.class, BlockPos.MutableBlockPos.class,
+                            LevelChunk.class, RandomSource.class, double.class);
+                    poolSource = LevelChunk.class;
+                }
                 Method membership = owner.getDeclaredMethod("canSpawnMobAt",
-                        ServerLevel.class, StructureManager.class, ChunkGenerator.class, MobCategory.class,
+                        poolSource, StructureManager.class, ChunkGenerator.class, MobCategory.class,
                         MobSpawnSettings.SpawnerData.class, BlockPos.class);
                 Method pool;
                 try {
-                    pool = owner.getDeclaredMethod("mobsAt", ServerLevel.class, StructureManager.class,
+                    pool = owner.getDeclaredMethod("mobsAt", poolSource, StructureManager.class,
                             ChunkGenerator.class, MobCategory.class, BlockPos.class, Holder.class);
                 } catch (NoSuchMethodException withoutBiome) {
-                    pool = owner.getDeclaredMethod("mobsAt", ServerLevel.class, StructureManager.class,
+                    pool = owner.getDeclaredMethod("mobsAt", poolSource, StructureManager.class,
                             ChunkGenerator.class, MobCategory.class, BlockPos.class);
                 }
                 Method chunkPool = null;
