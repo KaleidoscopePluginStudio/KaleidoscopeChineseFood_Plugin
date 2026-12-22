@@ -169,6 +169,9 @@ blocks:
         - rolls: 1
           conditions:
             - type: survives_explosion
+            - type: match_block_property
+              properties:
+                part: right_bottom
           entries:
             - type: item
               item: kaleidoscopecookery:stripped_bamboo_eight_immortals_table
