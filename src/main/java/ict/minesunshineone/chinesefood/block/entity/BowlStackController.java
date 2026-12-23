@@ -12,6 +12,7 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.util.Direction;
@@ -42,6 +43,8 @@ public final class BowlStackController extends BlockEntityController implements 
     private BowlStackView shown;
     private Item bowls = Item.empty();
     private boolean removed, unloaded, suppressDrops, pulling, dirty = true;
+    private final SleepingBlockEntityTicker<BowlStackController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, state, controller) -> controller.tick());
     private int lastSignal = -1;
     private long dropRevision;
     public BowlStackController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
@@ -60,7 +63,7 @@ public final class BowlStackController extends BlockEntityController implements 
     private boolean accepts(ItemStack item) {
         return bowl(item) && bowls.count() < Math.min(CAPACITY, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
     }
-    private void changed() { dirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
+    private void changed() { ticker.wakeUp(); dirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
     public Object container() { return owned() ? container : null; }
     public int signal() { return owned() ? BowlStackView.signal(bowls.count()) : 0; }
     public ItemStack snapshotBowl() { return owned() && !this.bowls.isEmpty() ? stack().clone() : ItemStack.empty(); }
@@ -134,15 +137,13 @@ public final class BowlStackController extends BlockEntityController implements 
     }
 
     public void tick() {
-        if (!this.dirty && this.bowls.count() >= CAPACITY) {
-            return;
-        }
         if (!owned() || this.pulling) return;
         if (this.bowls.count() < CAPACITY && this.clock.due()) {
             var lookup = this.plugin.bowlContainers().below(this.blockEntity.world, this.blockEntity.pos);
             if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) this.clock.noContainer();
         }
         sync();
+        if (!dirty && bowls.count() >= CAPACITY) ticker.sleep();
     }
     private void pull(BowlContainers.Source source) {
         if (bowls.count() >= CAPACITY) return;
@@ -179,6 +180,7 @@ public final class BowlStackController extends BlockEntityController implements 
     }
     @Override public void onLoad() {
         unloaded = false;
+        ticker.wakeUp();
         dirty = true;
         if (display != null) {
             display.activate();
@@ -202,7 +204,7 @@ public final class BowlStackController extends BlockEntityController implements 
             shown = null;
         }
     }
-    @Override public void preBlockStateChange(ImmutableBlockState state) { dirty = true; }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { ticker.wakeUp(); dirty = true; }
     public void drops(boolean allowed) {
         suppressDrops = !allowed; long revision = ++dropRevision;
         Bukkit.getRegionScheduler().run(plugin, location(), task -> { if (!removed && revision == dropRevision) suppressDrops = false; });
@@ -219,7 +221,7 @@ public final class BowlStackController extends BlockEntityController implements 
         }
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
-        return createTickerHelper((BlockEntityTicker<BowlStackController>) (level, pos, block, controller) -> controller.tick());
+        return createTickerHelper(ticker);
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("cooldown", clock.remaining());

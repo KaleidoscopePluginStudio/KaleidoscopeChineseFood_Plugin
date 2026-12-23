@@ -22,6 +22,8 @@ blocks:
   kaleidoscope_chinesefood:straw_bed:
     settings:
       item: kaleidoscope_chinesefood:straw_bed
+      $$<26.3:
+        particle: show:kaleidoscope_chinesefood/straw_bed/foot
       hardness: 0.2
       resistance: 0.2
       push_reaction: immoveable
@@ -61,8 +63,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 180
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
               display_context: none
@@ -74,8 +76,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 0
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
               display_context: none
@@ -87,8 +89,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 90
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
               display_context: none
@@ -100,8 +102,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 270
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
               display_context: none
@@ -113,8 +115,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 180
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
               display_context: none
@@ -126,8 +128,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 0
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
               display_context: none
@@ -139,8 +141,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 90
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
               display_context: none
@@ -152,8 +154,8 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 270
           $$<26.3:
-            state: minecraft:exposed_cut_copper_slab[type=bottom,waterlogged=false]
-            model: kaleidoscope_chinesefood:block/straw_bed_carrier
+            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
               display_context: none
