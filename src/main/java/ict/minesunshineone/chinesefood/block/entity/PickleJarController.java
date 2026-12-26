@@ -12,6 +12,7 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.render.element.BlockEntityElement;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
 import net.momirealms.craftengine.core.util.Direction;
@@ -31,6 +32,8 @@ public final class PickleJarController extends BlockEntityController {
     private static final int[] SLOTS_ALL = {0, 1, 2, 3};
     private static final int[] SLOTS_EMPTY = new int[0];
     private final KaleidoscopeChineseFoodPlugin plugin;
+    private final SleepingBlockEntityTicker<PickleJarController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, block, controller) -> controller.tick());
     private final ItemStack[] stacks = {ItemStack.empty(), ItemStack.empty(), ItemStack.empty(), ItemStack.empty()};
     private final ItemDisplaySlots display;
     private final Object container;
@@ -74,7 +77,8 @@ public final class PickleJarController extends BlockEntityController {
     }
     public int signal() { int count = 0; for (var stack : stacks) if (!stack.isEmpty()) count++; return count; }
     public Object container() { return owned() && !this.fermenting ? container : null; }
-    private void changed() { dirty = recipeDirty = true; blockEntity.world.blockEntityChanged(blockEntity.pos); }
+    private void changed() { dirty = recipeDirty = true; this.ticker.wakeUp(); if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos); }
+    public void wakeUp() { this.ticker.wakeUp(); }
     private void inventoryChanged() { changed(); if (!this.open && !this.fermenting) start(); }
     private void flags(boolean open, boolean fermenting, boolean done) {
         var old = blockEntity.blockState;
@@ -153,6 +157,7 @@ public final class PickleJarController extends BlockEntityController {
         long currentRevision = this.plugin.pickles().version();
         boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != currentRevision);
         if (!this.dirty && (!this.fermenting || this.outputUnavailable) && !needsRecipeCheck) {
+            this.ticker.sleep();
             return;
         }
         if (!owned()) return;
@@ -166,6 +171,7 @@ public final class PickleJarController extends BlockEntityController {
                     progress = maximum = 0;
                     flags(false, false, false);
                     render();
+                    this.ticker.sleep();
                     return;
                 }
             }
@@ -180,6 +186,10 @@ public final class PickleJarController extends BlockEntityController {
             start();
         }
         render();
+        if (!this.dirty && (!this.fermenting || this.outputUnavailable)
+                && (this.open || (!this.recipeDirty && this.recipeRevision == this.plugin.pickles().version()))) {
+            this.ticker.sleep();
+        }
     }
     private void finish() {
         // Resolve again as upstream does; prepare every output before deleting any ingredient.
@@ -232,9 +242,9 @@ public final class PickleJarController extends BlockEntityController {
     }
     @Override public boolean hasElement() { return true; }
     @Override public void gatherElements(java.util.function.Consumer<BlockEntityElement> consumer) { consumer.accept(display); }
-    @Override public void onLoad() { unloaded = false; syncStateFlags(blockEntity.blockState); display.activate(); dirty = recipeDirty = true; render(); }
-    @Override public void onUnload() { unloaded = true; display.deactivate(); }
-    @Override public void preBlockStateChange(ImmutableBlockState state) { syncStateFlags(state); dirty = true; }
+    @Override public void onLoad() { unloaded = false; this.plugin.track(this, true); syncStateFlags(blockEntity.blockState); display.activate(); dirty = recipeDirty = true; this.ticker.wakeUp(); render(); }
+    @Override public void onUnload() { unloaded = true; this.plugin.track(this, false); display.deactivate(); }
+    @Override public void preBlockStateChange(ImmutableBlockState state) { syncStateFlags(state); dirty = true; this.ticker.wakeUp(); }
     public void suppressDrops(boolean value) {
         this.suppressDrops = value;
         long revision = ++this.suppressRevision;
@@ -247,13 +257,13 @@ public final class PickleJarController extends BlockEntityController {
         }
     }
     @Override public void onRemove() {
-        if (removed) return; removed = true; display.deactivate();
+        if (removed) return; removed = true; this.plugin.track(this, false); display.deactivate();
         if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))
             for (var stack : stacks) if (!stack.isEmpty()) world().dropItem(location().add(.5, .5, .5), stack);
         Arrays.setAll(stacks, ignored -> ItemStack.empty());
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
-        return createTickerHelper((BlockEntityTicker<PickleJarController>) (level, pos, block, controller) -> controller.tick());
+        return createTickerHelper(this.ticker);
     }
     @Override public void saveCustomData(CompoundTag tag) {
         var data = new CompoundTag(); data.putInt("version", 1); data.putInt("progress", progress); data.putInt("maximum", maximum);

@@ -12,6 +12,7 @@ import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.bukkit.world.BukkitContainer;
 import net.momirealms.craftengine.core.block.entity.*;
 import net.momirealms.craftengine.core.block.entity.tick.BlockEntityTicker;
+import net.momirealms.craftengine.core.block.entity.tick.SleepingBlockEntityTicker;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.plugin.CraftEngine;
@@ -34,6 +35,8 @@ public final class FreezerController extends BlockEntityController implements In
         return OPEN_FREEZERS.get();
     }
     private final KaleidoscopeChineseFoodPlugin plugin;
+    private final SleepingBlockEntityTicker<FreezerController> ticker =
+            new SleepingBlockEntityTicker<>((level, pos, block, controller) -> controller.tick());
     private final boolean top;
     private final Item[] stacks;
     private final FreezerProgress progress;
@@ -154,6 +157,7 @@ public final class FreezerController extends BlockEntityController implements In
                 || this.progress.total(slot) != 0;
         if (active) {
             this.activeSlotsMask |= (1L << slot);
+            this.ticker.wakeUp();
         } else {
             this.activeSlotsMask &= ~(1L << slot);
         }
@@ -171,7 +175,11 @@ public final class FreezerController extends BlockEntityController implements In
         }
         this.activeSlotsMask = mask;
         this.recipeRevision = revision;
+        if (mask != 0L) {
+            this.ticker.wakeUp();
+        }
     }
+    public void wakeUp() { this.ticker.wakeUp(); }
     private void door(boolean value) {
         if (!owned()) return;
         var state = blockEntity.blockState;
@@ -218,12 +226,14 @@ public final class FreezerController extends BlockEntityController implements In
     public void tick() {
         long currentRevision = this.plugin.freezers().revision();
         if (this.activeSlotsMask == 0L && this.recipeRevision == currentRevision) {
+            this.ticker.sleep();
             return;
         }
         if (!owned()) return;
         if (this.recipeRevision != currentRevision) {
             recomputeAllSlots();
             if (this.activeSlotsMask == 0L) {
+                this.ticker.sleep();
                 return;
             }
         }
@@ -285,6 +295,9 @@ public final class FreezerController extends BlockEntityController implements In
                 refreshViews(completed);
             }
         }
+        if (this.activeSlotsMask == 0L) {
+            this.ticker.sleep();
+        }
     }
     private void refreshViews(boolean immediate) {
         if (viewers.isEmpty()) return;
@@ -318,9 +331,9 @@ public final class FreezerController extends BlockEntityController implements In
         }
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {
-        return createTickerHelper((BlockEntityTicker<FreezerController>) (level, pos, block, controller) -> controller.tick());
+        return createTickerHelper(this.ticker);
     }
-    @Override public void onLoad() { unloaded = false; plugin.track(this, true); recomputeAllSlots(); door(false); }
+    @Override public void onLoad() { unloaded = false; plugin.track(this, true); recomputeAllSlots(); this.ticker.wakeUp(); door(false); }
     @Override public void onUnload() { unloaded = true; plugin.track(this, false); closeViews(); }
     public void suppressDrops(boolean value) { suppressDrops = value; }
     public void dropPolicy(boolean contents, boolean body) {

@@ -67,9 +67,14 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
         SafeScheduler.runEntity(plugin, player, () -> {
             UUID id = player.getUniqueId();
             if (!eligibleToday() || !player.isValid() || Bukkit.getPlayer(id) != player) return;
-            String today = LocalDate.now(clock).format(DateTimeFormatter.BASIC_ISO_DATE);
-            var key = EVES.contains(LocalDate.now(clock)) ? EVE : CLAIM;
-            if (today.equals(player.getPersistentDataContainer().get(key, PersistentDataType.STRING))) return;
+            var date = LocalDate.now(clock);
+            String today = date.format(DateTimeFormatter.BASIC_ISO_DATE);
+            var pdc = player.getPersistentDataContainer();
+            boolean eveDue = plugin.features().enabled("new-year-eve-gift") && EVES.contains(date)
+                    && !today.equals(pdc.get(EVE, PersistentDataType.STRING));
+            boolean midAutumnDue = plugin.features().enabled("mid-autumn-gift") && settings.active(date)
+                    && !today.equals(pdc.get(CLAIM, PersistentDataType.STRING));
+            if (!eveDue && !midAutumnDue) return;
             Pending attempt = new Pending(player);
             Pending previous = pending.put(id, attempt);
             if (previous != null) previous.cancel();
@@ -87,28 +92,30 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
         if (!eligibleToday() || !Bukkit.isOwnedByCurrentRegion(player) || !player.isValid() || player.isDead()) return false;
         var date = LocalDate.now(clock);
         var gift = settings;
+        boolean given = false;
         if (EVES.contains(date) && plugin.features().enabled("new-year-eve-gift")) {
             String stamp = date.format(DateTimeFormatter.BASIC_ISO_DATE);
             var pdc = player.getPersistentDataContainer();
             BooleanSupplier allow = () -> eligibleToday() && player.isValid() && !player.isDead()
                     && date.equals(LocalDate.now(clock)) && plugin.features().enabled("new-year-eve-gift")
                     && !stamp.equals(pdc.get(EVE, PersistentDataType.STRING));
-            if (!allow.getAsBoolean() || !PreparedPlayerOutput.claim(player, List.of(NewYearFireworks.gift()), plugin, allow, () -> {
+            if (allow.getAsBoolean() && PreparedPlayerOutput.claim(player, List.of(NewYearFireworks.gift()), plugin, allow, () -> {
                 if (!allow.getAsBoolean()) return false;
                 pdc.set(EVE, PersistentDataType.STRING, stamp);
                 return true;
-            })) return false;
-            player.sendMessage(Component.translatable("message.kaleidoscope_chinesefood.new_year_eve_gift").color(NamedTextColor.GOLD));
-            return true;
+            })) {
+                player.sendMessage(Component.translatable("message.kaleidoscope_chinesefood.new_year_eve_gift").color(NamedTextColor.GOLD));
+                given = true;
+            }
         }
-        if (!gift.active(date) || !plugin.features().enabled("mid-autumn-gift")) return false;
+        if (!gift.active(date) || !plugin.features().enabled("mid-autumn-gift")) return given;
         String today = date.format(DateTimeFormatter.BASIC_ISO_DATE);
         var data = player.getPersistentDataContainer();
-        if (today.equals(data.get(CLAIM, PersistentDataType.STRING))) return false;
+        if (today.equals(data.get(CLAIM, PersistentDataType.STRING))) return given;
         var item = Items.create(gift.item(), 1);
         if (item == null || item.isEmpty() || !gift.item().equals(Items.id(item))) {
             plugin.getLogger().warning("中秋赠礼物品不可用，未记录领取: " + gift.item());
-            return false;
+            return given;
         }
         List<ItemStack> rewards = new ArrayList<>();
         int max = Math.max(1, item.getMaxStackSize());
@@ -122,7 +129,7 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
             if (!eligible.getAsBoolean()) return false;
             data.set(CLAIM, PersistentDataType.STRING, today);
             return true;
-        })) return false;
+        })) return given;
         var advancement=Bukkit.getAdvancement(ADVANCEMENT);if(advancement!=null){var progress=player.getAdvancementProgress(advancement);for(String criterion:progress.getRemainingCriteria())progress.awardCriteria(criterion);}
         player.sendMessage(Component.translatable("message.kaleidoscope_chinesefood.mid_autumn_gift").color(NamedTextColor.GOLD));return true;
     }

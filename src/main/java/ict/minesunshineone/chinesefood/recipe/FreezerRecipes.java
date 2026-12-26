@@ -93,6 +93,7 @@ public final class FreezerRecipes extends RetainingSectionParser implements net.
         for (var recipe : entries.values()) for (String input : recipe.inputs)
             (recipe.top ? top : bottom).put(Key.of(input), recipe);
         recipes = new Index(Map.copyOf(top), Map.copyOf(bottom), Map.copyOf(entries), recipes.revision() + 1);
+        plugin.wakeFreezers();
     }
     public long revision() { return recipes.revision() + ProcessingQuality.revision() + plugin.contentGeneration(); }
     public Recipe match(boolean top, String input) { return match(top, Key.of(input)); }

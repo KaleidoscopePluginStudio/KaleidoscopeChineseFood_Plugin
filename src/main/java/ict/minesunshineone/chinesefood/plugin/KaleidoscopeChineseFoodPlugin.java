@@ -42,6 +42,7 @@ import ict.minesunshineone.chinesefood.block.behavior.PickleJarBehavior;
 import ict.minesunshineone.chinesefood.block.behavior.SaltBehavior;
 import ict.minesunshineone.chinesefood.block.behavior.StrawBedBehavior;
 import ict.minesunshineone.chinesefood.block.entity.FreezerController;
+import ict.minesunshineone.chinesefood.block.entity.PickleJarController;
 import ict.minesunshineone.chinesefood.block.entity.render.BannerTextDisplay;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import ict.minesunshineone.chinesefood.effect.KitchenEffectMigration;
@@ -85,17 +86,22 @@ import net.kaleidoscope.lib.plugin.AddonPlugin;
 import net.kaleidoscope.lib.plugin.InstantSmeltingPolicy;
 import net.kaleidoscope.lib.plugin.LegacyMigrationRegistry;
 import net.kaleidoscope.lib.recipe.SourceRecipeDiscovery;
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.core.block.behavior.BlockBehaviors;
 import net.momirealms.craftengine.core.item.behavior.ItemBehaviors;
 import net.momirealms.craftengine.core.item.recipe.RecipeSerializers;
 import net.momirealms.craftengine.core.registry.BuiltInRegistries;
 import net.momirealms.craftengine.core.util.Direction;
 import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     private static final Key RICE_BOWL_ID = Key.of(ChineseFoodIds.RICE_BOWL);
     private final Set<FreezerController> loadedFreezers = ConcurrentHashMap.newKeySet();
+    private final Set<PickleJarController> loadedPickleJars = ConcurrentHashMap.newKeySet();
 
     private LavaSwimEffects effects;
     private PickleJarRecipes pickles;
@@ -199,6 +205,22 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         } else {
             this.loadedFreezers.remove(controller);
         }
+    }
+
+    public void track(PickleJarController controller, boolean loaded) {
+        if (loaded) {
+            this.loadedPickleJars.add(controller);
+        } else {
+            this.loadedPickleJars.remove(controller);
+        }
+    }
+
+    public void wakeFreezers() {
+        this.loadedFreezers.forEach(FreezerController::wakeUp);
+    }
+
+    public void wakePickleJars() {
+        this.loadedPickleJars.forEach(PickleJarController::wakeUp);
     }
 
     public PickleJarRecipes pickles() {
@@ -475,6 +497,13 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         skewerTempt.attachLoaded();
 
         BlockHudService.instance().register(this, ChineseFoodBlockHud::provide);
+        getServer().getPluginManager().registerEvents(new Listener() {
+            @EventHandler(priority = EventPriority.MONITOR)
+            public void onReload(CraftEngineReloadEvent event) {
+                wakeFreezers();
+                wakePickleJars();
+            }
+        }, this);
     }
 
     @Override
@@ -488,6 +517,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
             BannerTextDisplay.close(this);
             this.loadedFreezers.forEach(FreezerController::closeViews);
             this.loadedFreezers.clear();
+            this.loadedPickleJars.clear();
         } catch (RuntimeException error) {
             failure = error;
         }

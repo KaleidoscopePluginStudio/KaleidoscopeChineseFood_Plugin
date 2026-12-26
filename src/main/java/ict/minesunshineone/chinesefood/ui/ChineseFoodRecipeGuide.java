@@ -5,6 +5,7 @@ import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import ict.minesunshineone.chinesefood.recipe.ChefTrades;
 import ict.minesunshineone.chinesefood.recipe.ConditionalCraftingRecipes;
 import ict.minesunshineone.chinesefood.recipe.FreezerRecipes;
+import ict.minesunshineone.chinesefood.recipe.NewYearStar;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipe;
 import ict.minesunshineone.chinesefood.recipe.PickleJarRecipes;
 import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
@@ -321,12 +322,12 @@ public final class ChineseFoodRecipeGuide {
             if (!NAMESPACE.equals(recipe.id().namespace())) {
                 continue;
             }
-            if (recipe instanceof RiceBowlRecipe || conditionalIds.contains(recipe.id())) {
+            if (recipe instanceof RiceBowlRecipe || recipe instanceof NewYearStar || conditionalIds.contains(recipe.id())) {
                 matches.add(recipe);
             }
         }
         matches.sort(Comparator
-                .comparing((Recipe r) -> !(r instanceof RiceBowlRecipe))
+                .comparing((Recipe r) -> r instanceof RiceBowlRecipe ? 0 : (r instanceof NewYearStar ? 1 : 2))
                 .thenComparing(r -> r.id().asString()));
 
         List<RecipeEntry> entries = new ArrayList<>(matches.size());
@@ -343,6 +344,14 @@ public final class ChineseFoodRecipeGuide {
                         .note("品质继承：自动继承投入菜品的最高品质星级")
                         .note("米饭兼容：支持熟米饭及 #c:foods/cooked_rice 标签物品")
                         .searchTerm("盖饭");
+            } else if (recipe instanceof NewYearStar) {
+                builder.note("配方类型：新年烟火之星特殊无序合成")
+                        .note("原料组合：1 个福字 + 1 个火药 + 任意染料（可额外加钻石拖尾或荧石粉闪烁）")
+                        .note("烟花合成：再与纸、火药合成烟花火箭，燃放后显示「新年快乐」字样")
+                        .searchTerm("新年烟火之星")
+                        .searchTerm("新年快乐")
+                        .searchTerm("烟花")
+                        .searchTerm("福字");
             } else if (recipe.id().value().startsWith("corn_ristra_to_")) {
                 builder.note("配方类型：玉米串动态拆解（无序合成）")
                         .note("激活条件：检测到外部 #c:crops/corn 玉米作物时自动启用")

@@ -40,8 +40,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** Visual-only side channel. Unmodified clients still receive the existing butcher wire fallback. */
 final class ChefAppearanceCompat implements AutoCloseable {
     static final String KEY_PAIRING = "chinesefood:chef_appearance_pairing";
-    static final String KEY_CHANGED = "chinesefood:chef_appearance_changed";
-    static final String KEY_READ_DATA = "chinesefood:chef_appearance_read_data";
 
     @Retention(RetentionPolicy.RUNTIME)
     @Target(ElementType.PARAMETER)
@@ -83,6 +81,7 @@ final class ChefAppearanceCompat implements AutoCloseable {
     private final BiConsumer<Object, Object> changed = this::professionChanged;
     private final Function<Object, Object> pairing = this::pairingPacket;
     private final Function<Object, Object> readData = VillagerDataCompat::getVillagerData;
+    private final Object[] callbacks = new Object[] { this.pairing, this.readData, this.changed };
 
     ChefAppearanceCompat() {
         ChefRegistryCompat.loadExisting();
@@ -98,9 +97,7 @@ final class ChefAppearanceCompat implements AutoCloseable {
             throw new IllegalStateException("Missing native chef pairing method", error);
         }
         this.pairingSlot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_PAIRING);
-        NativeHookInstaller.bindSlot(this.serverLoader, this.pairingSlot, this.pairing);
-        NativeHookInstaller.bind(this.serverLoader, KEY_CHANGED, this.changed);
-        NativeHookInstaller.bind(this.serverLoader, KEY_READ_DATA, this.readData);
+        NativeHookInstaller.bindSlot(this.serverLoader, this.pairingSlot, this.callbacks);
         Class<?> holderInterface = VillagerDataCompat.holderInterface();
         try {
             this.hook = NativeHookInstaller.retransform(
@@ -114,7 +111,9 @@ final class ChefAppearanceCompat implements AutoCloseable {
                                     .to(NativePairing.class)
                                     .on(named("sendPairingData")
                                             .and(takesArguments(ServerPlayer.class, Consumer.class))))
-                            : builder.visit(Advice.to(ProfessionChange.class)
+                            : builder.visit(Advice.withCustomMapping()
+                                    .bind(HookSlot.class, this.pairingSlot)
+                                    .to(ProfessionChange.class)
                                     .on(named("setVillagerData").and(takesArguments(1)))));
         } catch (Throwable error) {
             unbind();
@@ -170,9 +169,7 @@ final class ChefAppearanceCompat implements AutoCloseable {
     }
 
     private void unbind() {
-        NativeHookInstaller.unbindSlot(this.serverLoader, this.pairingSlot, this.pairing);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_CHANGED, this.changed);
-        NativeHookInstaller.unbind(this.serverLoader, KEY_READ_DATA, this.readData);
+        NativeHookInstaller.unbindSlot(this.serverLoader, this.pairingSlot, this.callbacks);
     }
 
     @Override
@@ -202,8 +199,8 @@ final class ChefAppearanceCompat implements AutoCloseable {
                     || !holderInterface.isInstance(actor)) {
                 return;
             }
-            Object callback = NativeHookRegistry.getSlot(slot);
-            if (callback instanceof Function function) {
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            if (callbacks instanceof Object[] table && table[0] instanceof Function function) {
                 Object packet = function.apply(actor);
                 if (packet != null) {
                     packets.accept(packet);
@@ -215,19 +212,22 @@ final class ChefAppearanceCompat implements AutoCloseable {
     public static final class ProfessionChange {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object old(@Advice.This Object actor) {
-            Object callback = NativeHookRegistry.get("chinesefood:chef_appearance_read_data");
-            return callback instanceof Function reader ? reader.apply(actor) : null;
+        public static Object old(@Advice.This Object actor, @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[1] instanceof Function reader ? reader.apply(actor) : null;
         }
 
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void updated(@Advice.This Object actor, @Advice.Enter Object before) {
-            if (before == null) {
+        public static void updated(@Advice.This Object actor, @Advice.Enter Object before, @HookSlot int slot) {
+            if (before == null || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:chef_appearance_changed");
-            if (callback instanceof BiConsumer consumer) {
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            if (callbacks instanceof Object[] table && table[2] instanceof BiConsumer consumer) {
                 consumer.accept(actor, before);
             }
         }

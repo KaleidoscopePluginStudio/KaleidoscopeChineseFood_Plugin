@@ -50,11 +50,7 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  * - LivingEntity.setPosToBed: 2-arg (double, BlockPos) on 26.3+ vs 1-arg (BlockPos) on &lt;26.3
  */
 final class StrawBedCompat implements CompatBridge.StrawBedService {
-    static final String KEY_START = "chinesefood:straw_bed_start";
-    static final String KEY_POSITION = "chinesefood:straw_bed_position";
-    static final String KEY_VALID = "chinesefood:straw_bed_valid";
-    static final String KEY_FACING = "chinesefood:straw_bed_facing";
-    static final String KEY_TICK = "chinesefood:straw_bed_tick";
+    static final String KEY_HOOK = "chinesefood:straw_bed";
 
     private static final boolean HAS_ABSTRACT_BED =
             EntityClassResolver.resolveOptional("net.minecraft.world.level.block.AbstractBedBlock") != null;
@@ -317,11 +313,9 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
             }
         };
 
-        NativeHookInstaller.bind(serverLoader, KEY_START, boundStart);
-        NativeHookInstaller.bind(serverLoader, KEY_POSITION, boundPos);
-        NativeHookInstaller.bind(serverLoader, KEY_VALID, boundValid);
-        NativeHookInstaller.bind(serverLoader, KEY_FACING, boundFacing);
-        NativeHookInstaller.bind(serverLoader, KEY_TICK, boundTick);
+        Object[] callbacks = new Object[] { boundStart, boundPos, boundValid, boundFacing, boundTick };
+        int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_HOOK);
+        NativeHookInstaller.bindSlot(serverLoader, slot, callbacks);
 
         boolean startReturnsBoolean;
         boolean hasOneArgPos = false;
@@ -346,6 +340,7 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                 throw new NoSuchMethodException("LivingEntity.setPosToBed");
             }
         } catch (ReflectiveOperationException error) {
+            NativeHookInstaller.unbindSlot(serverLoader, slot, callbacks);
             throw new IllegalStateException("Native straw-bed LivingEntity signatures changed", error);
         }
         boolean weaveOneArgPos = hasOneArgPos;
@@ -361,37 +356,34 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
                     2,
                     (builder, type, loader, module, domain) -> {
                         if (type.getName().endsWith(".Player")) {
-                            return builder.visit(Advice.to(Tick.class).on(named("tick").and(takesArguments(0))));
+                            return builder.visit(NativeHookInstaller.adviceForSlot(Tick.class, slot)
+                                    .on(named("tick").and(takesArguments(0))));
                         }
                         DynamicType.Builder<?> current = builder
-                                .visit(Advice.to(startReturnsBoolean ? Start.class : VoidStart.class)
+                                .visit(NativeHookInstaller.adviceForSlot(startReturnsBoolean ? Start.class : VoidStart.class, slot)
                                         .on(named("startSleeping").and(takesArguments(1))))
-                                .visit(Advice.to(Facing.class).on(named("getBedOrientation").and(takesArguments(0))))
-                                .visit(Advice.to(Exists.class).on(named("checkBedExists").and(takesArguments(0))));
+                                .visit(NativeHookInstaller.adviceForSlot(Facing.class, slot)
+                                        .on(named("getBedOrientation").and(takesArguments(0))))
+                                .visit(NativeHookInstaller.adviceForSlot(Exists.class, slot)
+                                        .on(named("checkBedExists").and(takesArguments(0))));
                         if (weaveOneArgPos) {
-                            current = current.visit(Advice.to(weaveOneArgBoolean ? Start.class : VoidStart.class)
+                            current = current.visit(NativeHookInstaller.adviceForSlot(
+                                    weaveOneArgBoolean ? PosOneArg.class : VoidPosOneArg.class, slot)
                                     .on(named("setPosToBed").and(takesArguments(1))));
                         }
                         if (weaveTwoArgPos) {
-                            current = current.visit(Advice.to(weaveTwoArgBoolean ? PosTwoArg.class : VoidPosTwoArg.class)
+                            current = current.visit(NativeHookInstaller.adviceForSlot(
+                                    weaveTwoArgBoolean ? PosTwoArg.class : VoidPosTwoArg.class, slot)
                                     .on(named("setPosToBed").and(takesArguments(2))));
                         }
                         return current;
                     });
         } catch (Throwable error) {
-            NativeHookInstaller.unbind(serverLoader, KEY_START, boundStart);
-            NativeHookInstaller.unbind(serverLoader, KEY_POSITION, boundPos);
-            NativeHookInstaller.unbind(serverLoader, KEY_VALID, boundValid);
-            NativeHookInstaller.unbind(serverLoader, KEY_FACING, boundFacing);
-            NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
+            NativeHookInstaller.unbindSlot(serverLoader, slot, callbacks);
             throw error;
         }
         return () -> {
-            NativeHookInstaller.unbind(serverLoader, KEY_START, boundStart);
-            NativeHookInstaller.unbind(serverLoader, KEY_POSITION, boundPos);
-            NativeHookInstaller.unbind(serverLoader, KEY_VALID, boundValid);
-            NativeHookInstaller.unbind(serverLoader, KEY_FACING, boundFacing);
-            NativeHookInstaller.unbind(serverLoader, KEY_TICK, boundTick);
+            NativeHookInstaller.unbindSlot(serverLoader, slot, callbacks);
             hook.close();
         };
     }
@@ -464,10 +456,12 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public static final class Start {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @Advice.Origin("#m") String method) {
-            Object callback = NativeHookRegistry.get(
-                    "startSleeping".equals(method) ? "chinesefood:straw_bed_start" : "chinesefood:straw_bed_position");
-            return callback instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
+        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[0] instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
         }
 
         @Advice.OnMethodExit
@@ -481,19 +475,55 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public static final class VoidStart {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @Advice.Origin("#m") String method) {
-            Object callback = NativeHookRegistry.get(
-                    "startSleeping".equals(method) ? "chinesefood:straw_bed_start" : "chinesefood:straw_bed_position");
-            return callback instanceof BiFunction fn && fn.apply(raw, pos) != null;
+        public static boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[0] instanceof BiFunction fn && fn.apply(raw, pos) != null;
+        }
+    }
+
+    public static final class PosOneArg {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[1] instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
+        }
+
+        @Advice.OnMethodExit
+        public static void exit(@Advice.Enter Boolean result, @Advice.Return(readOnly = false) boolean returned) {
+            if (result != null) {
+                returned = result;
+            }
+        }
+    }
+
+    public static final class VoidPosOneArg {
+        @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        public static boolean enter(@Advice.This Object raw, @Advice.Argument(0) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[1] instanceof BiFunction fn && fn.apply(raw, pos) != null;
         }
     }
 
     public static final class PosTwoArg {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos) {
-            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_position");
-            return callback instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
+        public static Boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[1] instanceof BiFunction fn ? (Boolean) fn.apply(raw, pos) : null;
         }
 
         @Advice.OnMethodExit
@@ -507,18 +537,24 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public static final class VoidPosTwoArg {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos) {
-            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_position");
-            return callback instanceof BiFunction fn && fn.apply(raw, pos) != null;
+        public static boolean enter(@Advice.This Object raw, @Advice.Argument(1) Object pos, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return false;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[1] instanceof BiFunction fn && fn.apply(raw, pos) != null;
         }
     }
 
     public static final class Exists {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.This Object raw) {
-            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_valid");
-            return callback instanceof Function valid ? (Boolean) valid.apply(raw) : null;
+        public static Boolean enter(@Advice.This Object raw, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[2] instanceof Function valid ? (Boolean) valid.apply(raw) : null;
         }
 
         @Advice.OnMethodExit
@@ -532,9 +568,12 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public static final class Facing {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object enter(@Advice.This Object raw) {
-            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_facing");
-            return callback instanceof Function facing ? facing.apply(raw) : null;
+        public static Object enter(@Advice.This Object raw, @NativeHookInstaller.HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
+                return null;
+            }
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            return callbacks instanceof Object[] table && table[3] instanceof Function facing ? facing.apply(raw) : null;
         }
 
         @Advice.OnMethodExit
@@ -549,12 +588,14 @@ final class StrawBedCompat implements CompatBridge.StrawBedService {
     public static final class Tick {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static void exit(@Advice.This Object raw, @Advice.FieldValue("sleepCounter") int sleepCounter) {
-            if (sleepCounter == 0) {
+        public static void exit(@Advice.This Object raw,
+                                @Advice.FieldValue("sleepCounter") int sleepCounter,
+                                @NativeHookInstaller.HookSlot int slot) {
+            if (sleepCounter == 0 || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
-            Object callback = NativeHookRegistry.get("chinesefood:straw_bed_tick");
-            if (callback instanceof Consumer tick) {
+            Object callbacks = NativeHookRegistry.getSlot(slot);
+            if (callbacks instanceof Object[] table && table[4] instanceof Consumer tick) {
                 tick.accept(raw);
             }
         }

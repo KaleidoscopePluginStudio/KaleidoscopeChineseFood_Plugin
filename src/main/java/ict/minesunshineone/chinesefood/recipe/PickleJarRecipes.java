@@ -38,6 +38,7 @@ public final class PickleJarRecipes extends ItemRecipeCatalog<PickleJarSelectors
         Map<Integer, List<PickleJarRecipe>> bySize = new HashMap<>();
         for (var recipe : all) bySize.computeIfAbsent(recipe.ingredients().size(), ignored -> new ArrayList<>()).add(recipe);
         bySize.replaceAll((count, recipes) -> List.copyOf(recipes));
+        plugin.wakePickleJars();
         return new Index(List.copyOf(all), Map.copyOf(bySize));
     }
 
