@@ -149,7 +149,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 12;
+        return 15;
     }
 
     @Override
@@ -235,6 +235,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 ict.minesunshineone.chinesefood.block.behavior.BannerBehavior.class));
 
         InstantSmeltingPolicy.instance().registerBlockBudgetOverride(this, this::isEnabled);
+        InstantSmeltingPolicy.instance().restrictToOres(this, () -> features().enabled("instant-smelting-only-ores", false));
         LegacyMigrationRegistry.instance().register(this, KitchenEffectMigration.LEGACY, KitchenEffectMigration::migrate);
         CookeryExtensionRegistry.instance().registerTeapotCadencePrefix(
                 this, "kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/teapot/");
@@ -262,6 +263,13 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         }
         RiceBowlNativeRecipes riceBowlNative = manage(new RiceBowlNativeRecipes(this, RICE_BOWL_ID));
         getServer().getPluginManager().registerEvents(riceBowlNative, this);
+        var starId = ict.minesunshineone.chinesefood.recipe.NewYearStar.ID;
+        if (BuiltInRegistries.RECIPE_SERIALIZER.getValue(starId) == null) {
+            RecipeSerializers.register(starId, new ict.minesunshineone.chinesefood.recipe.NewYearStar.Serializer());
+        }
+        var stars = manage(new RiceBowlNativeRecipes(this, starId));
+        getServer().getPluginManager().registerEvents(stars, this);
+        getServer().getPluginManager().registerEvents(new ict.minesunshineone.chinesefood.event.NewYearFireworks(), this);
 
         FuUpdates fuUpdates = manage(new FuUpdates(this));
         Key coupletId = Key.of(CoupletGroups.ID);
@@ -476,6 +484,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         this.mooncakeFood = null;
         RuntimeException failure = null;
         try {
+            CompatBridge.get().blocks().close(this);
             BannerTextDisplay.close(this);
             this.loadedFreezers.forEach(FreezerController::closeViews);
             this.loadedFreezers.clear();

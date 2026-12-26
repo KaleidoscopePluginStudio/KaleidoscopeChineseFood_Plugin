@@ -14,6 +14,7 @@ import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockBreakEvent;
 
 public final class SaltBehavior extends BukkitBlockBehavior {
     public static final String ID="kaleidoscope_chinesefood:salt_block",ITEM="kaleidoscope_chinesefood:salt";
@@ -38,13 +39,24 @@ public final class SaltBehavior extends BukkitBlockBehavior {
         if(!Bukkit.isOwnedByCurrentRegion(actor)||!Bukkit.isOwnedByCurrentRegion(at))return InteractionResult.FAIL;
         if(!actor.getInventory().getItemInMainHand().isEmpty())return InteractionResult.PASS;
         if (!ready(actor, at, state)) return InteractionResult.FAIL;
-        if (!BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, at) || !ready(actor, at, state)) {
+        if (!BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.INTERACT, at)
+                || !BukkitCraftEngine.instance().antiGriefProvider().test(actor, Flag.BREAK, at)
+                || !ready(actor, at, state)) {
             return InteractionResult.FAIL;
         }
         var item = Items.create(ITEM, 1);
         if (item == null) return InteractionResult.FAIL;
         int count = state.get(state.<Integer>getProperty("stack_count"));
         ImmutableBlockState next = count == 0 ? null : state.with(state.<Integer>getProperty("stack_count"), count - 1);
+        boolean giveDrop = true;
+        if (next == null) {
+            var event = new BlockBreakEvent(at.getBlock(), actor);
+            event.callEvent();
+            if (event.isCancelled() || !ready(actor, at, state)) {
+                return InteractionResult.FAIL;
+            }
+            giveDrop = event.isDropItems() && actor.getGameMode() != GameMode.CREATIVE;
+        }
         if (!(next == null ? CraftEngineBlocks.remove(at.getBlock()) : CraftEngineBlocks.place(at, next, false))) {
             return InteractionResult.FAIL;
         }
@@ -54,7 +66,12 @@ public final class SaltBehavior extends BukkitBlockBehavior {
             }
             return InteractionResult.FAIL;
         }
-        actor.getInventory().addItem(item).values().forEach(left -> actor.getWorld().dropItem(actor.getLocation(), left));
+        if (next == null) {
+            at.getWorld().sendGameEvent(actor, GameEvent.BLOCK_DESTROY, at.toVector());
+        }
+        if (giveDrop) {
+            actor.getInventory().addItem(item).values().forEach(left -> actor.getWorld().dropItem(actor.getLocation(), left));
+        }
         at.getWorld().playSound(at, Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, SoundCategory.BLOCKS, 0.9f, 1);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }

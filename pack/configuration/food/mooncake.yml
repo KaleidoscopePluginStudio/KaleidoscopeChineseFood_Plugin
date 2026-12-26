@@ -6,7 +6,7 @@ blocks:
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false
-      push_reaction: push_pull
+      push_reaction: popped
       item: kaleidoscope_chinesefood:mooncake
       sounds:
         break: minecraft:block.wood.break

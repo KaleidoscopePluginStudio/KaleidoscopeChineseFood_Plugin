@@ -2,6 +2,7 @@ package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import ict.minesunshineone.chinesefood.entity.KongmingLanterns;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
@@ -40,8 +41,9 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
         }
         EquipmentSlot slot = context.getHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.HAND : EquipmentSlot.OFF_HAND;
         ItemStack held = actor.getInventory().getItem(slot).clone();
-        Material heldType = held.getType();
-        if (heldType != Material.FLINT_AND_STEEL && heldType != Material.FIRE_CHARGE) {
+        String heldId = Items.id(held);
+        boolean flintAndSteel = "minecraft:flint_and_steel".equals(heldId);
+        if (!flintAndSteel && !"minecraft:fire_charge".equals(heldId)) {
             return InteractionResult.PASS;
         }
         // FAIL only stops CE processing; cancel vanilla ignition as well on a refused launch.
@@ -55,7 +57,7 @@ public final class KongmingLanternBehavior extends BukkitBlockBehavior {
             return InteractionResult.SUCCESS_AND_CANCEL;
         }
         if (actor.getGameMode() != GameMode.CREATIVE) {
-            if (heldType == Material.FLINT_AND_STEEL) {
+            if (flintAndSteel) {
                 actor.damageItemStack(slot, 1);
             } else {
                 context.getItem().shrink(1);

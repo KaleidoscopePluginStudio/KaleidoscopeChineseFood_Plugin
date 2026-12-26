@@ -39,11 +39,31 @@ public final class FuUpdates implements Listener,AutoCloseable {
         var key=point(at);var task=scheduled.remove(key);if(task!=null)task.cancel();
         waiting.forEach((chunk,points)->waiting.computeIfPresent(chunk,(ignored,current)->{current.remove(key);return current.isEmpty()?null:current;}));
     }
-    @EventHandler public void load(ChunkLoadEvent event){var key=new Chunk(event.getWorld().getUID(),event.getChunk().getX(),event.getChunk().getZ());var points=waiting.get(key);if(points!=null)points.forEach(point->queue(point,1));}
-    @EventHandler public void unload(ChunkUnloadEvent event){var chunk=new Chunk(event.getWorld().getUID(),event.getChunk().getX(),event.getChunk().getZ());
-        scheduled.forEach((point,task)->{if(point.chunk().equals(chunk)&&scheduled.remove(point,task))task.cancel();});
-        waiting.forEach((key,points)->waiting.computeIfPresent(key,(ignored,current)->{current.removeIf(point->point.chunk().equals(chunk));return current.isEmpty()?null:current;}));
+    @EventHandler public void load(ChunkLoadEvent event){
+        if(waiting.isEmpty())return;
+        var key=new Chunk(event.getWorld().getUID(),event.getChunk().getX(),event.getChunk().getZ());
+        synchronized(this){
+            var points=waiting.get(key);
+            if(points!=null)for(var point:List.copyOf(points))queue(point,1);
+        }
     }
-    @EventHandler public void unload(WorldUnloadEvent event){var world=event.getWorld().getUID();scheduled.forEach((point,task)->{if(point.world.equals(world)&&scheduled.remove(point,task))task.cancel();});waiting.keySet().removeIf(key->key.world.equals(world));}
+    @EventHandler public void unload(ChunkUnloadEvent event){
+        if(scheduled.isEmpty()&&waiting.isEmpty())return;
+        var chunk=new Chunk(event.getWorld().getUID(),event.getChunk().getX(),event.getChunk().getZ());
+        synchronized(this){
+            if(scheduled.isEmpty()&&waiting.isEmpty())return;
+            scheduled.forEach((point,task)->{if(point.chunk().equals(chunk)&&scheduled.remove(point,task))task.cancel();});
+            waiting.forEach((key,points)->waiting.computeIfPresent(key,(ignored,current)->{current.removeIf(point->point.chunk().equals(chunk));return current.isEmpty()?null:current;}));
+        }
+    }
+    @EventHandler public void unload(WorldUnloadEvent event){
+        if(scheduled.isEmpty()&&waiting.isEmpty())return;
+        var world=event.getWorld().getUID();
+        synchronized(this){
+            if(scheduled.isEmpty()&&waiting.isEmpty())return;
+            scheduled.forEach((point,task)->{if(point.world.equals(world)&&scheduled.remove(point,task))task.cancel();});
+            waiting.keySet().removeIf(key->key.world.equals(world));
+        }
+    }
     @Override public synchronized void close(){closed=true;scheduled.values().forEach(ScheduledTask::cancel);scheduled.clear();waiting.clear();}
 }

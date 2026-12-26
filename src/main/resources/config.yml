@@ -4,6 +4,10 @@
 features:
   # 中秋登录和重生赠送月饼，关闭不清除领取记录。
   mid-autumn-gift: true
+  # 除夕上线赠送八支红色新年烟花，每位玩家每天限领一次。
+  new-year-eve-gift: true
+  # 保留扩展熔炼数量，但限定为矿石方块。
+  instant-smelting-only-ores: false
   # 允许手持投掷鞭炮，不影响地面摆放和已投出的鞭炮。
   firecracker-throwing: true
   # 食物效果表和月饼昼夜特殊效果，不改原版物品组件。

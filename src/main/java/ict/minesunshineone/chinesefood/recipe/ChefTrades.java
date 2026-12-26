@@ -2,13 +2,15 @@ package ict.minesunshineone.chinesefood.recipe;
 
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import ict.minesunshineone.chinesefood.compat.CompatBridge.ChefTradeSpec;
+import java.lang.ref.ReferenceQueue;
+import java.lang.ref.WeakReference;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Level;
@@ -66,9 +68,42 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     private final LoadingStage stage = new LoadingStage("chinesefood chef trades");
     private final List<ChefTradeSpec> pending = new ArrayList<>();
     private final List<TradeView> pendingViews = new ArrayList<>();
+    private static final class OfferRef extends WeakReference<Object> {
+        private final int hash;
+
+        OfferRef(Object offer, ReferenceQueue<Object> queue) {
+            super(offer, queue);
+            this.hash = System.identityHashCode(offer);
+        }
+
+        OfferRef(Object offer) {
+            super(offer);
+            this.hash = System.identityHashCode(offer);
+        }
+
+        @Override
+        public int hashCode() {
+            return this.hash;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof OfferRef ref)) {
+                return false;
+            }
+            Object mine = get();
+            return mine != null && mine == ref.get();
+        }
+    }
+
     private volatile List<ChefTradeSpec> entries = List.of();
+    private volatile Map<Key, List<ChefTradeSpec>> entriesByInput = Map.of();
     private volatile List<TradeView> views = List.of();
-    private final Map<Object, ChefTradeSpec> costs = Collections.synchronizedMap(new WeakHashMap<>());
+    private final ConcurrentHashMap<OfferRef, ChefTradeSpec> costs = new ConcurrentHashMap<>();
+    private final ReferenceQueue<Object> costQueue = new ReferenceQueue<>();
     private final AtomicBoolean previewLogged = new AtomicBoolean();
 
     public ChefTrades(JavaPlugin plugin) {
@@ -214,14 +249,41 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
                 enchanted, recipeInfo));
     }
 
+    private void expungeStaleCosts() {
+        for (Object polled; (polled = this.costQueue.poll()) != null; ) {
+            this.costs.remove(polled);
+        }
+    }
+
+    private ChefTradeSpec getCost(Object offer) {
+        return offer == null || this.costs.isEmpty() ? null : this.costs.get(new OfferRef(offer));
+    }
+
+    private void putCost(Object offer, ChefTradeSpec spec) {
+        if (offer == null || spec == null) {
+            return;
+        }
+        expungeStaleCosts();
+        this.costs.put(new OfferRef(offer, this.costQueue), spec);
+    }
+
     @Override
     public void postProcess() {
         List<ChefTradeSpec> snapshot = List.copyOf(this.pending);
+        Map<Key, List<ChefTradeSpec>> grouped = new HashMap<>();
+        for (ChefTradeSpec spec : snapshot) {
+            grouped.computeIfAbsent(spec.input(), ignored -> new ArrayList<>()).add(spec);
+        }
+        Map<Key, List<ChefTradeSpec>> indexed = new HashMap<>(grouped.size());
+        for (Map.Entry<Key, List<ChefTradeSpec>> entry : grouped.entrySet()) {
+            indexed.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
         this.entries = snapshot;
+        this.entriesByInput = Map.copyOf(indexed);
         this.views = List.copyOf(this.pendingViews);
         this.nativeTrades.syncLegacyTrades(snapshot, pair -> {
             if (pair instanceof Object[] items && items.length == 2 && items[1] instanceof ChefTradeSpec spec) {
-                this.costs.put(items[0], spec);
+                putCost(items[0], spec);
             }
         });
     }
@@ -261,7 +323,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
                     return this.nativeTrades.createEnchantedEquipmentOffer(
                             context, entry.resultStack(), entry.inputCount(), entry.maxUses(), entry.xp(), entry.multiplier());
                 }
-                this.costs.put(offer, entry);
+                putCost(offer, entry);
                 break;
             }
         }
@@ -269,19 +331,31 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     }
 
     private Boolean match(Object offer, Object rawFirst, Object rawSecond) {
-        ChefTradeSpec source = this.costs.get(offer);
-        Item first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
+        ChefTradeSpec source = getCost(offer);
+        Item first = null;
         if (source == null) {
-            for (ChefTradeSpec entry : this.entries) {
-                if (first.id().equals(entry.input()) && profile(offer, entry)) {
+            Map<Key, List<ChefTradeSpec>> byInput = this.entriesByInput;
+            if (byInput.isEmpty()) {
+                return null;
+            }
+            first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
+            List<ChefTradeSpec> candidates = byInput.get(first.id());
+            if (candidates == null) {
+                return null;
+            }
+            for (ChefTradeSpec entry : candidates) {
+                if (profile(offer, entry)) {
                     source = entry;
-                    this.costs.put(offer, entry);
+                    putCost(offer, entry);
                     break;
                 }
             }
         }
         if (source == null || !profile(offer, source)) {
             return null;
+        }
+        if (first == null) {
+            first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
         }
         Item second = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawSecond));
         return first.id().equals(source.input()) && first.count() >= this.nativeTrades.costCount(offer) && second.isEmpty();
@@ -291,7 +365,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         List<ChefTradeSpec> snapshot = this.entries;
         try {
             return this.nativeTrades.projectOffers(player, menuId, offers, (chef, offer) -> {
-                ChefTradeSpec own = this.costs.get(offer);
+                ChefTradeSpec own = getCost(offer);
                 if (own != null && (!profession(own, chef) || !profile(offer, own))) {
                     return null;
                 }
@@ -338,8 +412,10 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     @Override
     public void close() {
         this.entries = List.of();
+        this.entriesByInput = Map.of();
         this.views = List.of();
         this.costs.clear();
+        expungeStaleCosts();
         this.nativeTrades.clearLegacyTrades();
         HandlerList.unregisterAll(this);
         try {

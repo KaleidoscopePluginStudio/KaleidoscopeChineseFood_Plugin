@@ -4,12 +4,12 @@ import ict.minesunshineone.chinesefood.entity.YellowCroakers;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.IdentifierCompat;
@@ -103,12 +103,25 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         }
     }
 
+    private static final class PoolEntry extends WeakReference<Object> {
+        final Object extended;
+
+        PoolEntry(Object original, Object extended) {
+            super(original);
+            this.extended = extended;
+        }
+    }
+
+    private static final PoolEntry[] EMPTY_POOLS = new PoolEntry[0];
+    private static final int MAX_POOL_CACHE = 64;
+
     private final Object entry;
     private final Object weighted;
     private final boolean usesWeightedList;
     private final Method unwrapMethod;
     private final Method wrapPoolMethod;
-    private final Map<Object, Object> pools = new WeakHashMap<>();
+    private final Object poolLock = new Object();
+    private volatile PoolEntry[] poolCache = EMPTY_POOLS;
     private final Map<Holder<Biome>, Boolean> oceanCache = new ConcurrentHashMap<>();
     private final ThreadLocal<ScopeState> scopeState = new ThreadLocal<>();
     private final CroakerSpawnHooksCompat hooks;
@@ -192,21 +205,47 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         if (this.closed || original == null || !ocean((Level) levelArg, (BlockPos) posArg)) {
             return original;
         }
-        synchronized (this.pools) {
-            Object cached = this.pools.get(original);
-            if (cached != null) {
-                return cached;
+        PoolEntry[] snapshot = this.poolCache;
+        for (PoolEntry cached : snapshot) {
+            if (cached.get() == original) {
+                return cached.extended;
+            }
+        }
+        synchronized (this.poolLock) {
+            if (this.closed) {
+                return original;
+            }
+            PoolEntry[] current = this.poolCache;
+            for (PoolEntry cached : current) {
+                if (cached.get() == original) {
+                    return cached.extended;
+                }
             }
             try {
                 List<Object> entries = new ArrayList<>((List<Object>) this.unwrapMethod.invoke(original));
+                Object result = original;
+                boolean alreadyPresent = false;
                 for (Object value : entries) {
                     if (value == this.weighted) {
-                        return original;
+                        alreadyPresent = true;
+                        break;
                     }
                 }
-                entries.add(this.weighted);
-                Object result = this.wrapPoolMethod.invoke(null, entries);
-                this.pools.put(original, result);
+                if (!alreadyPresent) {
+                    entries.add(this.weighted);
+                    result = this.wrapPoolMethod.invoke(null, entries);
+                }
+                List<PoolEntry> next = new ArrayList<>(Math.min(current.length + 1, MAX_POOL_CACHE));
+                for (PoolEntry existing : current) {
+                    if (existing.get() != null) {
+                        next.add(existing);
+                    }
+                }
+                if (next.size() >= MAX_POOL_CACHE) {
+                    next = new ArrayList<>(next.subList(next.size() / 2, next.size()));
+                }
+                next.add(new PoolEntry(original, result));
+                this.poolCache = next.toArray(PoolEntry[]::new);
                 return result;
             } catch (ReflectiveOperationException error) {
                 throw new IllegalStateException("Cannot extend croaker spawn pool (weightedList=" + this.usesWeightedList + ")", error);
@@ -269,8 +308,8 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         this.hooks.setActive(false);
         this.scopeState.remove();
         this.oceanCache.clear();
-        synchronized (this.pools) {
-            this.pools.clear();
+        synchronized (this.poolLock) {
+            this.poolCache = EMPTY_POOLS;
         }
         this.hooks.close();
     }

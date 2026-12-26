@@ -67,7 +67,8 @@ settings:
 ## 版本与构建
 
 - **运行要求**：Minecraft **`1.21.1–26.3`**（Paper / Folia）、Java **21+**（构建使用 **JDK 25**，统一输出 Java 21 `major 65` 字节码）。
-- **对标上游版本**：`森罗物语：国味 / 中华美食`（`Kaleidoscope Chinese Food`）**`1.2.1-neoforge+1.21.1`**（NeoForge 1.21.1 官方正式版）。
+- **对标上游版本**：`森罗物语：国味 / 中华美食`（`Kaleidoscope Chinese Food`）**`1.2.2-neoforge+1.21.1`**（NeoForge 1.21.1 官方正式版）。
+- **26.12.24**：需要新版厨房（共享库 API 15）。福字、火药与染料合成新年烟火之星，可加钻石和荧石粉。`features.new-year-eve-gift` 控制除夕赠礼；`features.instant-smelting-only-ores` 默认关闭。
 - **本地构建**（Windows 请使用 `gradlew.bat`）：
   ```sh
   ./gradlew build -PserverDir=/path/to/initialized-26.3-server

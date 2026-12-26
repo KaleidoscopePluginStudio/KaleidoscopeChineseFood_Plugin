@@ -143,7 +143,7 @@ public final class BowlStackController extends BlockEntityController implements 
             if (lookup.source() != null) pull(lookup.source()); else if (!lookup.retry()) this.clock.noContainer();
         }
         sync();
-        if (!dirty && bowls.count() >= CAPACITY) ticker.sleep();
+        if (!dirty && (bowls.count() >= CAPACITY || !clock.isChecking())) ticker.sleep();
     }
     private void pull(BowlContainers.Source source) {
         if (bowls.count() >= CAPACITY) return;
@@ -248,7 +248,22 @@ public final class BowlStackController extends BlockEntityController implements 
         @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, CAPACITY); }
         @Override public void setItem(int slot, Item item) {
             if (!valid(slot)) return;
-            if (!item.isEmpty() && (!bowl((ItemStack) item.platformItem()) || item.count() > Math.min(CAPACITY, item.maxStackSize()))) throw new IllegalArgumentException("Bowl rack only accepts up to three bowls");
+            if (item == null || item.isEmpty()) {
+                bowls = Item.empty();
+                changed();
+                return;
+            }
+            ItemStack bukkit = (ItemStack) item.platformItem();
+            if (!bowl(bukkit)) return;
+            int limit = Math.min(CAPACITY, Math.max(1, item.maxStackSize()));
+            if (item.count() > limit) {
+                int overflow = item.count() - limit;
+                ItemStack extra = bukkit.asQuantity(overflow);
+                bowls = item.copyWithCount(limit);
+                changed();
+                world().dropItem(location().add(0.5, 0.5, 0.5), extra);
+                return;
+            }
             bowls = item; changed();
         }
         @Override public int maxStackSize() { return CAPACITY; }

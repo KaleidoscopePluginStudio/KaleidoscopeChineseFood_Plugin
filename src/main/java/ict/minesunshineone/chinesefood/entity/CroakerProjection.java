@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.plugin.user.BukkitServerPlayer;
@@ -166,7 +167,11 @@ public final class CroakerProjection implements Listener, AutoCloseable {
                         if (!available() || !world.isChunkLoaded(x, z) || !Bukkit.isOwnedByCurrentRegion(world, x, z)) {
                             return;
                         }
-                        for (Entity entity : world.getChunkAt(x, z).getEntities()) {
+                        Chunk loaded = world.getChunkAt(x, z, false);
+                        if (!loaded.isEntitiesLoaded()) {
+                            return;
+                        }
+                        for (Entity entity : loaded.getEntities()) {
                             if (entity instanceof Cod fish && !fish.getTrackedBy().isEmpty()
                                     && YellowCroakers.isYellow(fish)) {
                                 adopt(fish);
@@ -287,17 +292,38 @@ public final class CroakerProjection implements Listener, AutoCloseable {
         if (!(event.getEntity() instanceof Cod fish) || !available()) {
             return;
         }
-        Player online = Bukkit.getPlayer(event.getPlayer().getUniqueId());
-        if (online != null && online != event.getPlayer()) {
+        Player viewer = event.getPlayer();
+        Player online = Bukkit.getPlayer(viewer.getUniqueId());
+        if (online != null && online != viewer) {
             return;
         }
         State state = this.states.get(fish.getUniqueId());
-        if (state == null && Bukkit.isOwnedByCurrentRegion(fish)) {
-            state = adopt(fish);
+        if (state == null) {
+            if (Bukkit.isOwnedByCurrentRegion(fish)) {
+                state = adopt(fish);
+            } else {
+                SafeScheduler.runEntity(this.plugin, fish, () -> {
+                    if (!available() || !fish.isValid() || !YellowCroakers.isYellow(fish)) {
+                        return;
+                    }
+                    State adopted = this.states.get(fish.getUniqueId());
+                    if (adopted == null) {
+                        adopted = adopt(fish);
+                    }
+                    if (adopted != null && !adopted.removed && fish.getTrackedBy().contains(viewer)) {
+                        Player currentOnline = Bukkit.getPlayer(viewer.getUniqueId());
+                        if (currentOnline == viewer) {
+                            adopted.observers.put(viewer.getUniqueId(), viewer);
+                            show(adopted, viewer, true);
+                        }
+                    }
+                });
+                return;
+            }
         }
         if (state != null) {
-            state.observers.put(event.getPlayer().getUniqueId(), event.getPlayer());
-            show(state, event.getPlayer(), true);
+            state.observers.put(viewer.getUniqueId(), viewer);
+            show(state, viewer, true);
         }
     }
 
@@ -337,9 +363,16 @@ public final class CroakerProjection implements Listener, AutoCloseable {
 
     @EventHandler
     public void quit(PlayerQuitEvent event) {
+        Player quitting = event.getPlayer();
+        BukkitServerPlayer adapted = BukkitAdaptor.adapt(quitting);
         for (State state : this.states.values()) {
-            if (removeObserver(state, event.getPlayer()) && state.observers.isEmpty()) {
-                detach(state, false);
+            if (removeObserver(state, quitting)) {
+                if (adapted != null && adapted.platformPlayer() == quitting) {
+                    state.display.hide(adapted);
+                }
+                if (state.observers.isEmpty()) {
+                    detach(state, false);
+                }
             }
         }
     }

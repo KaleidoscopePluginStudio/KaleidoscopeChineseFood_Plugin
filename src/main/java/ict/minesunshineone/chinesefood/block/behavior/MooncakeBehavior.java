@@ -14,6 +14,8 @@ import net.momirealms.craftengine.core.world.context.UseOnContext;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.inventory.ItemStack;
 
 public final class MooncakeBehavior extends BukkitBlockBehavior {
     public static final String ITEM = "kaleidoscope_chinesefood:mooncake", BLOCK = "kaleidoscope_chinesefood:mooncake_block";
@@ -42,19 +44,40 @@ public final class MooncakeBehavior extends BukkitBlockBehavior {
         if (!Bukkit.isOwnedByCurrentRegion(player)) return false;
         return player.getInventory().getItemInMainHand().isEmpty() && player.getInventory().getItemInOffHand().isEmpty();
     }
+    private static boolean ready(Player actor, Location location, ImmutableBlockState state, ItemStack mainHand, ItemStack offHand, Location before) {
+        return Bukkit.isOwnedByCurrentRegion(actor) && Bukkit.isOwnedByCurrentRegion(location)
+                && actor.isValid() && !actor.isDead() && actor.getGameMode() != GameMode.SPECTATOR
+                && actor.getWorld() == location.getWorld() && actor.getLocation().distanceSquared(before) == 0
+                && actor.getInventory().getItemInMainHand().equals(mainHand)
+                && actor.getInventory().getItemInOffHand().equals(offHand)
+                && CraftEngineBlocks.getCustomBlockState(location.getBlock()) == state;
+    }
     @Override public InteractionResult useOnBlock(UseOnContext context, ImmutableBlockState state) {
         if (context.getPlayer() == null || context.getHand() != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (!allowed(context) || CraftEngineBlocks.getCustomBlockState(location(context).getBlock()) != state) return InteractionResult.FAIL;
+        Location location = location(context);
+        if (!allowed(context) || CraftEngineBlocks.getCustomBlockState(location.getBlock()) != state) return InteractionResult.FAIL;
         Player player = (Player) context.getPlayer().platformPlayer();
+        ItemStack mainHand = player.getInventory().getItemInMainHand().clone();
+        ItemStack offHand = player.getInventory().getItemInOffHand().clone();
+        Location before = player.getLocation();
         var count = state.<Integer>getProperty("stack_count"); int current = state.get(count);
-        var action = MooncakeRules.action(current, Items.id(player.getInventory().getItemInMainHand()).equals(ITEM), player.getInventory().getItemInOffHand().isEmpty());
+        var action = MooncakeRules.action(current, Items.id(mainHand).equals(ITEM), offHand.isEmpty());
         if (action == MooncakeRules.Action.ADD) return append(context, state, true);
         if (action == MooncakeRules.Action.PASS) return InteractionResult.PASS;
+        if (!BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.BREAK, location)
+                || !ready(player, location, state, mainHand, offHand, before)) return InteractionResult.FAIL;
         var give = Items.create(ITEM, 1); if (give == null) return InteractionResult.FAIL;
-        Location location = location(context);
+        boolean giveDrop = true;
+        if (current == 0) {
+            var event = new BlockBreakEvent(location.getBlock(), player);
+            event.callEvent();
+            if (event.isCancelled() || !ready(player, location, state, mainHand, offHand, before)) return InteractionResult.FAIL;
+            giveDrop = event.isDropItems() && player.getGameMode() != GameMode.CREATIVE;
+        }
         boolean changed = current == 0 ? CraftEngineBlocks.remove(location.getBlock()) : CraftEngineBlocks.place(location, state.with(count, current - 1), false);
         if (!changed) return InteractionResult.FAIL;
-        player.getInventory().addItem(give).values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+        if (current == 0) location.getWorld().sendGameEvent(player, GameEvent.BLOCK_DESTROY, location.toVector());
+        if (giveDrop) player.getInventory().addItem(give).values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
         player.getWorld().playSound(location, Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, SoundCategory.BLOCKS, .9f, 1);
         return InteractionResult.SUCCESS_AND_CANCEL;
     }

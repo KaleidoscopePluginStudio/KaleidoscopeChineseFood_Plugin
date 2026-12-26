@@ -23,6 +23,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.EnvironmentCompat;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -61,6 +62,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -280,15 +282,32 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
     public void openBannerEditor(
             JavaPlugin plugin,
             Player actor,
+            Location target,
             String title,
             String currentText,
             int limit,
             Supplier<Boolean> stillValid,
             Consumer<String> onSubmit) {
+        Location blockLocation = target.clone();
         if (HAS_PAPER_DIALOG) {
-            Dialog21_6.open(plugin, actor, title, currentText, limit, stillValid, onSubmit);
+            Dialog21_6.open(plugin, actor, blockLocation, title, currentText, limit, stillValid, onSubmit);
         } else {
-            ensureChatFallback(plugin).begin(plugin, actor, title, limit, stillValid, onSubmit);
+            ensureChatFallback(plugin).begin(plugin, actor, blockLocation, title, limit, stillValid, onSubmit);
+        }
+    }
+
+    @Override
+    public void close(JavaPlugin plugin) {
+        ChatFallback toClose = null;
+        synchronized (BlockUtilCompat.class) {
+            if (chatFallbackOwner == plugin) {
+                toClose = chatFallback;
+                chatFallback = null;
+                chatFallbackOwner = null;
+            }
+        }
+        if (toClose != null) {
+            toClose.close();
         }
     }
 
@@ -318,7 +337,7 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
 
     /** Isolated Paper 1.21.6+ Dialog API helper. Never loaded on Paper 1.21.1-1.21.5. */
     private static final class Dialog21_6 {
-        static void open(JavaPlugin plugin, Player actor, String title, String text, int limit,
+        static void open(JavaPlugin plugin, Player actor, Location target, String title, String text, int limit,
                          Supplier<Boolean> stillValid, Consumer<String> onSubmit) {
             ClickCallback.Options options = ClickCallback.Options.builder()
                     .uses(1)
@@ -332,11 +351,11 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
                 if (value == null) {
                     return;
                 }
-                actor.getScheduler().run(plugin, task -> {
+                SafeScheduler.runRegion(plugin, target, () -> {
                     if (stillValid.get()) {
                         onSubmit.accept(value);
                     }
-                }, null);
+                });
             }, options);
             actor.showDialog(Dialog.create(builder -> builder.empty()
                     .base(DialogBase.builder(Component.text(title))
@@ -355,17 +374,22 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
 
     /** Lightweight chat-input fallback on Paper 1.21.1-1.21.5 where Dialog API does not exist. */
     private static final class ChatFallback implements Listener {
-        private record Pending(JavaPlugin plugin, long expiresAt, Supplier<Boolean> stillValid, Consumer<String> onSubmit) { }
+        private record Pending(JavaPlugin plugin, Location target, long expiresAt, Supplier<Boolean> stillValid, Consumer<String> onSubmit) { }
 
         private final Map<UUID, Pending> sessions = new ConcurrentHashMap<>();
 
-        void begin(JavaPlugin plugin, Player actor, String title, int limit,
+        void begin(JavaPlugin plugin, Player actor, Location target, String title, int limit,
                    Supplier<Boolean> stillValid, Consumer<String> onSubmit) {
             this.sessions.put(actor.getUniqueId(),
-                    new Pending(plugin, System.currentTimeMillis() + 120_000L, stillValid, onSubmit));
+                    new Pending(plugin, target, System.currentTimeMillis() + 120_000L, stillValid, onSubmit));
             actor.sendMessage(Component.text(
                     "[" + title + "] 请在聊天栏输入内容（最多 " + limit + " 个字符），输入 cancel 取消：",
                     NamedTextColor.GOLD));
+        }
+
+        void close() {
+            this.sessions.clear();
+            HandlerList.unregisterAll(this);
         }
 
         @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -384,11 +408,11 @@ final class BlockUtilCompat implements CompatBridge.BlockUtilService {
                 actor.sendMessage(Component.text("已取消编辑。", NamedTextColor.GRAY));
                 return;
             }
-            actor.getScheduler().run(pending.plugin(), task -> {
+            SafeScheduler.runRegion(pending.plugin(), pending.target(), () -> {
                 if (pending.stillValid().get()) {
                     pending.onSubmit().accept(plain);
                 }
-            }, null);
+            });
         }
 
         @EventHandler

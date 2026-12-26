@@ -317,10 +317,10 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
     }
 
     public void destroyOther(Location at, ImmutableBlockState state, Object raw) {
-        Entity actor = EntityProxy.INSTANCE.getBukkitEntity(raw);
+        Entity actor = raw != null ? EntityProxy.INSTANCE.getBukkitEntity(raw) : null;
         BreakPolicy policy = this.breaks.remove(key(at));
         boolean drops = actor instanceof Player player && player.getGameMode() != GameMode.CREATIVE;
-        if (policy != null && actor.getUniqueId().equals(policy.player())) {
+        if (policy != null && actor != null && actor.getUniqueId().equals(policy.player())) {
             drops = policy.drops();
         }
         StrawBedStructure.remove(at, state, drops);

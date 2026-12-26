@@ -18,6 +18,7 @@ import java.util.*;
 
 public final class BannerGroups {
     public static final String ID="kaleidoscope_chinesefood:horizontal_banner";
+    private static final ThreadLocal<Boolean> DETACHING = new ThreadLocal<>();
     private BannerGroups(){}
     public static boolean known(Location at){return BlockControllers.owned(at);}
     public static boolean banner(ImmutableBlockState state){return state!=null&&state.owner().value().id().asString().equals(ID);}
@@ -116,26 +117,108 @@ public final class BannerGroups {
         });
     }
 
+    private static boolean covers(BannerController member, Location at) {
+        var step = member.facing().counterClockWise();
+        int dx = at.getBlockX() - member.owner().x();
+        int dz = at.getBlockZ() - member.owner().z();
+        int index = dx * step.stepX() + dz * step.stepZ();
+        return at.getBlockY() == member.owner().y()
+                && index >= 0 && index < member.width()
+                && dx == index * step.stepX() && dz == index * step.stepZ();
+    }
+
     public static void detach(BannerController clicked, boolean drops) {
         var list = members(clicked);
         int index = list.indexOf(clicked);
         if (index < 0) return;
-        if(list.size()==3&&index==1){for(var member:list)if(member!=clicked)CraftEngineBlocks.remove(member.location().getBlock(),null,false,false,false);if(drops&&net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(clicked.location().getWorld()))clicked.location().getWorld().dropItem(clicked.location().add(.5,.5,.5),Items.create(ID,2));return;}
-        var remaining = new ArrayList<>(list);
-        remaining.remove(clicked);
-        if (remaining.isEmpty()) return;
-        var old = list.getFirst();
-        var master = remaining.getFirst();
-        String text = old.text();
-        boolean glow = old.glowing();
+        boolean outer = !Boolean.TRUE.equals(DETACHING.get());
+        if (outer) DETACHING.set(Boolean.TRUE);
         try {
-            parts(remaining);
-        } catch (StructurePlacement.Rejected rejected) {
+            if (list.size() == 3 && index == 1) {
+                for (var member : list) if (member != clicked) CraftEngineBlocks.remove(member.location().getBlock(), null, false, false, false);
+                if (drops && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(clicked.location().getWorld())) {
+                    var drop = Items.create(ID, 2);
+                    if (drop != null) clicked.location().getWorld().dropItem(clicked.location().add(.5, .5, .5), drop);
+                }
+                return;
+            }
+            var remaining = new ArrayList<>(list);
+            remaining.remove(clicked);
+            if (remaining.isEmpty()) return;
+            var old = list.getFirst();
+            var master = remaining.getFirst();
+            String text = old.text();
+            boolean glow = old.glowing();
+            try {
+                parts(remaining);
+            } catch (StructurePlacement.Rejected rejected) {
+                return;
+            }
+            for (var member : remaining) {
+                member.group(master.pos(), remaining.size());
+                member.content(member == master ? text : "", member == master && glow);
+            }
+        } finally {
+            if (outer) DETACHING.remove();
+        }
+    }
+
+    public static void onMemberRemoved(Location removedAt, Direction facing) {
+        if (Boolean.TRUE.equals(DETACHING.get()) || !known(removedAt)
+                || banner(CraftEngineBlocks.getCustomBlockState(removedAt.getBlock()))) {
             return;
         }
-        for (var member : remaining) {
-            member.group(master.pos(), remaining.size());
-            member.content(member == master ? text : "", member == master && glow);
+        BannerController seed = null;
+        for (Direction side : StructureNeighbors.sides(facing)) {
+            var candidate = controller(offset(removedAt, side, 1));
+            if (candidate != null && candidate.facing() == facing && covers(candidate, removedAt)) {
+                seed = candidate;
+                break;
+            }
+        }
+        if (seed == null) return;
+        var owner = seed.owner();
+        int width = seed.width();
+        var step = facing.counterClockWise();
+        int dx = removedAt.getBlockX() - owner.x();
+        int dz = removedAt.getBlockZ() - owner.z();
+        int removedIndex = dx * step.stepX() + dz * step.stepZ();
+        var base = BlockControllers.location(removedAt.getWorld(), owner);
+        var surviving = new ArrayList<BannerController>(width);
+        for (int i = 0; i < width; i++) {
+            if (i == removedIndex) continue;
+            var pos = offset(base, step, i);
+            if (!known(pos)) return;
+            var current = controller(pos);
+            if (current != null && current.valid() && current.owner().equals(owner)
+                    && current.width() == width && current.facing() == facing) {
+                surviving.add(current);
+            }
+        }
+        if (surviving.isEmpty()) return;
+        DETACHING.set(Boolean.TRUE);
+        try {
+            if (width == 3 && removedIndex == 1) {
+                boolean dropLoot = net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(removedAt.getWorld());
+                for (var member : surviving) {
+                    CraftEngineBlocks.remove(member.location().getBlock(), null, false, dropLoot, false);
+                }
+                return;
+            }
+            var master = surviving.getFirst();
+            String text = removedIndex > 0 ? master.text() : "";
+            boolean glow = removedIndex > 0 && master.glowing();
+            try {
+                parts(surviving);
+            } catch (StructurePlacement.Rejected rejected) {
+                return;
+            }
+            for (var member : surviving) {
+                member.group(master.pos(), surviving.size());
+                member.content(member == master ? text : "", member == master && glow);
+            }
+        } finally {
+            DETACHING.remove();
         }
     }
 }

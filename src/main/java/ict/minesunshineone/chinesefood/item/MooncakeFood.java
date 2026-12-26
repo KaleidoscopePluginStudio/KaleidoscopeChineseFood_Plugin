@@ -113,7 +113,7 @@ public final class MooncakeFood implements Listener {
         if (choice == null) return;
         String id = choice.id();
         FestivalSettings.Effects settings = pool.settings;
-        int duration = settings.minTicks() + ThreadLocalRandom.current().nextInt(settings.maxTicks() - settings.minTicks() + 1);
+        int duration = settings.sampleTicks(ThreadLocalRandom.current());
         PotionEffectType type = choice.vanilla();
         if (type != null) {
             player.addPotionEffect(new PotionEffect(type, duration, settings.amplifier()));

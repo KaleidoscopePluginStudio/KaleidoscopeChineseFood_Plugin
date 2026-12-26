@@ -1,6 +1,7 @@
 package ict.minesunshineone.chinesefood.block.behavior;
 
 import ict.minesunshineone.chinesefood.block.entity.FirecrackerController;
+import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
@@ -31,7 +32,7 @@ public final class FirecrackerBehavior extends BukkitBlockBehavior implements En
     @Override public InteractionResult useOnBlock(UseOnContext context,ImmutableBlockState state){
         if(!plugin.isEnabled()||context.getPlayer()==null)return InteractionResult.FAIL;var actor=(Player)context.getPlayer().platformPlayer();var pos=context.getClickedPos();var at=new Location((World)context.getLevel().platformWorld(),pos.x(),pos.y(),pos.z());
         var controller=FirecrackerController.at(at);if(controller==null||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR||actor.getWorld()!=at.getWorld()||actor.getLocation().distanceSquared(at.clone().add(.5,.5,.5))>64)return InteractionResult.FAIL;
-        var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;var held=actor.getInventory().getItem(slot);if(held.getType()!=Material.FLINT_AND_STEEL)return InteractionResult.PASS;
+        var slot=context.getHand()==InteractionHand.MAIN_HAND?EquipmentSlot.HAND:EquipmentSlot.OFF_HAND;var held=actor.getInventory().getItem(slot);if(!"minecraft:flint_and_steel".equals(Items.id(held)))return InteractionResult.PASS;
         if(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at))return InteractionResult.FAIL;
         if(!controller.ignite())return InteractionResult.FAIL;at.getWorld().playSound(at,Sound.ITEM_FLINTANDSTEEL_USE,SoundCategory.BLOCKS,1,1);if(actor.getGameMode()!=GameMode.CREATIVE)actor.damageItemStack(slot,1);return InteractionResult.SUCCESS_AND_CANCEL;
     }

@@ -19,6 +19,7 @@ import java.util.function.Predicate;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.kaleidoscope.lib.compat.NativeHookInstaller;
 import net.kaleidoscope.lib.hook.NativeHookRegistry;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.momirealms.craftengine.libraries.bytebuddy.asm.Advice;
 import net.momirealms.craftengine.libraries.bytebuddy.dynamic.DynamicType;
 import net.momirealms.craftengine.libraries.bytebuddy.implementation.bytecode.assign.Assigner;
@@ -202,7 +203,13 @@ final class ChefTradeHooksCompat implements AutoCloseable {
     @SuppressWarnings("unused")
     private static Boolean invokeCost(BooleanSupplier active, BooleanSupplier hasCosts, CompatBridge.ChefCostCallback cb,
                                       Object offer, Object first, Object second) {
-        return (active.getAsBoolean() || hasCosts.getAsBoolean()) ? cb.test(offer, first, second) : null;
+        if (!(active.getAsBoolean() || hasCosts.getAsBoolean())) {
+            return null;
+        }
+        if (offer instanceof MerchantOffer merchantOffer && merchantOffer.getItemCostB().isPresent()) {
+            return null;
+        }
+        return cb.test(offer, first, second);
     }
 
     private static boolean hasUpdateMerchantTimer(Class<?> villagerClass) {

@@ -21,7 +21,27 @@ public final class FirecrackerEffects {
     private FirecrackerEffects(){}
     public static List<Burst> pattern(int type){return PATTERNS.get(type);}
     public static void fuse(Location center){var level=center.getWorld();var random=ThreadLocalRandom.current();for(int i=0;i<2;i++)level.spawnParticle(Particle.FLAME,center.clone().add((random.nextDouble()-.5)*.05,.1,(random.nextDouble()-.5)*.05),0,0,.05,0,1);level.spawnParticle(Particle.SMOKE,center.clone().add((random.nextDouble()-.5)*.03,.18,(random.nextDouble()-.5)*.03),0,0,.03,0,1);}
-    public static void explode(Location center){
+    public static void explode(Location center) { explode(center, null); }
+    public static void explode(Location center, org.bukkit.entity.Entity source) {
+        // Never touch a neighbouring region or load chunks to resolve damage.
+        var world = center.getWorld();
+        if (!Bukkit.isOwnedByCurrentRegion(center, 1)) return;
+        for (var mob : world.getNearbyLivingEntities(center, 4)) {
+            if (!(mob instanceof org.bukkit.entity.Enemy) || !Bukkit.isOwnedByCurrentRegion(mob) || mob.isDead()) continue;
+            double distance = mob.getLocation().distance(center);
+            if (distance > 4) continue;
+            var delta = mob.getEyeLocation().toVector().subtract(center.toVector());
+            if (delta.lengthSquared() > 0 && world.rayTraceBlocks(center, delta, delta.length(), FluidCollisionMode.NEVER, true) != null) continue;
+            double impact = 1 - distance / 4;
+            int damage = (int) ((impact * impact + impact) * 14 + 1);
+            var damageSource = org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.EXPLOSION).withDamageLocation(center);
+            if (source != null) {
+                damageSource.withDirectEntity(source);
+                if (source instanceof org.bukkit.entity.Projectile shot && shot.getShooter() instanceof org.bukkit.entity.Entity shooter
+                        && Bukkit.isOwnedByCurrentRegion(shooter)) damageSource.withCausingEntity(shooter);
+            }
+            mob.damage(damage, damageSource.build());
+        }
         var random=ThreadLocalRandom.current();var color=COLORS[random.nextInt(COLORS.length)];var type=random.nextInt(5);var other=type==3?COLORS[random.nextInt(COLORS.length)]:color;
         center.getWorld().playSound(center,Sound.ENTITY_GENERIC_EXPLODE,SoundCategory.BLOCKS,1,1);
         for(var batch:pattern(type))center.getWorld().spawnParticle(batch.spark?Particle.FIREWORK:Particle.DUST,center.clone().add(0,batch.height,0),batch.count,batch.x,batch.y,batch.z,batch.speed,batch.spark?null:batch.secondColor?other:color);

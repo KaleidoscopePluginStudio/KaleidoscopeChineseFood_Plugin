@@ -1,6 +1,10 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import ict.minesunshineone.chinesefood.entity.LanternMotion;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -31,6 +35,10 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** Direct native lantern movement & dispenser hooks via NativeHookRegistry. */
 final class LanternCompat implements CompatBridge.LanternService {
     static final String KEY_DISPENSE = "chinesefood:lantern_dispense";
+
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.PARAMETER)
+    public @interface HookSlot { }
 
     private static final EntityDimensions SIZE = EntityDimensions.fixed(0.5f, 1.0f);
     private static final MethodHandle DIMENSIONS;
@@ -174,9 +182,10 @@ final class LanternCompat implements CompatBridge.LanternService {
             throw new IllegalStateException("Native dispenser API changed", error);
         }
         ClassLoader serverLoader = behaviorClass.getClassLoader();
+        int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_DISPENSE);
         BiFunction<Object, Object, Object> bound = (source, stack) ->
                 enabled.getAsBoolean() ? dispense.apply(source, stack) : null;
-        NativeHookInstaller.bind(serverLoader, KEY_DISPENSE, bound);
+        NativeHookInstaller.bindSlot(serverLoader, slot, bound);
         NativeHookInstaller.InstalledHook hook;
         try {
             hook = NativeHookInstaller.retransform(
@@ -184,16 +193,17 @@ final class LanternCompat implements CompatBridge.LanternService {
                     named("net.minecraft.core.dispenser.DefaultDispenseItemBehavior"),
                     1,
                     (builder, type, loader, module, domain) ->
-                            builder.visit(Advice.to(Dispense.class).on(named("dispense").and(takesArguments(2)))));
+                            builder.visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Dispense.class)
+                                    .on(named("dispense").and(takesArguments(2)))));
         } catch (Throwable error) {
-            NativeHookInstaller.unbind(serverLoader, KEY_DISPENSE, bound);
+            NativeHookInstaller.unbindSlot(serverLoader, slot, bound);
             throw error;
         }
         return () -> {
             try {
                 hook.close();
             } finally {
-                NativeHookInstaller.unbind(serverLoader, KEY_DISPENSE, bound);
+                NativeHookInstaller.unbindSlot(serverLoader, slot, bound);
             }
         };
     }
@@ -201,8 +211,15 @@ final class LanternCompat implements CompatBridge.LanternService {
     public static final class Dispense {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object enter(@Advice.Argument(0) Object source, @Advice.Argument(1) Object stack) {
-            Object callback = NativeHookRegistry.get("chinesefood:lantern_dispense");
+        public static Object enter(@Advice.Argument(0) Object source,
+                                   @Advice.Argument(1) Object stack,
+                                   @HookSlot int slot) {
+            if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
+                    || !(stack instanceof ItemStack itemStack)
+                    || itemStack.getItem() != net.minecraft.world.item.Items.PAPER) {
+                return null;
+            }
+            Object callback = NativeHookRegistry.getSlot(slot);
             return callback instanceof BiFunction dispense ? dispense.apply(source, stack) : null;
         }
 

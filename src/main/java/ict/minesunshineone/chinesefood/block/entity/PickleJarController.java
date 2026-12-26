@@ -150,15 +150,17 @@ public final class PickleJarController extends BlockEntityController {
         return true;
     }
     public void tick() {
-        boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != this.plugin.pickles().version());
-        if (!this.dirty && !this.fermenting && !needsRecipeCheck) {
+        long currentRevision = this.plugin.pickles().version();
+        boolean needsRecipeCheck = !this.open && (this.recipeDirty || this.recipeRevision != currentRevision);
+        if (!this.dirty && (!this.fermenting || this.outputUnavailable) && !needsRecipeCheck) {
             return;
         }
         if (!owned()) return;
         if (!this.open && this.fermenting) {
             if (needsRecipeCheck) {
                 recipeDirty = false;
-                recipeRevision = plugin.pickles().version();
+                recipeRevision = currentRevision;
+                outputUnavailable = false;
                 if (recipe() == null) {
                     // No input is consumed until finish. Unlock the original stacks on opt-out.
                     progress = maximum = 0;
@@ -167,11 +169,14 @@ public final class PickleJarController extends BlockEntityController {
                     return;
                 }
             }
-            progress++;
-            if (progress >= maximum) finish();
-            else if (progress % 20 == 0) blockEntity.world.blockEntityChanged(blockEntity.pos);
+            if (!this.outputUnavailable) {
+                progress++;
+                if (progress >= maximum) finish();
+                else if (progress % 20 == 0) blockEntity.world.blockEntityChanged(blockEntity.pos);
+            }
         } else if (needsRecipeCheck) {
-            recipeDirty = false; recipeRevision = plugin.pickles().version();
+            recipeDirty = false; recipeRevision = currentRevision;
+            outputUnavailable = false;
             start();
         }
         render();
@@ -287,8 +292,27 @@ public final class PickleJarController extends BlockEntityController {
         @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, 4); }
         @Override public void setItem(int slot, Item item) {
             if (!usable(slot)) return;
+            if (item == null || item.isEmpty()) {
+                stacks[slot] = ItemStack.empty();
+                inventoryChanged();
+                return;
+            }
             var stack = ((ItemStack) item.platformItem()).clone();
-            if (stack.getAmount() > Math.min(4, stack.getMaxStackSize())) throw new IllegalArgumentException("Invalid pickle jar slot stack size");
+            if (stack.isEmpty()) {
+                stacks[slot] = ItemStack.empty();
+                inventoryChanged();
+                return;
+            }
+            int limit = Math.min(4, Math.max(1, stack.getMaxStackSize()));
+            if (stack.getAmount() > limit) {
+                int overflow = stack.getAmount() - limit;
+                ItemStack extra = stack.asQuantity(overflow);
+                stack.setAmount(limit);
+                stacks[slot] = stack;
+                inventoryChanged();
+                world().dropItem(location().add(0.5, 0.5, 0.5), extra);
+                return;
+            }
             stacks[slot] = stack; inventoryChanged();
         }
         @Override public int maxStackSize() { return 4; }
@@ -299,7 +323,12 @@ public final class PickleJarController extends BlockEntityController {
         @Override public void setMaxStackSize(int size) { }
         @Override public WorldPosition position() { return blockEntity.world == null ? null : new WorldPosition(blockEntity.world.world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
         @Override public int[] getSlotsForFace(Direction direction) { return owned() && !fermenting() ? SLOTS_ALL : SLOTS_EMPTY; }
-        @Override public boolean canPlaceItem(int slot, Item item) { return usable(slot) && !item.isEmpty() && (stacks[slot].isEmpty() || stacks[slot].isSimilar((ItemStack) item.platformItem())); }
+        @Override public boolean canPlaceItem(int slot, Item item) {
+            if (!usable(slot) || item == null || item.isEmpty()) return false;
+            ItemStack candidate = (ItemStack) item.platformItem();
+            int limit = Math.min(4, Math.max(1, candidate.getMaxStackSize()));
+            return stacks[slot].isEmpty() || (stacks[slot].isSimilar(candidate) && stacks[slot].getAmount() < limit);
+        }
         @Override public boolean canPlaceItemThroughFace(int slot, Item item, Direction direction) { return canPlaceItem(slot, item); }
         @Override public boolean canTakeItemThroughFace(int slot, Item item, Direction direction) { return usable(slot); }
         @Override public void onOpen(HumanEntity player) { }

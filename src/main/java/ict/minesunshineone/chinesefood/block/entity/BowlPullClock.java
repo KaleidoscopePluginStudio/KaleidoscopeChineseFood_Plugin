@@ -10,6 +10,7 @@ public final class BowlPullClock {
         remaining = 10; return true;
     }
     public void noContainer() { checking = false; }
+    public boolean isChecking() { return checking; }
     public void belowChanged() { checking = true; remaining = 0; }
     public int remaining() { return remaining; }
     public void restore(int ticks) {

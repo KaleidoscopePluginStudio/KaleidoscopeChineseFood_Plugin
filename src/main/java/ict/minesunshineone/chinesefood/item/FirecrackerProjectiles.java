@@ -112,7 +112,7 @@ public final class FirecrackerProjectiles {
             return true;
         }
         try {
-            FirecrackerEffects.explode(projectile.getLocation());
+            FirecrackerEffects.explode(projectile.getLocation(), projectile);
         } finally {
             projectile.remove();
         }

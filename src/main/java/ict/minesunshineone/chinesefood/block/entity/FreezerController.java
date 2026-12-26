@@ -143,7 +143,7 @@ public final class FreezerController extends BlockEntityController implements In
     public boolean open(Player player) {
         if (!accessible(player)) return false;
         var view = player.openInventory(inventory);
-        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); viewerOpen(player); refreshViews(true); }
+        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); refreshViews(true); }
         return view != null;
     }
     private void dirty() { if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos); }
@@ -251,9 +251,13 @@ public final class FreezerController extends BlockEntityController implements In
                     if (this.missingOutputs.add(recipe.result())) {
                         this.plugin.getLogger().warning("Freezer output unavailable/too small for complete input stack: " + recipe.result() + "; preserving input");
                     }
-                    if (recipe.quality() == null) continue;
+                    // Keep the entire original stack and retry only after an inventory or recipe change.
+                    this.activeSlotsMask &= ~(1L << slot);
+                    this.progress.clear(slot);
+                    completed = true;
+                    continue;
                 }
-                if (recipe.quality() != null && (!fits || !recipe.quality().transfer((ItemStack) stack.platformItem(), result))) {
+                if (recipe.quality() != null && !recipe.quality().transfer((ItemStack) stack.platformItem(), result)) {
                     // Keep the entire original stack and retry only after an inventory or recipe change.
                     this.activeSlotsMask &= ~(1L << slot);
                     this.progress.clear(slot);
@@ -367,7 +371,22 @@ public final class FreezerController extends BlockEntityController implements In
         @Override public Item removeItemNoUpdate(int slot) { return removeItem(slot, 64); }
         @Override public void setItem(int slot, Item item) {
             if (!valid(slot)) return;
-            if (item.count() > Math.min(64, item.maxStackSize())) throw new IllegalArgumentException("Too many items for freezer slot");
+            if (item == null || item.isEmpty()) {
+                stacks[slot] = Item.empty();
+                recomputeSlot(slot);
+                dirty();
+                return;
+            }
+            int limit = Math.min(64, Math.max(1, item.maxStackSize()));
+            if (item.count() > limit) {
+                int overflow = item.count() - limit;
+                ItemStack extra = ((ItemStack) item.platformItem()).asQuantity(overflow);
+                stacks[slot] = item.copyWithCount(limit);
+                recomputeSlot(slot);
+                dirty();
+                world().dropItem(location().add(0.5, 0.5, 0.5), extra);
+                return;
+            }
             stacks[slot] = item; recomputeSlot(slot); dirty();
         }
         @Override public int maxStackSize() { return 64; }

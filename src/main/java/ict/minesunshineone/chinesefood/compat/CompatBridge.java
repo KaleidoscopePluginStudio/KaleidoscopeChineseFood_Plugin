@@ -293,10 +293,13 @@ public interface CompatBridge {
         void openBannerEditor(
                 JavaPlugin plugin,
                 Player actor,
+                Location target,
                 String title,
                 String currentText,
                 int limit,
                 Supplier<Boolean> stillValid,
                 Consumer<String> onSubmit);
+
+        void close(JavaPlugin plugin);
     }
 }

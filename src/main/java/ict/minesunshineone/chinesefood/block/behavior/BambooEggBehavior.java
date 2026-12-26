@@ -14,6 +14,7 @@ import net.momirealms.craftengine.core.world.context.*;
 import net.momirealms.craftengine.libraries.antigrieflib.Flag;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
 
 public final class BambooEggBehavior extends BukkitBlockBehavior {
@@ -46,11 +47,20 @@ public final class BambooEggBehavior extends BukkitBlockBehavior {
         if(!take&&(!Items.id(held).equals(ID)||current==4))return InteractionResult.PASS;
         var before=actor.getLocation();
         if(!ready(actor,at,state,held,before)||!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,at)||!ready(actor,at,state,held,before))return InteractionResult.FAIL;
+        if(take&&(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.BREAK,at)||!ready(actor,at,state,held,before)))return InteractionResult.FAIL;
         var give=take?Items.create(ID,1):null;if(take&&give==null)return InteractionResult.FAIL;
         var next=take&&current==1?null:state.with(count,current+(take?-1:1));
+        boolean giveDrop=take;
+        if(next==null){
+            var event=new BlockBreakEvent(at.getBlock(),actor);event.callEvent();
+            if(event.isCancelled()||!ready(actor,at,state,held,before))return InteractionResult.FAIL;
+            giveDrop=event.isDropItems()&&actor.getGameMode()!=GameMode.CREATIVE;
+        }
         if(!(next==null?CraftEngineBlocks.remove(at.getBlock()):CraftEngineBlocks.place(at,next,false)))return InteractionResult.FAIL;
-        if(take)actor.getInventory().addItem(give).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));
-        else {
+        if(next==null)at.getWorld().sendGameEvent(actor,GameEvent.BLOCK_DESTROY,at.toVector());
+        if(take){
+            if(giveDrop)actor.getInventory().addItem(give).values().forEach(left->actor.getWorld().dropItem(actor.getLocation(),left));
+        }else{
             if(actor.getGameMode()!=GameMode.CREATIVE)context.getItem().shrink(1);
             at.getWorld().playSound(at,Sound.BLOCK_WOOD_PLACE,SoundCategory.BLOCKS,1,.8f);
         }

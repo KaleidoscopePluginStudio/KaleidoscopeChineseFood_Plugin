@@ -203,5 +203,7 @@
   "tooltip.kaleidoscope_chinesefood.freezer.open": "Right-click a door to open it. Each slot processes its entire stack independently.",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.open": "Sneak and right-click to toggle the lid. Add or remove ingredients while open.",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.capacity": "Four slots, four items each. Close the lid with all ingredients inside to ferment.",
-  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "Locked during fermentation. A comparator reports the number of occupied slots."
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "Locked during fermentation. A comparator reports the number of occupied slots.",
+  "message.kaleidoscope_chinesefood.new_year_eve_gift": "Happy Chinese New Year's Eve! May the new year bring you peace, joy, and happiness~",
+  "item.minecraft.firework_star.shape.kaleidoscope_chinesefood:new_year": "Happy New Year"
 }

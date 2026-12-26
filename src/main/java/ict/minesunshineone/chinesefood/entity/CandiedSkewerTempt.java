@@ -4,11 +4,14 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.lib.effect.EffectEntities;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
@@ -22,7 +25,21 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -44,6 +61,8 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
     private final GoalKey<Creature> goalKey;
     // The mob owns its goal. Do not keep unloaded mobs alive just for disable cleanup.
     private final Set<TemptGoal> installed = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Set<UUID> holders = ConcurrentHashMap.newKeySet();
+    private volatile ScheduledTask holderSweep;
     private volatile boolean closed;
 
     public CandiedSkewerTempt(JavaPlugin plugin) {
@@ -52,6 +71,18 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
     }
 
     public void attachLoaded() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            SafeScheduler.runEntityOrNow(this.plugin, player, () -> refreshHolder(player));
+        }
+        this.holderSweep = SafeScheduler.runGlobalAtFixedRate(this.plugin, task -> {
+            if (this.closed) {
+                task.cancel();
+                return;
+            }
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                SafeScheduler.runEntity(this.plugin, player, () -> refreshHolder(player));
+            }
+        }, 20L, 20L);
         for (World world : Bukkit.getWorlds()) {
             for (var chunk : world.getLoadedChunks()) {
                 int x = chunk.getX(), z = chunk.getZ();
@@ -64,6 +95,111 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
                     }
                 });
             }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerJoin(PlayerJoinEvent event) {
+        refreshHolder(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        this.holders.remove(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onItemHeld(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        refreshHolder(player, player.getInventory().getItem(event.getNewSlot()), player.getInventory().getItemInOffHand());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSwapHands(PlayerSwapHandItemsEvent event) {
+        refreshHolder(event.getPlayer(), event.getMainHandItem(), event.getOffHandItem());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryClick(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player player) {
+            scheduleHolderRefresh(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInventoryDrag(InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player) {
+            scheduleHolderRefresh(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPickup(EntityPickupItemEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            scheduleHolderRefresh(player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent event) {
+        scheduleHolderRefresh(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onConsume(PlayerItemConsumeEvent event) {
+        scheduleHolderRefresh(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        scheduleHolderRefresh(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onRespawn(PlayerRespawnEvent event) {
+        scheduleHolderRefresh(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onGameModeChange(PlayerGameModeChangeEvent event) {
+        scheduleHolderRefresh(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDeath(PlayerDeathEvent event) {
+        this.holders.remove(event.getPlayer().getUniqueId());
+    }
+
+    private void scheduleHolderRefresh(Player player) {
+        if (!this.closed && this.plugin.isEnabled()) {
+            SafeScheduler.runEntity(this.plugin, player, () -> refreshHolder(player));
+        }
+    }
+
+    private void refreshHolder(Player player) {
+        if (this.closed || player == null || !Bukkit.isOwnedByCurrentRegion(player)) {
+            return;
+        }
+        EntityEquipment equipment = player.getEquipment();
+        if (equipment == null) {
+            this.holders.remove(player.getUniqueId());
+            return;
+        }
+        refreshHolder(player, equipment.getItemInMainHand(), equipment.getItemInOffHand());
+    }
+
+    private void refreshHolder(Player player, ItemStack main, ItemStack off) {
+        if (this.closed || player == null) {
+            return;
+        }
+        if (!player.isOnline() || !player.isValid() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
+            this.holders.remove(player.getUniqueId());
+            return;
+        }
+        if (isSkewer(main) || isSkewer(off)) {
+            this.holders.add(player.getUniqueId());
+        } else {
+            this.holders.remove(player.getUniqueId());
         }
     }
 
@@ -84,20 +220,19 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         }
         var goals = Bukkit.getMobGoals();
         var existing = goals.getGoal(mob, this.goalKey);
-        synchronized (this.installed) {
-            if (this.closed || (existing != null && this.installed.contains(existing))) return;
+        if (existing instanceof TemptGoal ours && ours.owner() == this) {
+            return;
         }
         // A previous plugin instance may still have a pending owner-thread cleanup.
         if (existing != null) goals.removeGoal(mob, existing);
         TemptGoal goal = new TemptGoal(mob);
-        goals.addGoal(mob, PRIORITY, goal);
         synchronized (this.installed) {
-            if (!this.closed) {
-                this.installed.add(goal);
+            if (this.closed) {
                 return;
             }
+            this.installed.add(goal);
         }
-        goals.removeGoal(mob, goal);
+        goals.addGoal(mob, PRIORITY, goal);
     }
 
     @Override
@@ -108,6 +243,13 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
             snapshot = List.copyOf(this.installed);
             this.installed.clear();
         }
+        ScheduledTask sweep = this.holderSweep;
+        this.holderSweep = null;
+        if (sweep != null) {
+            sweep.cancel();
+        }
+        this.holders.clear();
+        HandlerList.unregisterAll(this);
         if (Bukkit.isStopping()) return;
         var host = Bukkit.getPluginManager().getPlugin("CraftEngine");
         for (TemptGoal goal : snapshot) {
@@ -123,6 +265,10 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         return !(mob instanceof Enemy);
     }
 
+    private static boolean isSkewer(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && ITEM_ID.equals(Items.id(stack));
+    }
+
     private static boolean isHoldingSkewer(Player player) {
         if (player == null || !player.isValid() || player.isDead() || player.getGameMode() == GameMode.SPECTATOR) {
             return false;
@@ -131,12 +277,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         if (equipment == null) {
             return false;
         }
-        ItemStack main = equipment.getItemInMainHand();
-        if (ITEM_ID.equals(Items.id(main))) {
-            return true;
-        }
-        ItemStack off = equipment.getItemInOffHand();
-        return ITEM_ID.equals(Items.id(off));
+        return isSkewer(equipment.getItemInMainHand()) || isSkewer(equipment.getItemInOffHand());
     }
 
     private final class TemptGoal implements Goal<Creature> {
@@ -148,6 +289,10 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
             this.mob = mob;
         }
 
+        private CandiedSkewerTempt owner() {
+            return CandiedSkewerTempt.this;
+        }
+
         @Override
         public boolean shouldActivate() {
             if (CandiedSkewerTempt.this.closed || !CandiedSkewerTempt.this.plugin.isEnabled()) {
@@ -155,6 +300,9 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
             }
             if (this.calmDown > 0) {
                 this.calmDown--;
+                return false;
+            }
+            if (CandiedSkewerTempt.this.holders.isEmpty()) {
                 return false;
             }
             if (!Bukkit.isOwnedByCurrentRegion(this.mob) || !this.mob.isValid()) {

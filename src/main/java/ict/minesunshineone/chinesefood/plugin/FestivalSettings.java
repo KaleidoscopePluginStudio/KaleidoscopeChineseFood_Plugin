@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Supplier;
 import java.util.logging.Logger;
 import org.bukkit.configuration.ConfigurationSection;
@@ -27,6 +28,13 @@ public record FestivalSettings(Effects day, Effects night, Gift gift) {
 
     public record Effects(List<String> ids, int minTicks, int maxTicks, int amplifier) {
         public Effects { ids = List.copyOf(ids); }
+
+        public int sampleTicks(ThreadLocalRandom random) {
+            if (this.maxTicks <= this.minTicks) {
+                return this.minTicks;
+            }
+            return (int) random.nextLong(this.minTicks, (long) this.maxTicks + 1L);
+        }
     }
 
     public record Gift(List<LocalDate> dates, int days, String item, int count) {

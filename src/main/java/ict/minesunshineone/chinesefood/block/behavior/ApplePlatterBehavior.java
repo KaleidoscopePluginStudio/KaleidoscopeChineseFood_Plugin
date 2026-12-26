@@ -75,7 +75,7 @@ public final class ApplePlatterBehavior extends BukkitBlockBehavior implements n
             var position=new WorldPosition(context.getLevel(),at.getX()+.5,at.getY()+.5,at.getZ()+.5);
             var drops=state.getDrops(ContextHolder.builder().withParameter(DirectContextParameters.CUSTOM_BLOCK_STATE,state).withParameter(DirectContextParameters.POSITION,position).build(),context.getLevel(),context.getPlayer());
             if(!CraftEngineBlocks.remove(at.getBlock(),actor,false,false,true))return InteractionResult.FAIL;
-            if(event.isDropItems()&&GameRuleCompat.blockDrops(at.getWorld()))for(var drop:drops)context.getLevel().dropItemNaturally(position,drop);
+            if(event.isDropItems()&&actor.getGameMode()!=GameMode.CREATIVE&&GameRuleCompat.blockDrops(at.getWorld()))for(var drop:drops)context.getLevel().dropItemNaturally(position,drop);
             at.getWorld().sendGameEvent(actor,GameEvent.BLOCK_DESTROY,at.toVector());
         }
         return InteractionResult.SUCCESS_AND_CANCEL;

@@ -17,7 +17,7 @@ recipes:
       - S S
       - WWW
     ingredients:
-      W: minecraft:oak_planks
+      W: '#minecraft:planks'
       S: minecraft:stick
     unlock_on_ingredient_obtained: false
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/campfire/mooncake:

@@ -23,6 +23,9 @@ import org.bukkit.inventory.ItemStack;
 /** Source calendar and daily claims; only eligible sessions receive one entity-owned delayed task. */
 public final class MidAutumnGift implements Listener,AutoCloseable {
     private volatile FestivalSettings.Gift settings = FestivalSettings.DEFAULT.gift();
+    private static final NamespacedKey EVE = new NamespacedKey("kaleidoscope_chinesefood", "new_year_eve_claimed");
+    private static final Set<LocalDate> EVES = Set.of(LocalDate.of(2027,2,5), LocalDate.of(2028,1,25),
+            LocalDate.of(2029,2,12), LocalDate.of(2030,2,2), LocalDate.of(2031,1,22), LocalDate.of(2032,2,10));
     private static final NamespacedKey CLAIM=new NamespacedKey("kaleidoscope_chinesefood","mid_autumn_claimed"),ADVANCEMENT=new NamespacedKey("kaleidoscope_chinesefood","mid_autumn_festival");
     private final AddonPlugin plugin;private final Clock clock;private volatile boolean closed;
     private final Map<UUID,Pending> pending=new ConcurrentHashMap<>();
@@ -54,8 +57,9 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
     }
 
     private boolean eligibleToday() {
-        return !closed && plugin.isEnabled() && plugin.features().enabled("mid-autumn-gift")
-                && settings.active(LocalDate.now(clock));
+        var date = LocalDate.now(clock);
+        return !closed && plugin.isEnabled() && (plugin.features().enabled("mid-autumn-gift") && settings.active(date)
+                || plugin.features().enabled("new-year-eve-gift") && EVES.contains(date));
     }
 
     private void queue(Player player) {
@@ -64,7 +68,8 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
             UUID id = player.getUniqueId();
             if (!eligibleToday() || !player.isValid() || Bukkit.getPlayer(id) != player) return;
             String today = LocalDate.now(clock).format(DateTimeFormatter.BASIC_ISO_DATE);
-            if (today.equals(player.getPersistentDataContainer().get(CLAIM, PersistentDataType.STRING))) return;
+            var key = EVES.contains(LocalDate.now(clock)) ? EVE : CLAIM;
+            if (today.equals(player.getPersistentDataContainer().get(key, PersistentDataType.STRING))) return;
             Pending attempt = new Pending(player);
             Pending previous = pending.put(id, attempt);
             if (previous != null) previous.cancel();
@@ -82,7 +87,21 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
         if (!eligibleToday() || !Bukkit.isOwnedByCurrentRegion(player) || !player.isValid() || player.isDead()) return false;
         var date = LocalDate.now(clock);
         var gift = settings;
-        if (!gift.active(date)) return false;
+        if (EVES.contains(date) && plugin.features().enabled("new-year-eve-gift")) {
+            String stamp = date.format(DateTimeFormatter.BASIC_ISO_DATE);
+            var pdc = player.getPersistentDataContainer();
+            BooleanSupplier allow = () -> eligibleToday() && player.isValid() && !player.isDead()
+                    && date.equals(LocalDate.now(clock)) && plugin.features().enabled("new-year-eve-gift")
+                    && !stamp.equals(pdc.get(EVE, PersistentDataType.STRING));
+            if (!allow.getAsBoolean() || !PreparedPlayerOutput.claim(player, List.of(NewYearFireworks.gift()), plugin, allow, () -> {
+                if (!allow.getAsBoolean()) return false;
+                pdc.set(EVE, PersistentDataType.STRING, stamp);
+                return true;
+            })) return false;
+            player.sendMessage(Component.translatable("message.kaleidoscope_chinesefood.new_year_eve_gift").color(NamedTextColor.GOLD));
+            return true;
+        }
+        if (!gift.active(date) || !plugin.features().enabled("mid-autumn-gift")) return false;
         String today = date.format(DateTimeFormatter.BASIC_ISO_DATE);
         var data = player.getPersistentDataContainer();
         if (today.equals(data.get(CLAIM, PersistentDataType.STRING))) return false;

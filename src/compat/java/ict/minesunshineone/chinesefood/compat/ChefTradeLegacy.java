@@ -118,14 +118,20 @@ final class ChefTradeLegacy {
     private ChefTradeLegacy() { }
 
     /**
-     * Pre-installs the permanent DelegatingLevelMap for the Chef profession during startup
-     * before Folia region threads begin ticking villagers.
+     * Pre-installs permanent DelegatingLevelMap wrappers for all existing professions in
+     * VillagerTrades.TRADES and for the Chef profession during startup, before Folia region
+     * threads begin ticking villagers, so reloads never structurally mutate the underlying HashMap.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     static void preinstallChefWrapper() {
         synchronized (SYNC_LOCK) {
             try {
                 Map tradesMap = (Map) LegacyTypes.TRADES_CLASS.getField("TRADES").get(null);
+                for (Object existingKey : List.copyOf(tradesMap.keySet())) {
+                    if (existingKey != null) {
+                        ensureWrapperLocked(tradesMap, existingKey);
+                    }
+                }
                 boolean keyIsResourceKey = detectResourceKeyMap(tradesMap);
                 Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
                 Object chefKey = resolveProfessionMapKey(professions, ChefRegistryCompat.CHEF_ID, keyIsResourceKey);

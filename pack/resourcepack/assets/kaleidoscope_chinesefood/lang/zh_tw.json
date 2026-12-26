@@ -203,5 +203,7 @@
   "tooltip.kaleidoscope_chinesefood.freezer.open": "對著櫃門按右鍵開啟；每格獨立處理整疊物品",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.open": "潛行時按右鍵開關蓋子，開蓋後可放入或取出材料",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.capacity": "共四格，每格可放四個；備齊材料後蓋上蓋子即可發酵",
-  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "發酵時無法存取，比較器會輸出已使用的格數"
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "發酵時無法存取，比較器會輸出已使用的格數",
+  "message.kaleidoscope_chinesefood.new_year_eve_gift": "[森羅物語：國味]除夕快樂！祝你新的一年平安喜樂，萬事順遂～",
+  "item.minecraft.firework_star.shape.kaleidoscope_chinesefood:new_year": "新年快樂"
 }

@@ -35,7 +35,10 @@ final class ChefMetadataCompat implements AutoCloseable {
 
     private final Object chef;
     private final Holder<?> butcher;
+    private final ClassLoader serverLoader;
+    private final int slot;
     private final BiPredicate<Object, Object> callback = this::write;
+    private boolean closed;
 
     ChefMetadataCompat() {
         ChefRegistryCompat.loadExisting();
@@ -47,13 +50,13 @@ final class ChefMetadataCompat implements AutoCloseable {
         } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Cannot resolve butcher profession holder", error);
         }
-        ClassLoader serverLoader = SynchedEntityData.DataValue.class.getClassLoader();
-        int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_METADATA);
-        NativeHookInstaller.bindSlot(serverLoader, slot, this.callback);
+        this.serverLoader = SynchedEntityData.DataValue.class.getClassLoader();
+        this.slot = NativeHookInstaller.allocateSlot(this.serverLoader, KEY_METADATA);
+        NativeHookInstaller.bindSlot(this.serverLoader, this.slot, this.callback);
         Class<?> villagerDataClass = VillagerDataCompat.dataClass();
 
-        synchronized (serverLoader) {
-            if (isTransformerInstalled(serverLoader)) {
+        synchronized (this.serverLoader) {
+            if (isTransformerInstalled(this.serverLoader)) {
                 return;
             }
             try {
@@ -63,15 +66,15 @@ final class ChefMetadataCompat implements AutoCloseable {
                         1,
                         (builder, type, loader, module, domain) ->
                                 builder.visit(Advice.withCustomMapping()
-                                        .bind(HookSlot.class, slot)
+                                        .bind(HookSlot.class, this.slot)
                                         .bind(TargetClass.class, villagerDataClass)
                                         .to(Wire.class)
                                         .on(named("write").and(takesArguments(1)))));
             } catch (Throwable error) {
-                NativeHookInstaller.unbindSlot(serverLoader, slot, this.callback);
+                NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.callback);
                 throw error;
             }
-            NativeHookInstaller.bind(serverLoader, KEY_METADATA_INSTALLED, Boolean.TRUE);
+            NativeHookInstaller.bind(this.serverLoader, KEY_METADATA_INSTALLED, Boolean.TRUE);
         }
     }
 
@@ -98,8 +101,12 @@ final class ChefMetadataCompat implements AutoCloseable {
     }
 
     @Override
-    public void close() {
-        // Registry entries live for the JVM; keep wire mapping active across plugin reloads/disables.
+    public synchronized void close() {
+        if (this.closed) {
+            return;
+        }
+        this.closed = true;
+        NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.callback);
     }
 
     public static final class Wire {

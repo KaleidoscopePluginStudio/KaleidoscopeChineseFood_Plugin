@@ -23,7 +23,7 @@ blocks:
       item: kaleidoscope_chinesefood:fu_character
       hardness: 0
       resistance: 0
-      push_reaction: push_pull
+      push_reaction: popped
       can_occlude: false
       is_suffocating: false
       is_view_blocking: false

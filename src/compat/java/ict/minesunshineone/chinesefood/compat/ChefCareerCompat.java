@@ -1,8 +1,7 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.util.Collections;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -16,26 +15,36 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 /** The source Chef levels up after forty non-trading AI ticks, not inside the purchase. */
 final class ChefCareerCompat {
     private static final int DELAY = 40;
+    private static final long STALE_MILLIS = 300_000L;
 
-    private record Pending(int rank, int ticks) { }
+    private record Pending(int rank, int ticks, long createdAt) { }
 
-    private final Map<Object, Pending> pending = Collections.synchronizedMap(new WeakHashMap<>());
+    private final ConcurrentHashMap<UUID, Pending> pending = new ConcurrentHashMap<>();
 
     boolean hasPending() {
         return !this.pending.isEmpty();
     }
 
     boolean defer(Object npc) {
-        if (!VillagerDataCompat.isVillager(npc) || !isOwnedChef(npc)) {
+        if (!VillagerDataCompat.isVillager(npc) || !(npc instanceof LivingEntity living) || !isOwnedChef(npc)) {
             return false;
         }
+        long now = System.currentTimeMillis();
+        if (this.pending.size() > 64) {
+            this.pending.entrySet().removeIf(entry -> now - entry.getValue().createdAt() > STALE_MILLIS);
+        }
         int rank = VillagerDataCompat.level(VillagerDataCompat.getVillagerData(npc));
-        this.pending.put(npc, new Pending(rank, DELAY));
+        this.pending.put(living.getUUID(), new Pending(rank, DELAY, now));
         return true;
     }
 
     void tick(Object npc, Object rawLevel) {
         if (!VillagerDataCompat.isVillager(npc) || !(npc instanceof LivingEntity living)) {
+            return;
+        }
+        UUID id = living.getUUID();
+        Pending wait = this.pending.get(id);
+        if (wait == null) {
             return;
         }
         ServerLevel world = rawLevel instanceof ServerLevel sl
@@ -44,25 +53,21 @@ final class ChefCareerCompat {
         if (world == null) {
             return;
         }
-        Pending wait = this.pending.get(npc);
-        if (wait == null) {
-            return;
-        }
         int rank = VillagerDataCompat.level(VillagerDataCompat.getVillagerData(npc));
         if (living.level() != world || !living.isAlive() || !isOwnedChef(npc) || rank != wait.rank()
                 || !VillagerDataCompat.canLevelUp(rank)
                 || VillagerDataCompat.villagerXp(npc) < VillagerDataCompat.maxXpPerLevel(rank)) {
-            this.pending.remove(npc);
+            this.pending.remove(id, wait);
             return;
         }
         if (VillagerDataCompat.isTrading(npc) || (npc instanceof Mob mob && mob.isNoAi())) {
             return;
         }
         if (wait.ticks() > 1) {
-            this.pending.put(npc, new Pending(rank, wait.ticks() - 1));
+            this.pending.put(id, new Pending(rank, wait.ticks() - 1, wait.createdAt()));
             return;
         }
-        this.pending.remove(npc);
+        this.pending.remove(id, wait);
         VillagerDataCompat.increaseMerchantCareer(npc, world);
         living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0), EntityPotionEffectEvent.Cause.VILLAGER_TRADE);
     }

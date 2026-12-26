@@ -44,7 +44,7 @@ public class BannerController extends BlockEntityController {
     }
     public void edit(Player actor){
         if(!allowed(actor))return;long expected=revision;int limit=maxChars();
-        CompatBridge.get().blocks().openBannerEditor(plugin,actor,editorTitle(),text,limit,
+        CompatBridge.get().blocks().openBannerEditor(plugin,actor,location(),editorTitle(),text,limit,
                 ()->expected==revision&&allowed(actor),value->submit(actor,value));
     }
     protected boolean allowed(Player actor){return BannerGroups.allowed(actor,this);}

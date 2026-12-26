@@ -201,5 +201,7 @@
   "tooltip.kaleidoscope_chinesefood.freezer.open": "右键对应门打开；每槽独立、整组等量处理",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.open": "潜行右键开合，开盖时放入或取出材料",
   "tooltip.kaleidoscope_chinesefood.pickle_jar.capacity": "四槽，每槽四件；材料齐全后合盖发酵",
-  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "发酵时锁定存取，比较器输出已占槽数"
+  "tooltip.kaleidoscope_chinesefood.pickle_jar.locked": "发酵时锁定存取，比较器输出已占槽数",
+  "message.kaleidoscope_chinesefood.new_year_eve_gift": "[森罗物语:国味]除夕快乐！祝你新的一年平安喜乐，万事顺遂～",
+  "item.minecraft.firework_star.shape.kaleidoscope_chinesefood:new_year": "新年快乐"
 }
