@@ -13,6 +13,10 @@ final class CroakerPose {
         if(!water){body.transform(new Vector3f(.1f,.1f,-.1f),offset);body.rotateZ((float)Math.PI/2);}
         offset.add(body.transform(new Vector3f(0,1.501f-1.5f,0)));
         var tail=new Quaternionf(body).rotateY((water?1:1.5f)*.45f*wave);
-        return new Frame(body,tail,offset,body.transform(new Vector3f(0,.125f,.4375f)).add(offset));
+        var tailOffset = body.transform(new Vector3f(0, .125f, .4375f)).add(offset);
+        // Cancel ItemDisplay's half turn only on the meshes, not on the tail joint.
+        body.rotateY((float) Math.PI);
+        tail.rotateY((float) Math.PI);
+        return new Frame(body, tail, offset, tailOffset);
     }
 }
