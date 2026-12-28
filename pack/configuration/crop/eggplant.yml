@@ -1,26 +1,42 @@
 items:
   show:kaleidoscope_chinesefood/eggplant/0:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage0
   show:kaleidoscope_chinesefood/eggplant/1:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage1
   show:kaleidoscope_chinesefood/eggplant/2:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage2
   show:kaleidoscope_chinesefood/eggplant/3:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage3
   show:kaleidoscope_chinesefood/eggplant/4:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage4
   show:kaleidoscope_chinesefood/eggplant/5:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage5
   show:kaleidoscope_chinesefood/eggplant/6:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage6
   show:kaleidoscope_chinesefood/eggplant/7:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.eggplant>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/crop/eggplant/stage7
 blocks:

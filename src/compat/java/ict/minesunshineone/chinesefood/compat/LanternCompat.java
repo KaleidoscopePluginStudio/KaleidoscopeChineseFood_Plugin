@@ -175,26 +175,39 @@ final class LanternCompat implements CompatBridge.LanternService {
 
     @Override
     public AutoCloseable installDispenserHooks(BooleanSupplier enabled, BiFunction<Object, Object, Object> dispense) {
+        boolean modern = net.momirealms.craftengine.core.util.VersionHelper.version >= 260400;
+        String method = modern ? "execute" : "dispense";
         Class<?> behaviorClass;
+        java.lang.reflect.Method success;
         try {
-            behaviorClass = Class.forName("net.minecraft.core.dispenser.DefaultDispenseItemBehavior");
-        } catch (ClassNotFoundException error) {
+            behaviorClass = Class.forName("net.minecraft.core.dispenser." +
+                    (modern ? "DropItemDispenseBehavior" : "DefaultDispenseItemBehavior"));
+            var target = behaviorClass.getDeclaredMethod(method, BlockSource.class, ItemStack.class);
+            success = modern ? target.getReturnType().getMethod("success", ItemStack.class) : null;
+        } catch (ReflectiveOperationException error) {
             throw new IllegalStateException("Native dispenser API changed", error);
         }
         ClassLoader serverLoader = behaviorClass.getClassLoader();
         int slot = NativeHookInstaller.allocateSlot(serverLoader, KEY_DISPENSE);
-        BiFunction<Object, Object, Object> bound = (source, stack) ->
-                enabled.getAsBoolean() ? dispense.apply(source, stack) : null;
+        BiFunction<Object, Object, Object> bound = (source, stack) -> {
+            Object replacement = enabled.getAsBoolean() ? dispense.apply(source, stack) : null;
+            if (replacement == null || success == null) return replacement;
+            try {
+                return success.invoke(null, replacement);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException("Cannot return dispenser remainder", error);
+            }
+        };
         NativeHookInstaller.bindSlot(serverLoader, slot, bound);
         NativeHookInstaller.InstalledHook hook;
         try {
             hook = NativeHookInstaller.retransform(
                     "Native lantern dispenser",
-                    named("net.minecraft.core.dispenser.DefaultDispenseItemBehavior"),
+                    named(behaviorClass.getName()),
                     1,
                     (builder, type, loader, module, domain) ->
                             builder.visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Dispense.class)
-                                    .on(named("dispense").and(takesArguments(2)))));
+                                    .on(named(method).and(takesArguments(2)))));
         } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(serverLoader, slot, bound);
             throw error;

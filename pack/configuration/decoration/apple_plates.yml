@@ -1,47 +1,62 @@
 items:
   show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/0:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_0
   show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/1:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_1
   show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/2:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_2
   show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/3:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_3
   show:kaleidoscope_chinesefood/apple_plate/golden_apple_platter/4:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.golden_apple_platter>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_4
   show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/0:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_0
     data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
       components:
         minecraft:enchantment_glint_override: true
   show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/1:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_1
     data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
       components:
         minecraft:enchantment_glint_override: true
   show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/2:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_2
     data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
       components:
         minecraft:enchantment_glint_override: true
   show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/3:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_3
     data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
       components:
         minecraft:enchantment_glint_override: true
   show:kaleidoscope_chinesefood/apple_plate/enchanted_golden_apple_platter/4:
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/plate/golden_apple_platter/golden_apple_platter_4
     data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.enchanted_golden_apple_platter>
       components:
         minecraft:enchantment_glint_override: true
 blocks:

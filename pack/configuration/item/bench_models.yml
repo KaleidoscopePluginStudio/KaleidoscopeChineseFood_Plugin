@@ -1,13 +1,21 @@
 items:
   show:kaleidoscope_chinesefood/bench/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/single
   show:kaleidoscope_chinesefood/bench/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/left
   show:kaleidoscope_chinesefood/bench/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/middle
   show:kaleidoscope_chinesefood/bench/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.stripped_bamboo_bench>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/stripped_bamboo_bench/right

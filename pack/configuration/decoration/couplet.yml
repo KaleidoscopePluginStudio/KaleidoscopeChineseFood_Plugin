@@ -1,11 +1,17 @@
 items:
   show:kaleidoscope_chinesefood/couplet/lower:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.couplet>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/couplet/couplet_block_lower
   show:kaleidoscope_chinesefood/couplet/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.couplet>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/couplet/couplet_block_middle
   show:kaleidoscope_chinesefood/couplet/upper:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.couplet>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/couplet/couplet_block_upper
 blocks:

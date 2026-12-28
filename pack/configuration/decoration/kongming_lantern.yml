@@ -1,5 +1,7 @@
 items:
   show:kaleidoscope_chinesefood/kongming_lantern:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.kongming_lantern>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/kongming_lantern
 blocks:

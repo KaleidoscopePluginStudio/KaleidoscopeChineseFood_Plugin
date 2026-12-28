@@ -1,20 +1,32 @@
 items:
   show:kaleidoscope_chinesefood/fu/normal:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character
   show:kaleidoscope_chinesefood/fu/left_open:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character_left_open
   show:kaleidoscope_chinesefood/fu/right_open:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character_right_open
   show:kaleidoscope_chinesefood/fu/door_back:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character_door_back
   show:kaleidoscope_chinesefood/fu/trapdoor_bottom_open:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character_trapdoor_bottom_open
   show:kaleidoscope_chinesefood/fu/trapdoor_top_open:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.fu_character>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/fu_character/fu_character_trapdoor_top_open
 blocks:

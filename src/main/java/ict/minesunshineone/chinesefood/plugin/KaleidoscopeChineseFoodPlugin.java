@@ -251,6 +251,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         super.onEnable();
         if (!isEnabled()) return;
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
+                BambooBenchBehavior.class, BambooTableBehavior.class,
                 EggplantBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.FuBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.CoupletBehavior.class,

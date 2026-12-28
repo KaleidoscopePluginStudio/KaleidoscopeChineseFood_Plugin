@@ -698,20 +698,32 @@ blocks:
             - type: survives_explosion
 items:
   show:kaleidoscope_chinesefood/doll/doll_0:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_0
   show:kaleidoscope_chinesefood/doll/doll_1:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_1
   show:kaleidoscope_chinesefood/doll/doll_2:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_2
   show:kaleidoscope_chinesefood/doll/doll_3:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_3
   show:kaleidoscope_chinesefood/doll/doll_4:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_4
   show:kaleidoscope_chinesefood/doll/doll_5:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.doll>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/doll_5

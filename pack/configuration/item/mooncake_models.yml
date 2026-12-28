@@ -1,16 +1,26 @@
 items:
   show:kaleidoscope_chinesefood/mooncake/0:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.mooncake_block>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/mooncake/0
   show:kaleidoscope_chinesefood/mooncake/1:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.mooncake_block>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/mooncake/1
   show:kaleidoscope_chinesefood/mooncake/2:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.mooncake_block>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/mooncake/2
   show:kaleidoscope_chinesefood/mooncake/3:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.mooncake_block>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/mooncake/3
   show:kaleidoscope_chinesefood/mooncake/4:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.mooncake_block>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/mooncake/4

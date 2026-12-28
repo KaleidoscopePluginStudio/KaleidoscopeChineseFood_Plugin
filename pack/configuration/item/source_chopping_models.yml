@@ -1,16 +1,26 @@
 items:
   show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker/0:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.yellow_croaker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:chopping_board/yelloe_croaker/0
   show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker/1:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.yellow_croaker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:chopping_board/yelloe_croaker/1
   show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker/2:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.yellow_croaker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:chopping_board/yelloe_croaker/2
   show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker/3:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.yellow_croaker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:chopping_board/yelloe_croaker/3
   show:kaleidoscope_chinesefood/chopping_board/yelloe_croaker/4:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.yellow_croaker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:chopping_board/yelloe_croaker/4

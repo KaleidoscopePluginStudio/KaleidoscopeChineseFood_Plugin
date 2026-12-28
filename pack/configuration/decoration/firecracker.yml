@@ -1,5 +1,7 @@
 items:
   show:kaleidoscope_chinesefood/firecracker:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.firecracker>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/firecracker
 blocks:

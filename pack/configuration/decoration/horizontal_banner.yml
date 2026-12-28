@@ -1,14 +1,22 @@
 items:
   show:kaleidoscope_chinesefood/banner/single:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.horizontal_banner>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_single
   show:kaleidoscope_chinesefood/banner/left:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.horizontal_banner>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_left
   show:kaleidoscope_chinesefood/banner/middle:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.horizontal_banner>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_middle
   show:kaleidoscope_chinesefood/banner/right:
+    data:
+      item_name: <!i><white><lang:block.kaleidoscope_chinesefood.horizontal_banner>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/horizontal_banner/horizontal_banner_right
 blocks:

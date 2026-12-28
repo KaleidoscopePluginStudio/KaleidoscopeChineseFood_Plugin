@@ -1,14 +1,22 @@
 items:
   show:kaleidoscope_chinesefood/bamboo_egg/1:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_1
   show:kaleidoscope_chinesefood/bamboo_egg/2:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_2
   show:kaleidoscope_chinesefood/bamboo_egg/3:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_3
   show:kaleidoscope_chinesefood/bamboo_egg/4:
+    data:
+      item_name: <!i><white><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg>
     material: minecraft:paper
     model: kaleidoscope_chinesefood:block/food/bamboo_steamed_egg/bamboo_steamed_egg_4
 blocks:
