@@ -1,4 +1,4 @@
-# Legacy clients share one dry, unlit CE slab; only the display varies by facing and part.
+# Legacy clients share the dry, non-occluding half-steamer carrier; only the display varies by facing and part.
 items:
   $$<26.3:
     show:kaleidoscope_chinesefood/straw_bed/foot:
@@ -63,7 +63,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 180
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
@@ -76,7 +76,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 0
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
@@ -89,7 +89,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 90
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
@@ -102,7 +102,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed
               y: 270
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/foot
@@ -115,7 +115,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 180
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
@@ -128,7 +128,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 0
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
@@ -141,7 +141,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 90
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head
@@ -154,7 +154,7 @@ blocks:
               path: kaleidoscope_chinesefood:block/straw_bed_head
               y: 270
           $$<26.3:
-            state: minecraft:cut_copper_slab[type=bottom,waterlogged=false]
+            state: minecraft:soul_campfire[facing=north,lit=false,signal_fire=true,waterlogged=false]
             model: minecraft:block/custom/cook/block/steamer_carrier
             entity_renderer:
               item: show:kaleidoscope_chinesefood/straw_bed/head

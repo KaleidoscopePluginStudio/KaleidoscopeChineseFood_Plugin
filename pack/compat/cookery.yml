@@ -226,13 +226,14 @@ stock_exact_foods:
     cooking_time: 300
     liquid:
       - minecraft:water_bucket
+  # The source seed tag excludes rice so three portions still cook as rice.
   kaleidoscope_chinesefood:imported/kaleidoscope_chinesefood/stockpot/douzhi:
     result: kaleidoscope_chinesefood:douzhi
     count: 1
     ingredients:
-      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
-      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
-      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+      - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
     carrier: minecraft:bowl
     cooking_time: 300
     liquid:
@@ -775,7 +776,7 @@ source_fuzzy_foods:
         result: kaleidoscope_chinesefood:douzhi
         count: 1
         ingredients:
-          - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:rice|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
+          - kaleidoscope_chinesefood:eggplant_seed|kaleidoscopecookery:chili_seed|kaleidoscopecookery:lettuce_seed|kaleidoscopecookery:tea_seed|kaleidoscopecookery:tomato_seed|kaleidoscopecookery:wild_rice|minecraft:beetroot_seeds|minecraft:melon_seeds|minecraft:pumpkin_seeds|minecraft:torchflower_seeds|minecraft:wheat_seeds
         carrier: minecraft:bowl
         cooking_time: 300
         liquid:
