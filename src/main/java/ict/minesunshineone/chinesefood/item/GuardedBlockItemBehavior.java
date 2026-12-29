@@ -4,9 +4,14 @@ import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.item.Item;
 import net.momirealms.craftengine.core.util.Key;
 
-public final class GuardedBlockItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
+/** Keep the state computed by the block, never a stack count supplied by the item. */
+public class GuardedBlockItemBehavior extends net.kaleidoscope.lib.block.GuardedBlockItemBehavior {
     public GuardedBlockItemBehavior(Key id) {
-        super(id, id);
+        this(id, id);
+    }
+
+    public GuardedBlockItemBehavior(Key item, Key block) {
+        super(item, block);
     }
 
     @Override

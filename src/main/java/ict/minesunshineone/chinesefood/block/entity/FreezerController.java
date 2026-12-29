@@ -146,7 +146,7 @@ public final class FreezerController extends BlockEntityController implements In
     public boolean open(Player player) {
         if (!accessible(player)) return false;
         var view = player.openInventory(inventory);
-        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); refreshViews(true); }
+        if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); refreshViews(); }
         return view != null;
     }
     private void dirty() { if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos); }
@@ -292,14 +292,16 @@ public final class FreezerController extends BlockEntityController implements In
         if (!this.viewers.isEmpty()) {
             this.viewSyncTick++;
             if (completed || (changed && this.viewSyncTick >= PROGRESS_SYNC_INTERVAL)) {
-                refreshViews(completed);
+                refreshViews();
             }
         }
         if (this.activeSlotsMask == 0L) {
             this.ticker.sleep();
         }
     }
-    private void refreshViews(boolean immediate) {
+    private void refreshViews() {
+        // Throttle scans, not just packets: one progress pixel can take hundreds of ticks.
+        viewSyncTick = 0;
         if (viewers.isEmpty()) return;
         boolean levelsChanged = false;
         for (int slot = 0; slot < currentLevels.length; slot++) {
@@ -314,7 +316,6 @@ public final class FreezerController extends BlockEntityController implements In
             cachedOverlay = FreezerTitle.overlay(top, cachedLevels);
         }
         String overlay = cachedOverlay;
-        boolean syncedAny = false;
         for (var entry : viewers.entrySet()) {
             Viewer viewer = entry.getValue();
             if (overlay.equals(viewer.overlay) || !(viewer.player instanceof Player player) || !Bukkit.isOwnedByCurrentRegion(player)) continue;
@@ -324,10 +325,6 @@ public final class FreezerController extends BlockEntityController implements In
             // Open-screen updates reset client slots; immediately resend the same native contents and cursor.
             player.updateInventory();
             viewers.replace(entry.getKey(), viewer, new Viewer(player, viewer.active, overlay));
-            syncedAny = true;
-        }
-        if (syncedAny || immediate) {
-            this.viewSyncTick = 0;
         }
     }
     @Override public <C extends BlockEntityController> BlockEntityTicker<C> createBlockEntityTicker(CEWorld world, ImmutableBlockState state) {

@@ -5,7 +5,7 @@ import net.kaleidoscope.lib.recipe.ItemPolicy;
 import net.kaleidoscope.lib.item.Items;
 import ict.minesunshineone.chinesefood.item.MooncakeRules;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
-import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.kaleidoscope.lib.block.TabletopBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.block.*;
 import net.momirealms.craftengine.core.entity.player.InteractionHand;
@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.ItemStack;
 
-public final class MooncakeBehavior extends BukkitBlockBehavior {
+public final class MooncakeBehavior extends TabletopBehavior {
     public static final String ITEM = "kaleidoscope_chinesefood:mooncake", BLOCK = "kaleidoscope_chinesefood:mooncake_block";
     public MooncakeBehavior(BlockDefinition definition) { super(definition); }
     public static boolean mooncake(ImmutableBlockState state) { return state != null && state.owner().value().id().asString().equals(BLOCK); }

@@ -1,6 +1,6 @@
 package ict.minesunshineone.chinesefood.plugin;
 
-import ict.minesunshineone.chinesefood.block.BambooBenchShape;
+import ict.minesunshineone.chinesefood.block.BambooBenchRules;
 import ict.minesunshineone.chinesefood.block.BambooEggRules;
 import ict.minesunshineone.chinesefood.block.BambooTableShape;
 import ict.minesunshineone.chinesefood.block.BambooTableStructure;
@@ -8,9 +8,7 @@ import ict.minesunshineone.chinesefood.block.BannerGroups;
 import ict.minesunshineone.chinesefood.block.BannerListener;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
 import ict.minesunshineone.chinesefood.block.BowlStackListener;
-import ict.minesunshineone.chinesefood.block.BowlStackShape;
 import ict.minesunshineone.chinesefood.block.ChineseFoodBlockHud;
-import ict.minesunshineone.chinesefood.block.CornStringShape;
 import ict.minesunshineone.chinesefood.block.CoupletGroups;
 import ict.minesunshineone.chinesefood.block.CoupletListener;
 import ict.minesunshineone.chinesefood.block.EggplantSickleListener;
@@ -18,9 +16,7 @@ import ict.minesunshineone.chinesefood.block.FirecrackerEffects;
 import ict.minesunshineone.chinesefood.block.FreezerListener;
 import ict.minesunshineone.chinesefood.block.FuRules;
 import ict.minesunshineone.chinesefood.block.FuUpdates;
-import ict.minesunshineone.chinesefood.block.MooncakeShape;
 import ict.minesunshineone.chinesefood.block.PickleJarListener;
-import ict.minesunshineone.chinesefood.block.PickleJarShape;
 import ict.minesunshineone.chinesefood.block.SaltRules;
 import ict.minesunshineone.chinesefood.block.StrawBedSleep;
 import ict.minesunshineone.chinesefood.block.StrawBedStructure;
@@ -63,7 +59,6 @@ import ict.minesunshineone.chinesefood.item.GuardedBlockItemBehavior;
 import ict.minesunshineone.chinesefood.item.MooncakeFood;
 import ict.minesunshineone.chinesefood.item.MooncakeItemBehavior;
 import ict.minesunshineone.chinesefood.item.MooncakeMold;
-import ict.minesunshineone.chinesefood.item.SaltItemBehavior;
 import ict.minesunshineone.chinesefood.item.StrawBedItemBehavior;
 import ict.minesunshineone.chinesefood.recipe.ChefTrades;
 import ict.minesunshineone.chinesefood.recipe.ConditionalCraftingRecipes;
@@ -252,7 +247,9 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         if (!isEnabled()) return;
         manage(net.kaleidoscope.lib.block.ClientShapes.instance().register(this,
                 BambooBenchBehavior.class, BambooTableBehavior.class,
-                EggplantBehavior.class,
+                EggplantBehavior.class, ApplePlatterBehavior.class, BambooEggBehavior.class,
+                BowlStackBehavior.class, FirecrackerBehavior.class, KongmingLanternBehavior.class,
+                MooncakeBehavior.class, PickleJarBehavior.class, SaltBehavior.class, StrawBedBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.FuBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.CoupletBehavior.class,
                 ict.minesunshineone.chinesefood.block.behavior.BannerBehavior.class));
@@ -388,7 +385,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         CropRegistry.registerAge(this, EggplantBehavior.ID, 7, true, true);
         BlockBehaviors.register(Key.of(EggplantBehavior.ID), EggplantBehavior::new);
         BlockBehaviors.register(Key.of(SaltBehavior.ID), (block, section) -> new SaltBehavior(block));
-        ItemBehaviors.register(Key.of(SaltBehavior.ITEM), (pack, path, id, section) -> new SaltItemBehavior());
+        ItemBehaviors.register(Key.of(SaltBehavior.ITEM), (pack, path, id, section) ->
+                new GuardedBlockItemBehavior(id, Key.of(SaltBehavior.ID)));
         registerBlockShape(EggplantBehavior.ID,
                 state -> new double[][] {{0, 0, 0, 16, state.get(state.<Integer>getProperty("age")) + 2, 16}}, false);
         registerBlockShape(SaltBehavior.ID,
@@ -431,13 +429,12 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         ConsumptionService.instance().registerReplacement(this, 50, mold::replace);
         getServer().getPluginManager().registerEvents(mold, this);
 
-        BowlStackShape bowlShape = manage(new BowlStackShape());
-
         this.pickles = new PickleJarRecipes(this);
         registerManagedParser(this.pickles);
         BlockBehaviors.register(Key.of(ChineseFoodIds.PICKLE_JAR), (block, section) -> new PickleJarBehavior(block, this));
         getServer().getPluginManager().registerEvents(new PickleJarListener(), this);
-        registerFixedBlockShape(new PickleJarShape());
+        registerBlockShape(ChineseFoodIds.PICKLE_JAR,
+                state -> new double[][] {{3, 0, 3, 13, 10, 13}, {5, 10, 5, 11, 13, 11}}, true);
 
         this.freezers = new FreezerRecipes(this);
         registerManagedParser(this.freezers);
@@ -454,22 +451,21 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
         BlockBehaviors.register(Key.of(ChineseFoodIds.BOWL_STACK), (block, section) -> new BowlStackBehavior(block, this));
         getServer().getPluginManager().registerEvents(new BowlStackListener(), this);
-        getServer().getPluginManager().registerEvents(bowlShape, this);
-        bowlShape.bind();
-        registerShapeRestore(bowlShape::close);
+        registerBlockShape(ChineseFoodIds.BOWL_STACK, state ->
+                state.get(state.<Direction>getProperty("facing")).axis() == Direction.Axis.X
+                        ? new double[][] {{1, 0, 2, 15, 5, 14}} : new double[][] {{2, 0, 1, 14, 5, 15}}, true);
 
         BlockBehaviors.register(Key.of(MooncakeBehavior.BLOCK), (block, section) -> new MooncakeBehavior(block));
         ItemBehaviors.register(Key.of(MooncakeBehavior.ITEM), (pack, path, id, section) -> new MooncakeItemBehavior());
-        registerFixedBlockShape(new MooncakeShape());
+        registerBlockShape(ChineseFoodIds.MOONCAKE_BLOCK, state -> new double[][] {{1, 0, 1, 15, 1, 15}}, true);
 
         this.mooncakeFood = new MooncakeFood(this);
         getServer().getPluginManager().registerEvents(this.mooncakeFood, this);
 
-        BambooBenchShape benchShape = manage(new BambooBenchShape());
         BlockBehaviors.register(Key.of(BambooBenchBehavior.ID), (block, section) -> new BambooBenchBehavior(block));
-        getServer().getPluginManager().registerEvents(benchShape, this);
-        benchShape.bind();
-        registerShapeRestore(benchShape::close);
+        registerBlockShape(BambooBenchBehavior.ID, state -> BambooBenchRules.boxes(
+                state.get(state.<Direction>getProperty("facing")).name().toLowerCase(Locale.ROOT),
+                state.get(state.<Integer>getProperty("position"))), true);
 
         BambooTableShape tableShape = manage(new BambooTableShape());
         BlockBehaviors.register(Key.of(BambooTableStructure.ID), (block, section) -> new BambooTableBehavior(block, this));
@@ -479,19 +475,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         tableShape.bind();
         registerShapeRestore(tableShape::close);
 
-        CornStringShape cornShape = manage(new CornStringShape());
-        getServer().getPluginManager().registerEvents(cornShape, this);
-        cornShape.bind();
-        registerShapeRestore(cornShape::close);
-
-        registerBlockShape("kaleidoscope_chinesefood:candied_golden_apple_skewer_upright", state -> {
-            int count = state.get(state.<Integer>getProperty("count"));
-            return count > 4
-                    ? new double[][] {{-4, 0, -4, 20, 20, 20}}
-                    : new double[][] {{0, 0, 0, 16, 20, 16}};
-        }, false);
-        registerBlockShape("kaleidoscope_chinesefood:candied_golden_apple_skewer_side",
-                state -> new double[][] {{0, 0, 0, 16, 24, 16}}, false);
+        registerBlockShape(ChineseFoodIds.CORN_RISTRA, state -> state.get(state.<Boolean>getProperty("is_head"))
+                ? new double[][] {{4, 2, 4, 12, 16, 12}} : new double[][] {{3.5, 0, 3.5, 12.5, 16, 12.5}}, false);
 
         CandiedSkewerTempt skewerTempt = manage(new CandiedSkewerTempt(this));
         getServer().getPluginManager().registerEvents(skewerTempt, this);

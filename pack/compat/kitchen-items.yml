@@ -15,7 +15,7 @@ items:
         id: minecraft:bamboo
       lore:
         - <dark_gray><i><lang:item.kaleidoscope_chinesefood.bamboo_steamed_egg.tooltip>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
       $$>=26.3:
         remove_components:
           - minecraft:compostable
@@ -149,7 +149,7 @@ items:
           - minecraft:compostable
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.candied_golden_apple_skewer>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/candied_golden_apple_skewer
     behavior:
       type: kaleidoscopecookery:candied_skewer_item
@@ -264,7 +264,7 @@ items:
             eat_seconds: 1.6
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.dianhong_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_drink>
     model: kaleidoscope_chinesefood:item/dianhong_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -403,7 +403,6 @@ items:
       item_name: <!i><lang:item.kaleidoscope_chinesefood.firecracker>
       lore:
         - <dark_gray><i><lang:item.kaleidoscope_chinesefood.firecracker.tooltip>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable_sneak>
     model: kaleidoscope_chinesefood:item/firecracker
     behavior:
       type: kaleidoscope_chinesefood:firecracker
@@ -429,7 +428,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.four_joy_meatballs.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/four_joy_meatballs
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -579,7 +578,7 @@ items:
             eat_seconds: 1.6
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.hk_milk_tea.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable_sneak>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_drink>
     model: kaleidoscope_chinesefood:item/hk_milk_tea
     behavior:
       type: kaleidoscopecookery:source_teacup_item
@@ -784,7 +783,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.red_rice_roll.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/red_rice_roll
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -885,7 +884,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_boiled_fish.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/sichuan_boiled_fish
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -910,7 +909,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.sichuan_boiled_pork_slices.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/sichuan_boiled_pork_slices
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -955,7 +954,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.steamed_rice_rolls.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/steamed_rice_rolls
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1096,7 +1095,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.stuffed_eggplant.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/stuffed_eggplant
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1289,7 +1288,7 @@ items:
         id: minecraft:flower_pot
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yellow_croaker_soup.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/yellow_croaker_soup
     behavior:
       type: kaleidoscopecookery:source_dish_item
@@ -1331,7 +1330,7 @@ items:
         id: minecraft:bowl
       lore:
         - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.yellow_croaker_tofu_soup.maxim>
-        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.placeable>
+        - <dark_gray><i><lang:tooltip.kaleidoscope_chinesefood.place_eat>
     model: kaleidoscope_chinesefood:item/yellow_croaker_tofu_soup
     behavior:
       type: kaleidoscopecookery:source_dish_item

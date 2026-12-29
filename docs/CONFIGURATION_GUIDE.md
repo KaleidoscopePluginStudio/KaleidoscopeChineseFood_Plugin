@@ -235,7 +235,7 @@ blocks:
 ### 🥣 盘架 / 碗叠 `kaleidoscope_chinesefood:bowl_stack`
 
 - 状态属性：`facing(4)` + `is_wooden(boolean)` + `waterlogged(boolean)`；
-- 最多叠放 **3 个碗**（区分瓷碗与木碗），支持含水与动态碰撞箱（`BowlStackShape`），已接入 `ChineseFoodBlockHud`。
+- 最多叠放 **3 个碗**（区分瓷碗与木碗），支持含水与随朝向旋转的碰撞箱，已接入 `ChineseFoodBlockHud`。
 
 ### 🪑 2×2 剥皮竹八仙桌与剥皮竹长凳
 
@@ -268,12 +268,13 @@ blocks:
 ### 🏮 孔明灯、鞭炮、玩偶与作物/桌饰
 
 - **孔明灯**（`kaleidoscope_chinesefood:kongming_lantern`）：亮度 `14`，放置后右键放飞为上升漂浮实体（`KongmingLanterns`），并支持发射器自动放飞。
-- **鞭炮**（`kaleidoscope_chinesefood:firecracker`）：可放置地面点燃连续爆响，也可直接右键投掷（`FirecrackerItemBehavior` / `FirecrackerProjectiles`）。
+- **鞭炮**（`kaleidoscope_chinesefood:firecracker`）：右键方块摆放后用打火石点燃，对空气右键投掷（`FirecrackerItemBehavior` / `FirecrackerProjectiles`）。
 - **6 款民俗玩偶**（`doll_0` ~ `doll_5`）：行为 `kaleidoscope_chinesefood:doll`，支持 `facing(4)` + `waterlogged(boolean)` 含水，由 `config.yml` 的 `dolls.enabled` 控制启停。
 - **茄子作物与悬挂串**：
   - `eggplant_crop`（`age: 0..7`，叠加 `liquid_flowable_block`、`bush_block`、`kaleidoscope_chinesefood:eggplant_crop`），支持骨粉催熟（随机 +2~5 级）及厨房镰刀范围收割；戴草帽割草有 15% 概率额外掉落茄子种子（`loot/source_materials.yml`）。
   - `corn_ristra`（玉米串）：联装厨房时挂载 `kaleidoscopecookery:hanging_string` 且 `harvest_enabled: false`（保留上游不可采摘特性，支持悬挂与剪刀剪断）。
   - `candied_golden_apple_skewer_upright` / `_side`：支持插放/斜插展示与动物诱引（`CandiedSkewerTempt`）。
+- **摆放与食用**：右键普通方块摆放月饼、竹筒蒸蛋、盘菜、茶饮或裹糖金苹果串，对空气长按右键吃喝。容器交互优先；茶盘添杯、糖串叠放和腌菜缸潜行开合不变。
 - **可堆叠桌饰与美食方块**：`salt_block`（盐堆 `stack_count: 0..3`）、`mooncake_block`（月饼堆 `stack_count: 0..4`，配合月饼模具与中秋赠礼机制）、`bamboo_steamed_egg`（竹筒蒸蛋 `count: 1..4`）、`golden_apple_platter` / `enchanted_golden_apple_platter`（金苹果果盘 `servings: 0..4`）。
 
 ### 👨‍🍳 厨师村民职业、POI 与交易系统

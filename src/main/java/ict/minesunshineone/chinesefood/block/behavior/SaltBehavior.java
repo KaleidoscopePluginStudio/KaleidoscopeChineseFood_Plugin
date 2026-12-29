@@ -2,7 +2,7 @@ package ict.minesunshineone.chinesefood.block.behavior;
 
 import net.kaleidoscope.lib.item.Items;
 import net.momirealms.craftengine.bukkit.api.CraftEngineBlocks;
-import net.momirealms.craftengine.bukkit.block.behavior.BukkitBlockBehavior;
+import net.kaleidoscope.lib.block.TabletopBehavior;
 import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.bukkit.util.BlockStateUtils;
 import net.momirealms.craftengine.bukkit.util.RotationUtils;
@@ -16,7 +16,7 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockBreakEvent;
 
-public final class SaltBehavior extends BukkitBlockBehavior {
+public final class SaltBehavior extends TabletopBehavior {
     public static final String ID="kaleidoscope_chinesefood:salt_block",ITEM="kaleidoscope_chinesefood:salt";
     public SaltBehavior(BlockDefinition block){super(block);}
     public static boolean salt(ImmutableBlockState state){return state!=null&&state.behavior().getFirst(SaltBehavior.class)!=null;}

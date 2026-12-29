@@ -239,7 +239,7 @@ public final class ChineseFoodRecipeGuide {
                 .note("熬制方式：在汤锅中倒入清水并放入 1–9 份糖，加热 15 秒（300 ticks）熬成糖浆")
                 .note("蘸取方式：熬好后手持金苹果串右键汤锅蘸取裹糖金苹果串")
                 .note("使用次数：锅中每投入 1 份糖可蘸取 1 串（最多 9 次）")
-                .note("特殊效果：手持裹糖金苹果串可吸引周围友好生物，潜行右键可放置")
+                .note("手持裹糖金苹果串可吸引友好生物；右键方块摆放，对空气食用")
                 .searchTerm("糖浆")
                 .searchTerm("汤锅")
                 .searchTerm("金苹果串")

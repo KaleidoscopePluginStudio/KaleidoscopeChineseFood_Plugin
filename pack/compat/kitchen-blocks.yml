@@ -386,6 +386,7 @@ blocks:
       type: kaleidoscopecookery:candied_skewer_block
       item: kaleidoscope_chinesefood:candied_golden_apple_skewer
       max_count: 4
+      upright: false
     states:
       properties:
         facing:

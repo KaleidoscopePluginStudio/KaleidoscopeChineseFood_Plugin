@@ -46,7 +46,12 @@ public final class FreezerListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void click(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player) || !(event.getView().getTopInventory().getHolder(false) instanceof FreezerController controller)) return;
-        if (!allowed(player, controller)) { event.setCancelled(true); player.getScheduler().run(BukkitCraftEngine.instance().javaPlugin(), task -> player.closeInventory(), null); }
+        if (!allowed(player, controller)) {
+            event.setCancelled(true);
+            player.getScheduler().run(BukkitCraftEngine.instance().javaPlugin(), task -> {
+                if (viewed(player) == controller) player.closeInventory();
+            }, null);
+        }
     }
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void drag(InventoryDragEvent event) {
