@@ -5,9 +5,11 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import java.util.Collections;
+import java.lang.ref.WeakReference;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -60,7 +62,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
     private final JavaPlugin plugin;
     private final GoalKey<Creature> goalKey;
     // The mob owns its goal. Do not keep unloaded mobs alive just for disable cleanup.
-    private final Set<TemptGoal> installed = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Map<Creature, WeakReference<TemptGoal>> installed = new WeakHashMap<>();
     private final Set<UUID> holders = ConcurrentHashMap.newKeySet();
     private volatile ScheduledTask holderSweep;
     private volatile boolean closed;
@@ -218,20 +220,19 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         if (this.closed || !this.plugin.isEnabled() || !Bukkit.isOwnedByCurrentRegion(mob) || !mob.isValid()) {
             return;
         }
-        var goals = Bukkit.getMobGoals();
-        var existing = goals.getGoal(mob, this.goalKey);
-        if (existing instanceof TemptGoal ours && ours.owner() == this) {
-            return;
-        }
-        // A previous plugin instance may still have a pending owner-thread cleanup.
-        if (existing != null) goals.removeGoal(mob, existing);
         TemptGoal goal = new TemptGoal(mob);
+        WeakReference<TemptGoal> previous;
         synchronized (this.installed) {
             if (this.closed) {
                 return;
             }
-            this.installed.add(goal);
+            previous = this.installed.put(mob, new WeakReference<>(goal));
         }
+        var goals = Bukkit.getMobGoals();
+        // MobGoals#getGoal wraps every goal of the mob, which throws for mobs and goals that other plugins implement natively.
+        // A known mob may still come without the goal: after changing the world it is the same Bukkit entity with new goals.
+        TemptGoal old = previous == null ? null : previous.get();
+        if (old != null) goals.removeGoal(mob, old);
         goals.addGoal(mob, PRIORITY, goal);
     }
 
@@ -240,7 +241,7 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
         List<TemptGoal> snapshot;
         synchronized (this.installed) {
             this.closed = true;
-            snapshot = List.copyOf(this.installed);
+            snapshot = this.installed.values().stream().map(WeakReference::get).filter(Objects::nonNull).toList();
             this.installed.clear();
         }
         ScheduledTask sweep = this.holderSweep;
@@ -287,10 +288,6 @@ public final class CandiedSkewerTempt implements Listener, AutoCloseable {
 
         private TemptGoal(Creature mob) {
             this.mob = mob;
-        }
-
-        private CandiedSkewerTempt owner() {
-            return CandiedSkewerTempt.this;
         }
 
         @Override
