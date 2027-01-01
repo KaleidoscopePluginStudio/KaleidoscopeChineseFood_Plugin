@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.block.entity.render;
 
+import net.kaleidoscope.lib.compat.PacketTransport;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.List;
@@ -162,7 +163,7 @@ public final class BannerTextDisplay implements BlockEntityElement, ViewRangeCul
     private void remove(Player player) {
         Object packet = this.remove;
         if (packet != null) {
-            player.sendPacket(packet, false);
+            PacketTransport.send(player, packet);
         }
     }
 
@@ -177,7 +178,7 @@ public final class BannerTextDisplay implements BlockEntityElement, ViewRangeCul
             DisplayData.ViewRange.addEntityData(range, values, true);
             packets.add(ClientboundSetEntityDataPacketProxy.INSTANCE.newInstance(entityId, values));
         }
-        player.sendPackets(packets, false);
+        PacketTransport.sendAll(player, packets);
     }
 
     private void sendFull(Player player, Frame value, boolean culled) {
@@ -185,7 +186,7 @@ public final class BannerTextDisplay implements BlockEntityElement, ViewRangeCul
             return;
         }
         remove(player);
-        player.sendPackets(value.spawnPackets, false);
+        PacketTransport.sendAll(player, value.spawnPackets);
         if (culled) {
             sendViewRange(player, value, true);
         }
@@ -200,7 +201,7 @@ public final class BannerTextDisplay implements BlockEntityElement, ViewRangeCul
             remove(viewer.player);
         } else if (viewer.sent != null && viewer.sent.sameLayout(value)) {
             if (this.active && this.plugin.isEnabled()) {
-                viewer.player.sendPackets(value.updatePackets, false);
+                PacketTransport.sendAll(viewer.player, value.updatePackets);
             }
         } else {
             sendFull(viewer.player, value, viewer.culled);

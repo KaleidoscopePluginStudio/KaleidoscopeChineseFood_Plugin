@@ -4,6 +4,8 @@ import ict.minesunshineone.chinesefood.block.BannerGroups;
 import ict.minesunshineone.chinesefood.block.entity.render.BannerTextDisplay;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import net.kyori.adventure.text.Component;
+import net.kaleidoscope.lib.ui.input.SignTextPrompt;
+import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.key.Key;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
@@ -42,10 +44,25 @@ public class BannerController extends BlockEntityController {
         float x=((width-1)*8f+switch(width){case 1->-.5f;case 2->19;default->38.9f;})*.018f;
         var offset=new Vector3f(x,-.2f,-.48f).rotateY(-(float)Math.toRadians(angle));display.publish(content,offset,angle,glowing);
     }
-    public void edit(Player actor){
-        if(!allowed(actor))return;long expected=revision;int limit=maxChars();
-        CompatBridge.get().blocks().openBannerEditor(plugin,actor,location(),editorTitle(),text,limit,
-                ()->expected==revision&&allowed(actor),value->submit(actor,value));
+    public void edit(Player actor) { edit(actor, false); }
+
+    public void edit(Player actor, boolean quick) {
+        if (!allowed(actor)) return;
+        long expected = revision;
+        int limit = maxChars();
+        Location target = location();
+        if (quick && SignTextPrompt.tryOpen(plugin, actor, text, value -> {
+            String joined = value.replace("\n", "");
+            if (joined.codePointCount(0, joined.length()) > limit) {
+                actor.sendActionBar(Component.text("文字过长，最多 " + limit + " 个字"));
+                return;
+            }
+            SafeScheduler.runRegion(plugin, target, () -> {
+                if (expected == revision && allowed(actor)) submit(actor, joined);
+            });
+        })) return;
+        CompatBridge.get().blocks().openBannerEditor(plugin, actor, target, editorTitle(), text, limit,
+                () -> expected == revision && allowed(actor), value -> submit(actor, value));
     }
     protected boolean allowed(Player actor){return BannerGroups.allowed(actor,this);}
     protected int maxChars(){return width*4;}

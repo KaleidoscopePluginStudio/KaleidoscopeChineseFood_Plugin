@@ -261,7 +261,8 @@ blocks:
 | **福字** | `kaleidoscope_chinesefood:fu_character` | `facing(4)` + `waterlogged` + `fu_state`（`normal`、`left_open`、`right_open`、`door_back`、`trapdoor_bottom_open`、`trapdoor_top_open`），贴在门或活板门上时随门体开合自动联动变位 |
 
 - **文字编辑与渲染**：
-  - 空手或常规右键打开铁砧编辑界面（`AnvilTextPrompt`）直接输入自定义文字；手持 `minecraft:glow_ink_sac` 切换发光金字，手持 `minecraft:ink_sac` 恢复普通黑字；
+  - 春联、横批普通右键打开文字对话框（旧版使用聊天输入）。在支持虚拟告示牌的 Paper / Folia 1.21.6+ 上，手持原版羽毛右键可用原版告示牌界面快速输入，羽毛不消耗。四行按顺序合并，春联保持竖排、横批每格 4 字；快捷输入超限不覆盖原文。原文过长时回到原编辑器。需要同批厨房核心（共享库 API 17）。
+  - 对春联或横批手持 `minecraft:glow_ink_sac` 切换发光金字，手持 `minecraft:ink_sac` 恢复普通黑字；
   - 文本经 `WallText` 按 Unicode 码点截断并过滤换行/非法代理项（存储 UTF-16 上限 `2048`），由 `BannerTextDisplay` 生成虚拟 `TextDisplay` 标签（每组上限 13 个，支持视距裁剪与原地元数据刷新）；
   - 字体引用 `kaleidoscope_chinesefood:couplet_font`（`assets/kaleidoscope_chinesefood/font/couplet_font.json`，指向精简书法 TTF `kaleidoscope_chinesefood:font.ttf`，`size: 13`、`oversample: 8`）。
 
@@ -402,9 +403,9 @@ kaleidoscope_chinesefood:freezer_recipes:
 
 编辑 `configuration/recipe/pickle_jar.yml`，修改 `ferment_time`（单位 tick，`20 tick = 1 秒`）或参照现有格式新增条目；`ingredients` 支持 `#标签|备选物品ID` 写法。保存后执行 `/ce reload all`。
 
-### 3. 自定义春联 / 横批 / 福字文字与替换字体
+### 3. 自定义春联 / 横批文字与替换字体
 
-- **游戏内自定义文字**：放置春联、横批或福字后，直接右键打开编辑框输入文字确认即可；手持荧光墨囊/墨囊右键切换发光金字与黑字。
+- **游戏内自定义文字**：放置春联或横批后，普通右键使用原编辑器，原版羽毛右键快捷编辑。福字为固定图案，不使用文字编辑器。手持荧光墨囊/墨囊右键春联与横批切换发光金字与黑字。
 - **替换自定义字体**：在 `resourcepack/assets/kaleidoscope_chinesefood/font/` 下替换 `font.ttf`（并在 `couplet_font.json` 按需调整 `size`、`shift`、`oversample`），执行 `/ce reload all` 重新打包下发即可。
 
 ### 4. 接入第三方玉米物品以激活玉米串（`corn_ristra`）配方

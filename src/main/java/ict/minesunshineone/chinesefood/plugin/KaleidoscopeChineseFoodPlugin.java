@@ -150,7 +150,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 15;
+        return 17;
     }
 
     @Override

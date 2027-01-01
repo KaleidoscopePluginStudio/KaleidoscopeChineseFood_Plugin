@@ -1,5 +1,6 @@
 package ict.minesunshineone.chinesefood.entity;
 
+import net.kaleidoscope.lib.compat.PacketTransport;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
@@ -281,7 +282,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
                 return;
             }
             state.display.show(player);
-            player.sendPacket(this.nativeCroaker.flagsPacket(state.id, state.flags), false);
+            PacketTransport.send(player, this.nativeCroaker.flagsPacket(state.id, state.flags));
         } else if (retry) {
             viewer.getScheduler().runDelayed(this.plugin, task -> show(state, viewer, false), null, 1);
         }
@@ -390,7 +391,7 @@ public final class CroakerProjection implements Listener, AutoCloseable {
             for (Player viewer : state.observers.values()) {
                 BukkitServerPlayer player = BukkitAdaptor.adapt(viewer);
                 if (player != null) {
-                    player.sendPacket(packet, false);
+                    PacketTransport.send(player, packet);
                 }
             }
         }
