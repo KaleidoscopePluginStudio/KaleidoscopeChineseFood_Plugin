@@ -70,6 +70,9 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         final UUID owner;
         int life;
         int age;
+        int lastBlockX = Integer.MIN_VALUE;
+        int lastBlockY = Integer.MIN_VALUE;
+        int lastBlockZ = Integer.MIN_VALUE;
         volatile ScheduledTask task;
 
         Flight(ItemDisplay display, int life, int age, UUID owner) {
@@ -111,10 +114,6 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
 
     public boolean canLaunch() {
         return enabled() && this.flights.available();
-    }
-
-    public ItemDisplay spawn(Location at, Vector velocity, UUID owner) {
-        return launchDisplay(at, velocity, owner, () -> true);
     }
 
     public boolean launch(Location at, Vector velocity, UUID owner, BooleanSupplier commit) {
@@ -260,21 +259,33 @@ public final class KongmingLanterns implements Listener, AutoCloseable {
         if (flight.age % CLOCK_PERSIST_INTERVAL == 0) {
             persistClock(flight);
         }
-        Location at = flight.display.getLocation();
+        World world = flight.display.getWorld();
+        double y = flight.display.getY();
         if (flight.age > 1) {
-            Location above = at.clone().add(0, 1, 0);
-            if (known(above) && !above.getBlock().getType().isAir()) {
-                clear(flight, above);
-            }
-            if (!flight.display.isValid()) {
-                return;
-            }
-            if (known(at) && at.getBlock().getType() == Material.WATER) {
-                flight.display.remove();
-                return;
+            int bx = (int) Math.floor(flight.display.getX());
+            int by = (int) Math.floor(y);
+            int bz = (int) Math.floor(flight.display.getZ());
+            if (bx != flight.lastBlockX || by != flight.lastBlockY || bz != flight.lastBlockZ) {
+                flight.lastBlockX = bx;
+                flight.lastBlockY = by;
+                flight.lastBlockZ = bz;
+                int cx = bx >> 4;
+                int cz = bz >> 4;
+                if (world.isChunkLoaded(cx, cz) && Bukkit.isOwnedByCurrentRegion(world, cx, cz)) {
+                    if (!world.getBlockAt(bx, by + 1, bz).getType().isAir()) {
+                        clear(flight, new Location(world, bx, by + 1, bz));
+                    }
+                    if (!flight.display.isValid()) {
+                        return;
+                    }
+                    if (world.getBlockAt(bx, by, bz).getType() == Material.WATER) {
+                        flight.display.remove();
+                        return;
+                    }
+                }
             }
         }
-        if (flight.life <= 0 || at.getY() > at.getWorld().getMaxHeight() + 20) {
+        if (flight.life <= 0 || y > world.getMaxHeight() + 20) {
             flight.display.remove();
         }
     }

@@ -1,0 +1,38 @@
+# Whole-container exchanges, in mB. Only unmodified items are accepted.
+kaleidoscope_chinesefood:fluid_containers:
+  kaleidoscope_chinesefood:dianhong_tea:
+    fluid: kaleidoscope_chinesefood:dianhong_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "云南滇红"
+    rgb: 10930027
+  kaleidoscope_chinesefood:douzhi:
+    fluid: kaleidoscope_chinesefood:douzhi
+    empty: minecraft:bowl
+    amount: 250
+    label: "豆汁儿"
+    rgb: 13487265
+  kaleidoscope_chinesefood:hk_milk_tea:
+    fluid: kaleidoscope_chinesefood:hk_milk_tea
+    empty: kaleidoscopecookery:empty_cup
+    amount: 250
+    label: "港式丝袜奶茶"
+    rgb: 10930027
+  kaleidoscope_chinesefood:seaweed_egg_drop_soup:
+    fluid: kaleidoscope_chinesefood:seaweed_egg_drop_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "紫菜蛋花汤"
+    rgb: 14068585
+  kaleidoscope_chinesefood:tomato_egg_drop_soup:
+    fluid: kaleidoscope_chinesefood:tomato_egg_drop_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "番茄鸡蛋汤"
+    rgb: 14068585
+  kaleidoscope_chinesefood:yellow_croaker_tofu_soup:
+    fluid: kaleidoscope_chinesefood:yellow_croaker_tofu_soup
+    empty: minecraft:bowl
+    amount: 250
+    label: "黄鱼炖豆腐"
+    rgb: 14068585

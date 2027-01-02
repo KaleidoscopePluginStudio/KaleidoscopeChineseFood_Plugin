@@ -62,6 +62,11 @@ public final class CroakerProjection implements Listener, AutoCloseable {
         volatile boolean removed;
         volatile boolean ready;
         int lastFrame = Integer.MIN_VALUE;
+        int lastLightX = Integer.MIN_VALUE;
+        int lastLightY = Integer.MIN_VALUE;
+        int lastLightZ = Integer.MIN_VALUE;
+        int lastSkyLight;
+        int lastBlockLight;
 
         State(Cod fish) {
             this.fish = fish;
@@ -107,9 +112,18 @@ public final class CroakerProjection implements Listener, AutoCloseable {
                 this.anchor = new BlockPos(at.getBlockX(), at.getBlockY(), at.getBlockZ());
                 this.display.relocate(this.anchor);
             }
+            int bx = at.getBlockX();
             int eyeY = (int) Math.floor(at.getY() + this.fish.getEyeHeight());
-            Block light = at.getWorld().getBlockAt(at.getBlockX(), eyeY, at.getBlockZ());
-            int brightness = (light.getLightFromSky() << 20) | (((this.flags & 1) != 0 ? 15 : light.getLightFromBlocks()) << 4);
+            int bz = at.getBlockZ();
+            if (bx != this.lastLightX || eyeY != this.lastLightY || bz != this.lastLightZ) {
+                Block light = at.getWorld().getBlockAt(bx, eyeY, bz);
+                this.lastSkyLight = light.getLightFromSky();
+                this.lastBlockLight = light.getLightFromBlocks();
+                this.lastLightX = bx;
+                this.lastLightY = eyeY;
+                this.lastLightZ = bz;
+            }
+            int brightness = (this.lastSkyLight << 20) | (((this.flags & 1) != 0 ? 15 : this.lastBlockLight) << 4);
             CroakerPose.Frame pose = CroakerPose.at(
                     CroakerProjection.this.nativeCroaker.yaw(this.raw),
                     age,

@@ -286,28 +286,21 @@ public final class StrawBedSleep implements Listener, AutoCloseable {
         forget(event.getPlayer().getUniqueId());
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void protect(BlockBreakEvent event) {
-        Location at = event.getBlock().getLocation();
-        ImmutableBlockState state = StrawBedStructure.state(at);
+    boolean canBreak(Player player, Location at, ImmutableBlockState state) {
         if (!StrawBedStructure.bed(state)) {
-            return;
+            return true;
         }
         Location other = StrawBedStructure.other(at, state);
-        if (!StrawBedStructure.known(other)
-                || (StrawBedStructure.pair(state, StrawBedStructure.state(other))
-                && !BukkitCraftEngine.instance().antiGriefProvider().test(event.getPlayer(), Flag.BREAK, other))) {
-            event.setCancelled(true);
-        }
+        return StrawBedStructure.known(other)
+                && (!StrawBedStructure.pair(state, StrawBedStructure.state(other))
+                || BukkitCraftEngine.instance().antiGriefProvider().test(player, Flag.BREAK, other));
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void breakPolicy(BlockBreakEvent event) {
-        Location at = event.getBlock().getLocation();
-        ImmutableBlockState state = StrawBedStructure.state(at);
+    void recordBreakPolicy(BlockBreakEvent event, ImmutableBlockState state) {
         if (!StrawBedStructure.bed(state)) {
             return;
         }
+        Location at = event.getBlock().getLocation();
         BreakPolicy policy = new BreakPolicy(
                 event.getPlayer().getUniqueId(),
                 event.isDropItems() && event.getPlayer().getGameMode() != GameMode.CREATIVE);

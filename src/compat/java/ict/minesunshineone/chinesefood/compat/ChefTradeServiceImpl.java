@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import net.kaleidoscope.lib.compat.EntityClassResolver;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
-import net.momirealms.craftengine.bukkit.util.ItemStackUtils;
 import net.momirealms.craftengine.core.item.Item;
 import org.bukkit.entity.Villager;
 
@@ -48,7 +47,17 @@ final class ChefTradeServiceImpl implements CompatBridge.ChefTradeService {
 
     @Override
     public int costCount(Object offer) {
-        return ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(((MerchantOffer) offer).getCostA())).count();
+        return ((MerchantOffer) offer).getCostA().getCount();
+    }
+
+    @Override
+    public Object stackItemType(Object rawStack) {
+        return ((ItemStack) rawStack).getItem();
+    }
+
+    @Override
+    public Object offerResultItemType(Object offer) {
+        return ((MerchantOffer) offer).getResult().getItem();
     }
 
     @Override

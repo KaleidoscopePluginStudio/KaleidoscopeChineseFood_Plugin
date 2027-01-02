@@ -39,9 +39,11 @@ public final class MooncakeMold implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void use(PlayerInteractEvent event) {
+        ItemStack item = event.getItem();
         if (event.getHand() == null
+                || item == null || item.isEmpty() || !item.hasItemMeta()
                 || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)
-                || !Items.id(event.getItem()).equals(MOLD)) {
+                || !Items.id(item).equals(MOLD)) {
             return;
         }
         if (!ready(event.getPlayer(), event.getHand())) {

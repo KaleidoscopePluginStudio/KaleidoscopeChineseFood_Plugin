@@ -1,14 +1,12 @@
 package ict.minesunshineone.chinesefood.block;
 
 import ict.minesunshineone.chinesefood.compat.CompatBridge;
-import java.util.stream.IntStream;
 import net.momirealms.craftengine.bukkit.api.BukkitAdaptor;
 import net.momirealms.craftengine.bukkit.util.LocationUtils;
 import net.momirealms.craftengine.bukkit.world.BukkitWorld;
 import net.momirealms.craftengine.core.world.BlockPos;
 import net.momirealms.craftengine.core.world.CEWorld;
 import net.momirealms.craftengine.proxy.minecraft.core.DirectionProxy;
-import net.momirealms.craftengine.proxy.minecraft.world.ContainerProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.WorldlyContainerProxy;
 import net.momirealms.craftengine.proxy.minecraft.world.level.BlockGetterProxy;
 import org.bukkit.Bukkit;
@@ -110,10 +108,10 @@ public final class BowlContainers {
                 && Bukkit.isOwnedByCurrentRegion(location);
     }
 
-    public int[] slots(Object source) {
+    /** Null means an ordinary inventory: iterate its numeric range without allocating a slot array. */
+    public int[] sidedSlots(Object source) {
         return WorldlyContainerProxy.CLASS.isInstance(source)
-                ? WorldlyContainerProxy.INSTANCE.getSlotsForFace(source, DirectionProxy.UP)
-                : IntStream.range(0, ContainerProxy.INSTANCE.getContainerSize(source)).toArray();
+                ? WorldlyContainerProxy.INSTANCE.getSlotsForFace(source, DirectionProxy.UP) : null;
     }
 
     public Inventory inventory(Object source) {

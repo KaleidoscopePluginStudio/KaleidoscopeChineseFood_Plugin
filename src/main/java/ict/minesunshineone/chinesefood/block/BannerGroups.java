@@ -53,7 +53,12 @@ public final class BannerGroups {
         return null;
     }
     public static boolean supports(Location at,Direction facing){var wall=offset(at,facing.opposite(),1);return known(wall)&&wall.getBlock().getBlockData().isFaceSturdy(DirectionUtils.toBlockFace(facing),BlockSupport.FULL);}
-    public static boolean allowed(Player actor,BannerController owner){if(!owner.valid()||!owner.pos().equals(owner.owner())||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR||actor.getWorld()!=owner.location().getWorld()||actor.getLocation().distanceSquared(owner.location().add(.5,.5,.5))>64)return false;var list=members(owner);if(list.isEmpty())return false;for(var member:list)if(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,member.location()))return false;return true;}
+    public static boolean allowed(Player actor,BannerController owner){return allowedMembers(actor,owner,members(owner));}
+    static boolean allowedMembers(Player actor,BannerController owner,List<? extends BannerController> list){
+        if(!owner.valid()||!owner.pos().equals(owner.owner())||!Bukkit.isOwnedByCurrentRegion(actor)||!actor.isValid()||actor.isDead()||actor.getGameMode()==GameMode.SPECTATOR||actor.getWorld()!=owner.location().getWorld()||actor.getLocation().distanceSquared(owner.location().add(.5,.5,.5))>64||list.isEmpty())return false;
+        for(var member:list)if(!BukkitCraftEngine.instance().antiGriefProvider().test(actor,Flag.INTERACT,member.location()))return false;
+        return true;
+    }
     private static List<BannerController> adjacent(Location at,Direction facing,Direction side){var next=offset(at,side,1);if(!known(next))return null;var member=controller(next);if(member==null||member.facing()!=facing||member.width()==3)return List.of();var result=members(member);return result.isEmpty()?null:result;}
     private record Join(List<BannerController> left, List<BannerController> right) { }
 

@@ -1,10 +1,6 @@
 package ict.minesunshineone.chinesefood.compat;
 
 import ict.minesunshineone.chinesefood.entity.YellowCroakers;
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -34,14 +30,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** Reuses native pick transactions and the original bounded flock query across MC 1.21.1-26.3. */
 final class CroakerGameplayCompat implements AutoCloseable {
     static final String KEY_GAMEPLAY = "chinesefood:croaker_gameplay";
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface TargetClass { }
 
     private static final Class<?> COD_CLASS = EntityClassResolver.cod();
     private static final MethodHandle OWNED;
@@ -154,18 +142,14 @@ final class CroakerGameplayCompat implements AutoCloseable {
                     false,
                     agentBuilder -> agentBuilder.with(new ByteBuddy().ignore(none())),
                     (builder, type, loader, module, domain) -> type.getName().endsWith("Mob")
-                            ? builder.visit(Advice.withCustomMapping()
-                                    .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                    .to(Pick.class).on(named("getPickResult").and(takesArguments(0))))
-                            : builder.visit(Advice.withCustomMapping()
-                                            .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                            .to(Scope.class).on(named("canUse").and(takesArguments(0))))
-                                    .visit(Advice.withCustomMapping()
-                                            .bind(HookSlot.class, boundSlot)
-                                            .to(Candidate.class).on(namedOneOf(lambdaNames).and(takesArguments(1))))
-                                    .visit(Advice.withCustomMapping()
-                                            .bind(HookSlot.class, boundSlot).bind(TargetClass.class, COD_CLASS)
-                                            .to(Continue.class).on(named("canContinueToUse").and(takesArguments(0)))));
+                            ? builder.visit(NativeHookInstaller.adviceForSlot(Pick.class, boundSlot, COD_CLASS)
+                                    .on(named("getPickResult").and(takesArguments(0))))
+                            : builder.visit(NativeHookInstaller.adviceForSlot(Scope.class, boundSlot, COD_CLASS)
+                                            .on(named("canUse").and(takesArguments(0))))
+                                    .visit(NativeHookInstaller.adviceForSlot(Candidate.class, boundSlot)
+                                            .on(namedOneOf(lambdaNames).and(takesArguments(1))))
+                                    .visit(NativeHookInstaller.adviceForSlot(Continue.class, boundSlot, COD_CLASS)
+                                            .on(named("canContinueToUse").and(takesArguments(0)))));
         } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
             throw error;
@@ -277,8 +261,8 @@ final class CroakerGameplayCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object actor,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
-                                @HookSlot int slot,
-                                @TargetClass Class<?> codClass) {
+                                @NativeHookInstaller.HookSlot int slot,
+                                @NativeHookInstaller.TargetClass Class<?> codClass) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
                     || actor == null
                     || actor.getClass() != codClass) {
@@ -298,8 +282,8 @@ final class CroakerGameplayCompat implements AutoCloseable {
         @Advice.OnMethodEnter
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static AutoCloseable enter(@Advice.FieldValue("mob") Object actor,
-                                          @HookSlot int slot,
-                                          @TargetClass Class<?> codClass) {
+                                          @NativeHookInstaller.HookSlot int slot,
+                                          @NativeHookInstaller.TargetClass Class<?> codClass) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
                     || actor == null
                     || actor.getClass() != codClass) {
@@ -324,7 +308,7 @@ final class CroakerGameplayCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.Argument(0) Object candidate,
                                 @Advice.Return(readOnly = false) boolean result,
-                                @HookSlot int slot) {
+                                @NativeHookInstaller.HookSlot int slot) {
             if (!result || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -340,8 +324,8 @@ final class CroakerGameplayCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.FieldValue("mob") Object actor,
                                 @Advice.Return(readOnly = false) boolean result,
-                                @HookSlot int slot,
-                                @TargetClass Class<?> codClass) {
+                                @NativeHookInstaller.HookSlot int slot,
+                                @NativeHookInstaller.TargetClass Class<?> codClass) {
             if (!result || (NativeHookRegistry.activeMask & (1L << slot)) == 0L
                     || actor == null
                     || actor.getClass() != codClass) {

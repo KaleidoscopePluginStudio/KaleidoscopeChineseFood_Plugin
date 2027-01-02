@@ -2,8 +2,8 @@ package ict.minesunshineone.chinesefood.block.entity;
 
 import ict.minesunshineone.chinesefood.block.BannerGroups;
 import ict.minesunshineone.chinesefood.block.entity.render.BannerTextDisplay;
-import ict.minesunshineone.chinesefood.compat.CompatBridge;
 import net.kyori.adventure.text.Component;
+import net.kaleidoscope.lib.ui.input.MenuInput;
 import net.kaleidoscope.lib.ui.input.SignTextPrompt;
 import net.kaleidoscope.lib.scheduler.SafeScheduler;
 import net.kyori.adventure.text.format.TextColor;
@@ -61,8 +61,16 @@ public class BannerController extends BlockEntityController {
                 if (expected == revision && allowed(actor)) submit(actor, joined);
             });
         })) return;
-        CompatBridge.get().blocks().openBannerEditor(plugin, actor, target, editorTitle(), text, limit,
-                () -> expected == revision && allowed(actor), value -> submit(actor, value));
+        MenuInput.requestText(
+                actor,
+                editorTitle(),
+                "最多 " + limit + " 个字符",
+                WallText.limit(text, limit),
+                limit * 2,
+                value -> SafeScheduler.runRegion(plugin, target, () -> {
+                    if (expected == revision && allowed(actor)) submit(actor, value);
+                }),
+                () -> { });
     }
     protected boolean allowed(Player actor){return BannerGroups.allowed(actor,this);}
     protected int maxChars(){return width*4;}

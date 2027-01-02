@@ -2,6 +2,8 @@ package ict.minesunshineone.chinesefood.block.entity;
 
 import net.kaleidoscope.lib.block.ItemDisplaySlots;
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.compat.ItemCompat;
+import net.momirealms.craftengine.proxy.minecraft.world.item.ItemStackProxy;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
@@ -59,7 +61,12 @@ public final class BowlStackController extends BlockEntityController implements 
     public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
     private boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
     private ItemStack stack() { return (ItemStack) bowls.platformItem(); }
-    private static boolean bowl(ItemStack item) { return !item.isEmpty() && Items.id(item).equals("minecraft:bowl"); }
+    private static final class VanillaBowl {
+        static final Object TYPE = ItemStackProxy.INSTANCE.getItem(ItemCompat.asNMSCopy(new ItemStack(Material.BOWL)));
+    }
+    private static boolean bowl(ItemStack item) {
+        return item.getType() == Material.BOWL && !item.isEmpty() && Items.id(item).equals("minecraft:bowl");
+    }
     private boolean accepts(ItemStack item) {
         return bowl(item) && bowls.count() < Math.min(CAPACITY, item.getMaxStackSize()) && (bowls.isEmpty() || stack().isSimilar(item));
     }
@@ -150,9 +157,15 @@ public final class BowlStackController extends BlockEntityController implements 
         var access = plugin.bowlContainers(); Object from = source.container();
         pulling = true;
         try {
-            for (int slot : access.slots(from)) {
-                if (slot < 0 || slot >= ContainerProxy.INSTANCE.getContainerSize(from)) continue;
+            int[] sided = access.sidedSlots(from);
+            int size = ContainerProxy.INSTANCE.getContainerSize(from);
+            int limit = sided == null ? size : sided.length;
+            for (int i = 0; i < limit; i++) {
+                int slot = sided == null ? i : sided[i];
+                if (slot < 0 || slot >= size) continue;
                 Object raw = ContainerProxy.INSTANCE.getItem(from, slot);
+                // A vanilla carrier is only a prefilter; still check custom IDs and components below.
+                if (raw == null || ItemStackProxy.INSTANCE.getItem(raw) != VanillaBowl.TYPE) continue;
                 ItemStack mirror = ItemStackUtils.asCraftMirror(raw);
                 if (!accepts(mirror) || !access.canTake(container, from, raw, slot)) continue;
                 ItemStack original = mirror.clone();

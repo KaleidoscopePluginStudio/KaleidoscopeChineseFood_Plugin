@@ -40,18 +40,25 @@ final class ChefPoiIndex {
         LevelChunkSection[] sections = level.getChunk(x, z).getSections();
         Predicate<BlockState> wanted = stoves::contains;
         int repaired = 0;
+        int minY = world.getMinHeight();
         for (int i = 0; i < sections.length; i++) {
             LevelChunkSection section = sections[i];
-            if (!section.maybeHas(wanted)) {
+            if (section.hasOnlyAir() || !section.maybeHas(wanted)) {
                 continue;
             }
+            // Nearby cells commonly share the exact same immutable state. Memoize runs, not positions.
+            BlockState previous = null;
+            boolean isStove = false;
             for (int dy = 0; dy < 16; dy++) {
                 for (int dz = 0; dz < 16; dz++) {
                     for (int dx = 0; dx < 16; dx++) {
-                        if (!stoves.contains(section.getBlockState(dx, dy, dz))) {
-                            continue;
+                        BlockState state = section.getBlockState(dx, dy, dz);
+                        if (state != previous) {
+                            previous = state;
+                            isStove = !state.isAir() && stoves.contains(state);
                         }
-                        BlockPos pos = new BlockPos((x << 4) + dx, world.getMinHeight() + (i << 4) + dy, (z << 4) + dz);
+                        if (!isStove) continue;
+                        BlockPos pos = new BlockPos((x << 4) + dx, minY + (i << 4) + dy, (z << 4) + dz);
                         if (poi.getType(pos).isEmpty()) {
                             try {
                                 POI_ADD.invokeExact(poi, pos, (Holder<?>) ChefRegistryCompat.stoveHolder());

@@ -24,7 +24,6 @@ import net.kaleidoscope.lib.compat.RegistryCompat;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -133,7 +132,7 @@ final class ChefTradeLegacy {
                     }
                 }
                 boolean keyIsResourceKey = detectResourceKeyMap(tradesMap);
-                Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+                Registry professions = ChefRegistryCompat.villagerProfessionsRegistry();
                 Object chefKey = resolveProfessionMapKey(professions, ChefRegistryCompat.CHEF_ID, keyIsResourceKey);
                 if (chefKey != null) {
                     ensureWrapperLocked(tradesMap, chefKey);
@@ -204,7 +203,7 @@ final class ChefTradeLegacy {
                 activeGeneration = generation;
 
                 boolean keyIsResourceKey = detectResourceKeyMap(tradesMap);
-                Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+                Registry professions = ChefRegistryCompat.villagerProfessionsRegistry();
                 Map<Object, Map<Integer, List<Object>>> grouped = new LinkedHashMap<>();
                 for (CompatBridge.ChefTradeSpec spec : entries) {
                     Object profKey = resolveProfessionMapKey(professions, spec.profession(), keyIsResourceKey);

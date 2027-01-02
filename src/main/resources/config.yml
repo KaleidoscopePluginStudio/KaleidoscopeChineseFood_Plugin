@@ -22,6 +22,8 @@ features:
   furniture-sleeping: true
   # 允许自然生成厨师和村民新就职厨师，不删除已有职业及交易。
   chef-natural-spawn: true
+  # 裹糖金苹果串吸引友好生物。设为 false 可完全停用该 AI 和持有者追踪，修改后重启。
+  candied-skewer-tempt: true
 
 # 全服同时在飞的已加载孔明灯上限；0 表示不限。时长只影响新放飞的灯。
 lantern:

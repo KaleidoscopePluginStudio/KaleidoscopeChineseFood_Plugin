@@ -41,7 +41,6 @@ public final class MidAutumnGift implements Listener,AutoCloseable {
 
     public MidAutumnGift(AddonPlugin plugin) { this(plugin, Clock.systemDefaultZone()); }
     MidAutumnGift(AddonPlugin plugin, Clock clock) { this.plugin = plugin; this.clock = clock; }
-    public static boolean isFestival(LocalDate today) { return FestivalSettings.DEFAULT.gift().active(today); }
     public void reload(FestivalSettings.Gift next) { this.settings = next; }
 
     @EventHandler public void joined(PlayerJoinEvent event) { queue(event.getPlayer()); }

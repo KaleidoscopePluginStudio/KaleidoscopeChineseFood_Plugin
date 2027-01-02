@@ -1,9 +1,5 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -18,10 +14,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 
 final class ChefWorkplaceHooks implements AutoCloseable {
     static final String KEY_WORKPLACE = "chinesefood:chef_workplace";
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
 
     private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
@@ -63,13 +55,13 @@ final class ChefWorkplaceHooks implements AutoCloseable {
                     namedOneOf(targets.toArray(String[]::new)),
                     targets.size(),
                     (builder, type, loader, module, domain) -> type.getName().endsWith(".PoiTypes")
-                            ? builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(ForState.class)
+                            ? builder.visit(NativeHookInstaller.adviceForSlot(ForState.class, boundSlot)
                                             .on(named("forState").and(takesArguments(1))))
-                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Has.class)
+                                    .visit(NativeHookInstaller.adviceForSlot(Has.class, boundSlot)
                                             .on(named("hasPoi").and(takesArguments(1))))
-                            : builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Matches.class)
+                            : builder.visit(NativeHookInstaller.adviceForSlot(Matches.class, boundSlot)
                                             .on(named("is").and(takesArguments(1))))
-                                    .visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(States.class)
+                                    .visit(NativeHookInstaller.adviceForSlot(States.class, boundSlot)
                                             .on(named("matchingStates").and(takesArguments(0)))));
         } catch (Throwable error) {
             NativeHookInstaller.unbindSlot(this.serverLoader, this.slot, this.bundle);
@@ -99,7 +91,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
     public static final class ForState {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object enter(@Advice.Argument(0) Object state, @HookSlot int slot) {
+        public static Object enter(@Advice.Argument(0) Object state, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
@@ -119,7 +111,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
     public static final class Has {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.Argument(0) Object state, @HookSlot int slot) {
+        public static Boolean enter(@Advice.Argument(0) Object state, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
@@ -138,7 +130,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
     public static final class Matches {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Boolean enter(@Advice.This Object type, @Advice.Argument(0) Object state, @HookSlot int slot) {
+        public static Boolean enter(@Advice.This Object type, @Advice.Argument(0) Object state, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
@@ -159,7 +151,7 @@ final class ChefWorkplaceHooks implements AutoCloseable {
     public static final class States {
         @Advice.OnMethodEnter(skipOn = Advice.OnNonDefaultValue.class)
         @SuppressWarnings({"rawtypes", "unchecked"})
-        public static Object enter(@Advice.This Object type, @HookSlot int slot) {
+        public static Object enter(@Advice.This Object type, @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }

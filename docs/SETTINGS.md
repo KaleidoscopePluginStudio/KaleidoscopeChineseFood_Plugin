@@ -22,6 +22,7 @@
 | `features.furniture-seating` | `true` | 布尔 | 竹凳入座，不影响已有乘客离开。 |
 | `features.furniture-sleeping` | `true` | 布尔 | 允许使用草床睡眠，不取消进行中的睡眠。 |
 | `features.chef-natural-spawn` | `true` | 布尔 | 允许自然生成厨师和村民新就职厨师，不删除已有职业及交易。 |
+| `features.candied-skewer-tempt` | `true` | 布尔 | 手持裹糖金苹果串吸引附近友好生物。关闭后不注册该 AI、持有者监听及位置任务，不影响制作或食用。修改后完整重启，旧配置缺项仍启用。 |
 
 ### `lantern`
 

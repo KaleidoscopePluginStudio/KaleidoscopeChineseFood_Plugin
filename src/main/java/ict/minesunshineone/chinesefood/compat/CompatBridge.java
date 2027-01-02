@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.kaleidoscope.lib.compat.CompatLoader;
 import net.kyori.adventure.text.Component;
 import net.momirealms.craftengine.core.block.ImmutableBlockState;
 import net.momirealms.craftengine.core.item.Item;
@@ -44,12 +45,8 @@ public interface CompatBridge {
             }
             synchronized (Holder.class) {
                 if (instance == null) {
-                    try {
-                        Class<?> impl = Class.forName("ict.minesunshineone.chinesefood.compat.CompatServices");
-                        instance = (CompatBridge) impl.getMethod("instance").invoke(null);
-                    } catch (ReflectiveOperationException error) {
-                        throw new IllegalStateException("Cannot initialize chinesefood compat bridge", error);
-                    }
+                    instance = CompatLoader.create(
+                            "ict.minesunshineone.chinesefood.compat.CompatServices", CompatBridge.class);
                 }
                 return instance;
             }
@@ -134,6 +131,10 @@ public interface CompatBridge {
         Object holderSet(List<Object> holders);
 
         int costCount(Object offer);
+
+        Object stackItemType(Object rawStack);
+
+        Object offerResultItemType(Object offer);
 
         boolean profile(Object offer, Object expectedCost, Object expectedResult, int maxUses, int xp, float multiplier);
 
@@ -289,17 +290,5 @@ public interface CompatBridge {
                 BlockFace face,
                 Location before,
                 ImmutableBlockState ce);
-
-        void openBannerEditor(
-                JavaPlugin plugin,
-                Player actor,
-                Location target,
-                String title,
-                String currentText,
-                int limit,
-                Supplier<Boolean> stillValid,
-                Consumer<String> onSubmit);
-
-        void close(JavaPlugin plugin);
     }
 }

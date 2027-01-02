@@ -1,6 +1,8 @@
 package ict.minesunshineone.chinesefood.block.entity;
 
 import net.kaleidoscope.lib.item.Items;
+import net.kaleidoscope.lib.recipe.CraftingPolicy;
+import ict.minesunshineone.chinesefood.recipe.FreezerRecipes;
 import ict.minesunshineone.chinesefood.plugin.ChineseFoodIds;
 import ict.minesunshineone.chinesefood.plugin.KaleidoscopeChineseFoodPlugin;
 import ict.minesunshineone.chinesefood.recipe.FreezerProgress;
@@ -57,8 +59,16 @@ public final class FreezerController extends BlockEntityController implements In
     private int dirtyTick;
     private long activeSlotsMask;
     private long recipeRevision = -1L;
+    // Allocated only for an appliance with processable items. Native inventory writes and
+    // setChanged refresh the affected matches; recipe/policy revisions invalidate the whole view.
+    private FreezerRecipes.Recipe[] matches;
+    private Object policyRevision;
+    private long inventoryRevision;
     private boolean removed, unloaded, suppressDrops, bodyDrops = true;
     private long dropPolicyRevision;
+    private long cachedHudRevision = -1L;
+    private long progressRevision, cachedProgressRevision = -1L;
+    private HudSummary cachedHudSummary;
     public FreezerController(BlockEntity entity, KaleidoscopeChineseFoodPlugin plugin) {
         super(entity); this.plugin = plugin; top = FreezerStructure.top(entity.blockState);
         progress = new FreezerProgress(top); stacks = new Item[progress.size()]; Arrays.setAll(stacks, ignored -> Item.empty());
@@ -68,18 +78,28 @@ public final class FreezerController extends BlockEntityController implements In
         inventory = CraftInventoryProxy.INSTANCE.newInstance(container);
     }
     private org.bukkit.World world() { return (org.bukkit.World) blockEntity.world.world().platformWorld(); }
-    public Location location() { return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z()); }
+    public Location location() {
+        return new Location(world(), blockEntity.pos.x(), blockEntity.pos.y(), blockEntity.pos.z());
+    }
     public boolean owned() { return plugin.isEnabled() && !removed && !unloaded && blockEntity.world != null && Bukkit.isOwnedByCurrentRegion(world(), blockEntity.pos.x() >> 4, blockEntity.pos.z() >> 4); }
     public boolean accessible(Player player) {
         if (!owned() || !Bukkit.isOwnedByCurrentRegion(player) || !blockEntity.isValid() || player.getWorld() != world()) return false;
         return reachable(player.getLocation());
     }
-    public boolean reachable(Location target) { return blockEntity.world != null && target.getWorld() == world() && target.distanceSquared(location().add(.5, .5, .5)) <= 64; }
+    public boolean reachable(Location target) {
+        if (blockEntity.world == null || target.getWorld() != world()) return false;
+        double dx = target.getX() - (blockEntity.pos.x() + 0.5);
+        double dy = target.getY() - (blockEntity.pos.y() + 0.5);
+        double dz = target.getZ() - (blockEntity.pos.z() + 0.5);
+        return dx * dx + dy * dy + dz * dz <= 64.0;
+    }
     @Override public Inventory getInventory() { return inventory; }
     public Object container() { return owned() ? container : null; }
     public boolean top() { return top; }
 
-    public record HudItem(ItemStack stack, int totalCount) { }
+    public record HudItem(ItemStack stack, int totalCount) {
+        @Override public ItemStack stack() { return stack.clone(); }
+    }
     public record HudSummary(boolean top, int totalSlots, int usedSlots, int activeSlots,
                              float bestProgress, int minRemainingTicks, List<HudItem> items) { }
 
@@ -87,61 +107,45 @@ public final class FreezerController extends BlockEntityController implements In
         if (!owned()) {
             return null;
         }
+        HudSummary previous = cachedHudSummary;
+        boolean sameInventory = previous != null && cachedHudRevision == inventoryRevision;
+        if (sameInventory && cachedProgressRevision == progressRevision) return previous;
         int usedSlots = 0;
-        int activeSlots = 0;
-        float bestProgress = 0.0f;
-        int minRemainingTicks = Integer.MAX_VALUE;
-        List<ItemStack> sampleStacks = new ArrayList<>(8);
-        List<Integer> sampleCounts = new ArrayList<>(8);
-        for (int slot = 0; slot < this.stacks.length; slot++) {
-            Item item = this.stacks[slot];
-            if (item.isEmpty()) {
-                continue;
+        List<HudItem> items;
+        if (sameInventory) {
+            usedSlots = previous.usedSlots();
+            items = previous.items();
+        } else {
+            List<HudItem> samples = new ArrayList<>(8);
+            for (Item item : stacks) {
+                if (item.isEmpty()) continue;
+                usedSlots++;
+                ItemStack stack = (ItemStack) item.platformItem();
+                if (stack == null || stack.isEmpty()) continue;
+                int i = 0;
+                while (i < samples.size() && !samples.get(i).stack.isSimilar(stack)) i++;
+                if (i < samples.size()) {
+                    HudItem prior = samples.get(i);
+                    samples.set(i, new HudItem(prior.stack, prior.totalCount + stack.getAmount()));
+                } else if (i < 8) samples.add(new HudItem(stack.asOne(), stack.getAmount()));
             }
-            usedSlots++;
-            int slotTotal = this.progress.total(slot);
-            if (slotTotal > 0) {
-                activeSlots++;
-                int slotProg = Math.min(slotTotal, Math.max(0, this.progress.progress(slot)));
-                float ratio = (float) slotProg / (float) slotTotal;
-                if (ratio > bestProgress) {
-                    bestProgress = ratio;
-                }
-                int remaining = Math.max(0, slotTotal - slotProg);
-                if (remaining < minRemainingTicks) {
-                    minRemainingTicks = remaining;
-                }
-            }
-            ItemStack bukkit = (ItemStack) item.platformItem();
-            if (bukkit == null || bukkit.isEmpty()) {
-                continue;
-            }
-            boolean merged = false;
-            for (int i = 0; i < sampleStacks.size(); i++) {
-                if (sampleStacks.get(i).isSimilar(bukkit)) {
-                    sampleCounts.set(i, sampleCounts.get(i) + bukkit.getAmount());
-                    merged = true;
-                    break;
-                }
-            }
-            if (!merged && sampleStacks.size() < 8) {
-                sampleStacks.add(bukkit.asOne());
-                sampleCounts.add(bukkit.getAmount());
-            }
+            items = List.copyOf(samples);
         }
-        List<HudItem> items = new ArrayList<>(sampleStacks.size());
-        for (int i = 0; i < sampleStacks.size(); i++) {
-            items.add(new HudItem(sampleStacks.get(i), sampleCounts.get(i)));
+        int active = 0, remaining = Integer.MAX_VALUE;
+        float best = 0;
+        for (long mask = activeSlotsMask; mask != 0; mask &= mask - 1) {
+            int slot = Long.numberOfTrailingZeros(mask);
+            int total = progress.total(slot);
+            if (total <= 0 || stacks[slot].isEmpty()) continue;
+            int done = Math.min(total, Math.max(0, progress.progress(slot)));
+            active++;
+            remaining = Math.min(remaining, total - done);
+            best = Math.max(best, (float) done / total);
         }
-        return new HudSummary(
-                this.top,
-                this.stacks.length,
-                usedSlots,
-                activeSlots,
-                bestProgress,
-                activeSlots > 0 ? minRemainingTicks : 0,
-                items
-        );
+        cachedHudRevision = inventoryRevision;
+        cachedProgressRevision = progressRevision;
+        return cachedHudSummary = new HudSummary(top, stacks.length, usedSlots, active, best,
+                active == 0 ? 0 : remaining, items);
     }
     public boolean open(Player player) {
         if (!accessible(player)) return false;
@@ -149,37 +153,38 @@ public final class FreezerController extends BlockEntityController implements In
         if (view != null) { view.setTitle(top ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室"); refreshViews(); }
         return view != null;
     }
-    private void dirty() { if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos); }
+    private void dirty() {
+        this.inventoryRevision++;
+        if (blockEntity.world != null) blockEntity.world.blockEntityChanged(blockEntity.pos);
+    }
+    private boolean resolveSlot(int slot) {
+        Item stack = stacks[slot];
+        var recipe = stack.isEmpty() ? null : plugin.freezers().match(top, stack.id());
+        if (recipe != null && matches == null) matches = new FreezerRecipes.Recipe[stacks.length];
+        if (matches != null) matches[slot] = recipe;
+        return recipe != null || progress.progress(slot) != 0 || progress.total(slot) != 0;
+    }
     private void recomputeSlot(int slot) {
-        Item stack = this.stacks[slot];
-        boolean active = (!stack.isEmpty() && this.plugin.freezers().match(this.top, stack.id()) != null)
-                || this.progress.progress(slot) != 0
-                || this.progress.total(slot) != 0;
-        if (active) {
-            this.activeSlotsMask |= (1L << slot);
-            this.ticker.wakeUp();
-        } else {
-            this.activeSlotsMask &= ~(1L << slot);
-        }
+        if (resolveSlot(slot)) {
+            activeSlotsMask |= 1L << slot;
+            ticker.wakeUp();
+        } else activeSlotsMask &= ~(1L << slot);
     }
     private void recomputeAllSlots() {
-        long revision = this.plugin.freezers().revision();
-        long mask = 0L;
-        for (int slot = 0; slot < this.stacks.length; slot++) {
-            Item stack = this.stacks[slot];
-            if ((!stack.isEmpty() && this.plugin.freezers().match(this.top, stack.id()) != null)
-                    || this.progress.progress(slot) != 0
-                    || this.progress.total(slot) != 0) {
-                mask |= (1L << slot);
-            }
+        long revision = plugin.freezers().revision();
+        Object policy = CraftingPolicy.revision();
+        long mask = 0;
+        for (int slot = 0; slot < stacks.length; slot++) {
+            if (resolveSlot(slot)) mask |= 1L << slot;
         }
-        this.activeSlotsMask = mask;
-        this.recipeRevision = revision;
-        if (mask != 0L) {
-            this.ticker.wakeUp();
-        }
+        activeSlotsMask = mask;
+        recipeRevision = revision;
+        policyRevision = policy;
+        cachedHudSummary = null;
+        if (mask != 0L) ticker.wakeUp();
+        else matches = null;
     }
-    public void wakeUp() { this.ticker.wakeUp(); }
+    public void wakeUp() { recipeRevision = -1; ticker.wakeUp(); }
     private void door(boolean value) {
         if (!owned()) return;
         var state = blockEntity.blockState;
@@ -225,12 +230,13 @@ public final class FreezerController extends BlockEntityController implements In
     }
     public void tick() {
         long currentRevision = this.plugin.freezers().revision();
-        if (this.activeSlotsMask == 0L && this.recipeRevision == currentRevision) {
+        boolean stale = recipeRevision != currentRevision || policyRevision != CraftingPolicy.revision();
+        if (activeSlotsMask == 0L && !stale) {
             this.ticker.sleep();
             return;
         }
         if (!owned()) return;
-        if (this.recipeRevision != currentRevision) {
+        if (stale) {
             recomputeAllSlots();
             if (this.activeSlotsMask == 0L) {
                 this.ticker.sleep();
@@ -244,7 +250,7 @@ public final class FreezerController extends BlockEntityController implements In
             int slot = Long.numberOfTrailingZeros(mask);
             mask &= mask - 1L;
             Item stack = this.stacks[slot];
-            var recipe = stack.isEmpty() ? null : this.plugin.freezers().match(this.top, stack.id());
+            var recipe = stack.isEmpty() || matches == null ? null : matches[slot];
             if (recipe == null) {
                 if (this.progress.progress(slot) != 0 || this.progress.total(slot) != 0) {
                     this.progress.clear(slot);
@@ -255,7 +261,13 @@ public final class FreezerController extends BlockEntityController implements In
                 continue;
             }
             if (this.progress.advance(slot, recipe.baseTime(), stack.count())) {
-                ItemStack result = Items.create(recipe.result(), stack.count());
+                // Native container mirrors can be changed in place. Never pay out a stale match.
+                if (plugin.freezers().match(top, stack.id()) != recipe) {
+                    recomputeSlot(slot);
+                    continue;
+                }
+                int expectedCount = stack.count();
+                ItemStack result = Items.create(recipe.result(), expectedCount);
                 boolean fits = result != null && result.getAmount() == stack.count() && result.getAmount() <= result.getMaxStackSize();
                 if (!fits) {
                     if (this.missingOutputs.add(recipe.result())) {
@@ -274,7 +286,11 @@ public final class FreezerController extends BlockEntityController implements In
                     completed = true;
                     continue;
                 }
-                if (this.plugin.freezers().match(this.top, stack.id()) != recipe) continue;
+                if (stack != stacks[slot] || stack.count() != expectedCount
+                        || plugin.freezers().match(top, stack.id()) != recipe) {
+                    recomputeSlot(slot);
+                    continue;
+                }
                 this.stacks[slot] = ItemStackUtils.wrap(result);
                 this.progress.clear(slot);
                 recomputeSlot(slot);
@@ -282,12 +298,13 @@ public final class FreezerController extends BlockEntityController implements In
             }
             changed = true;
         }
+        if (changed || completed) progressRevision++;
         if (completed) {
             this.dirtyTick = 0;
             dirty();
         } else if (changed && ++this.dirtyTick >= PROGRESS_DIRTY_INTERVAL) {
             this.dirtyTick = 0;
-            dirty();
+            blockEntity.world.blockEntityChanged(blockEntity.pos);
         }
         if (!this.viewers.isEmpty()) {
             this.viewSyncTick++;
@@ -296,6 +313,7 @@ public final class FreezerController extends BlockEntityController implements In
             }
         }
         if (this.activeSlotsMask == 0L) {
+            matches = null;
             this.ticker.sleep();
         }
     }
@@ -341,8 +359,10 @@ public final class FreezerController extends BlockEntityController implements In
     }
     @Override public void onRemove() {
         if (removed) return; removed = true; plugin.track(this, false); closeViews();
-        if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world()))
-            for (var stack : stacks) if (!stack.isEmpty()) world().dropItem(location().add(.5, .5, .5), (ItemStack) stack.platformItem());
+        if (!suppressDrops && blockEntity.world != null && net.kaleidoscope.lib.compat.GameRuleCompat.blockDrops(world())) {
+            Location dropAt = location().add(.5, .5, .5);
+            for (var stack : stacks) if (!stack.isEmpty()) world().dropItem(dropAt, (ItemStack) stack.platformItem());
+        }
         Arrays.setAll(stacks, ignored -> Item.empty());
         if (blockEntity.world != null) FreezerStructure.removeOther(location(), blockEntity.blockState, !suppressDrops, bodyDrops);
     }
@@ -371,7 +391,11 @@ public final class FreezerController extends BlockEntityController implements In
     private final class FreezerInventory implements BukkitContainer, WorldlyContainer {
         private boolean valid(int slot) { return owned() && slot >= 0 && slot < stacks.length; }
         @Override public int containerSize() { return stacks.length; }
-        @Override public boolean isEmpty() { return !owned() || Arrays.stream(stacks).allMatch(Item::isEmpty); }
+        @Override public boolean isEmpty() {
+            if (!owned()) return true;
+            for (Item item : stacks) if (!item.isEmpty()) return false;
+            return true;
+        }
         @Override public Item getItem(int slot) { return valid(slot) ? stacks[slot] : Item.empty(); }
         @Override public Item removeItem(int slot, int count) {
             if (!valid(slot) || count < 1 || stacks[slot].isEmpty()) return Item.empty();

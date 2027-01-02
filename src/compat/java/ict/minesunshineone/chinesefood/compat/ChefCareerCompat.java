@@ -77,11 +77,8 @@ final class ChefCareerCompat {
     }
 
     private static boolean isOwnedChef(Object chef) {
-        if (!(EntityProxy.INSTANCE.getBukkitEntity(chef) instanceof Villager bukkitChef)
-                || !Bukkit.isOwnedByCurrentRegion(bukkitChef)) {
-            return false;
-        }
-        String key = bukkitChef.getProfession().getKey().toString();
-        return key.equals("kaleidoscope_cookery:chef") || key.equals("kaleidoscopecookery:chef");
+        return EntityProxy.INSTANCE.getBukkitEntity(chef) instanceof Villager bukkitChef
+                && Bukkit.isOwnedByCurrentRegion(bukkitChef)
+                && ChefRegistryCompat.isChefProfession(bukkitChef);
     }
 }

@@ -37,6 +37,8 @@ import org.bukkit.plugin.Plugin;
 
 /** Dry wall-decoration placement and protection of the actual native water pickup cell. */
 public final class WallDecorationBucket implements Listener {
+    private static final Attribute BLOCK_INTERACTION_RANGE = net.kaleidoscope.lib.compat.RegistryCompat.attribute(
+            "block_interaction_range", "player.block_interaction_range");
     private final Plugin owner;
     private final Set<UUID> pending = ConcurrentHashMap.newKeySet();
 
@@ -121,8 +123,7 @@ public final class WallDecorationBucket implements Listener {
                 || !input.equals(player.getInventory().getItem(hand))) {
             return false;
         }
-        Attribute rangeAttr = net.kaleidoscope.lib.compat.RegistryCompat.attribute("block_interaction_range", "player.block_interaction_range");
-        AttributeInstance range = rangeAttr == null ? null : player.getAttribute(rangeAttr);
+        AttributeInstance range = BLOCK_INTERACTION_RANGE == null ? null : player.getAttribute(BLOCK_INTERACTION_RANGE);
         double reach = (range == null ? 4.5 : range.getValue()) + 0.25;
         return player.getEyeLocation().distanceSquared(hit) <= reach * reach;
     }

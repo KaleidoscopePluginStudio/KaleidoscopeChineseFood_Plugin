@@ -19,7 +19,6 @@ import java.util.Set;
 import net.kaleidoscope.cookery.recipe.ApplianceType;
 import net.kaleidoscope.lib.item.Items;
 import net.kaleidoscope.lib.recipe.RecipeEntry;
-import net.kaleidoscope.lib.recipe.RecipeGuide;
 import net.kaleidoscope.lib.recipe.CraftingPolicy;
 import net.kaleidoscope.lib.recipe.RecipeHub;
 import net.kaleidoscope.lib.ui.GuiIcons;
@@ -94,37 +93,6 @@ public final class ChineseFoodRecipeGuide {
                         RecipeHub.indexed(() -> conditionalCrafting == null ? null : conditionalCrafting.activeIds(),
                                 () -> specialCraftingEntries(conditionalCrafting)))
         );
-    }
-
-    public static List<RecipeGuide.Entry> entries(PickleJarRecipes pickles, FreezerRecipes freezers) {
-        List<RecipeGuide.Entry> views = new ArrayList<>();
-        if (pickles != null) {
-            for (PickleJarRecipe recipe : pickles.recipes()) {
-                views.add(new RecipeGuide.Entry(
-                        recipe.id(),
-                        "腌菜缸",
-                        recipe.ingredients().stream().map(choices -> new RecipeGuide.Ingredient(choices, 4)).toList(),
-                        recipe.result(),
-                        recipe.totalOutput(),
-                        List.of(
-                                "每个原料槽需要4份，合上缸盖后发酵",
-                                "发酵时间：" + formatSeconds(recipe.ticks()),
-                                "成品数量：" + recipe.totalOutput())));
-            }
-        }
-        if (freezers != null) {
-            freezers.recipes().forEach((id, recipe) -> views.add(new RecipeGuide.Entry(
-                    id.asString(),
-                    recipe.top() ? "冰箱 · 冷藏室" : "冰箱 · 冷冻室",
-                    List.of(new RecipeGuide.Ingredient(recipe.inputs(), 1)),
-                    recipe.result(),
-                    1,
-                    List.of(
-                            recipe.quality() == null ? "整组转换，产物数量与投入一致" : "整组转换，数量不变并保留原料品质",
-                            "基础耗时：" + formatSeconds(recipe.baseTime()),
-                            "每多1件原料增加0.5秒"))));
-        }
-        return List.copyOf(views);
     }
 
     public static List<String> textDescriptions(

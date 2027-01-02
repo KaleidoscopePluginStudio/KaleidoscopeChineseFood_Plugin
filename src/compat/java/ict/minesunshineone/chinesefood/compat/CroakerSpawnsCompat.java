@@ -50,59 +50,6 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         }
     }
 
-    /** Per-thread scope state: removes ThreadLocal entry as soon as outermost scope exits. */
-    private static final class ScopeState implements AutoCloseable {
-        private final ThreadLocal<ScopeState> owner;
-        int depth;
-        int selectedMask;
-
-        ScopeState(ThreadLocal<ScopeState> owner) {
-            this.owner = owner;
-        }
-
-        void enter() {
-            if (this.depth < 32) {
-                this.selectedMask &= ~(1 << this.depth);
-            }
-            this.depth++;
-        }
-
-        void setSelected(boolean value) {
-            if (this.depth > 0 && this.depth <= 32) {
-                int bit = 1 << (this.depth - 1);
-                if (value) {
-                    this.selectedMask |= bit;
-                } else {
-                    this.selectedMask &= ~bit;
-                }
-            }
-        }
-
-        boolean consumeSelected() {
-            if (this.depth > 0 && this.depth <= 32) {
-                int bit = 1 << (this.depth - 1);
-                if ((this.selectedMask & bit) != 0) {
-                    this.selectedMask &= ~bit;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
-        public void close() {
-            if (this.depth > 0) {
-                this.depth--;
-                if (this.depth < 32) {
-                    this.selectedMask &= ~(1 << this.depth);
-                }
-            }
-            if (this.depth == 0) {
-                this.owner.remove();
-            }
-        }
-    }
-
     private static final class PoolEntry extends WeakReference<Object> {
         final Object extended;
 
@@ -123,7 +70,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     private final Object poolLock = new Object();
     private volatile PoolEntry[] poolCache = EMPTY_POOLS;
     private final Map<Holder<Biome>, Boolean> oceanCache = new ConcurrentHashMap<>();
-    private final ThreadLocal<ScopeState> scopeState = new ThreadLocal<>();
+    private final SpawnSelection scopeState = new SpawnSelection();
     private final CroakerSpawnHooksCompat hooks;
     private volatile boolean closed;
 
@@ -190,10 +137,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     }
 
     private void select(Object value) {
-        ScopeState state = this.scopeState.get();
-        if (state != null) {
-            state.setSelected(value == this.entry);
-        }
+        scopeState.select(value == entry);
     }
 
     private boolean member(Object entryArg, Object levelArg, Object posArg) {
@@ -278,21 +222,14 @@ final class CroakerSpawnsCompat implements AutoCloseable {
     }
 
     private AutoCloseable scope() {
-        ScopeState state = this.scopeState.get();
-        if (state == null) {
-            state = new ScopeState(this.scopeState);
-            this.scopeState.set(state);
-        }
-        state.enter();
-        return state;
+        return scopeState.enter();
     }
 
     private void created(Object raw) {
         if (this.closed || raw == null || raw.getClass() != COD_CLASS) {
             return;
         }
-        ScopeState state = this.scopeState.get();
-        if (state == null || !state.consumeSelected()) {
+        if (!scopeState.consume()) {
             return;
         }
         ((Entity) raw).getBukkitEntity().getPersistentDataContainer()
@@ -306,7 +243,7 @@ final class CroakerSpawnsCompat implements AutoCloseable {
         }
         this.closed = true;
         this.hooks.setActive(false);
-        this.scopeState.remove();
+        this.scopeState.clear();
         this.oceanCache.clear();
         synchronized (this.poolLock) {
             this.poolCache = EMPTY_POOLS;

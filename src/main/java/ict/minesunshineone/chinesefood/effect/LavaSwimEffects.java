@@ -106,7 +106,7 @@ public class LavaSwimEffects extends LivingEffects {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void damage(EntityDamageEvent event) {
-        if (!effectEnabled(ID) || !has(event.getEntity().getUniqueId(), ID)) {
+        if (this.users.isEmpty() || !effectEnabled(ID) || !has(event.getEntity().getUniqueId(), ID)) {
             return;
         }
         DamageType type = event.getDamageSource().getDamageType();

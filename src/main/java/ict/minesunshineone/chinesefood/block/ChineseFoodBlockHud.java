@@ -74,7 +74,7 @@ public final class ChineseFoodBlockHud {
             int max = jar.maximum();
             int prog = Math.min(max, Math.max(0, jar.progress()));
             int remainingSec = Math.max(0, (max - prog + 19) / 20);
-            builder.bar("发酵进度", (float) prog / (float) max, ACCENT_PICKLE, formatSeconds(remainingSec));
+            builder.bar("发酵进度", (float) prog / (float) max, ACCENT_PICKLE, BlockHudSnapshot.formatSeconds(remainingSec));
         } else if (jar.done() && !items.isEmpty()) {
             builder.line("发酵已完成，开盖取出", COLOR_READY);
         }
@@ -110,7 +110,7 @@ public final class ChineseFoodBlockHud {
         if (summary.activeSlots() > 0) {
             String label = (summary.top() ? "冷藏进度" : "冷冻进度") + " (" + summary.activeSlots() + ")";
             int remSec = Math.max(0, (summary.minRemainingTicks() + 19) / 20);
-            builder.bar(label, summary.bestProgress(), ACCENT_FREEZER, formatSeconds(remSec));
+            builder.bar(label, summary.bestProgress(), ACCENT_FREEZER, BlockHudSnapshot.formatSeconds(remSec));
         }
         return builder.build();
     }
@@ -128,14 +128,5 @@ public final class ChineseFoodBlockHud {
             builder.item(player, stack, count);
         }
         return builder.build();
-    }
-
-    private static String formatSeconds(int seconds) {
-        if (seconds >= 60) {
-            int mins = seconds / 60;
-            int secs = seconds % 60;
-            return mins + "m " + (secs < 10 ? "0" : "") + secs + "s";
-        }
-        return seconds + "s";
     }
 }

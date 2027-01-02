@@ -48,8 +48,30 @@ public final class ChefRegistryCompat {
     private static volatile Object chefValue;
     private static volatile Holder<PoiType> stoveHolder;
     private static volatile boolean ownsChef;
+    private static final Registry<?> VILLAGER_PROFESSION_REGISTRY = resolveVillagerProfessionsRegistry();
 
     private ChefRegistryCompat() { }
+
+    private static Registry<?> resolveVillagerProfessionsRegistry() {
+        try {
+            return (Registry<?>) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+        } catch (ReflectiveOperationException error) {
+            throw new ExceptionInInitializerError(error);
+        }
+    }
+
+    @SuppressWarnings("rawtypes")
+    static Registry villagerProfessionsRegistry() {
+        return VILLAGER_PROFESSION_REGISTRY;
+    }
+
+    static boolean isChefProfession(Villager villager) {
+        if (villager == null) {
+            return false;
+        }
+        String key = villager.getProfession().getKey().toString();
+        return CHEF_ID.equals(key) || "kaleidoscopecookery:chef".equals(key);
+    }
 
     public static Holder<?> chefHolder() {
         return chefHolder;
@@ -116,7 +138,7 @@ public final class ChefRegistryCompat {
     public static synchronized void install() {
         try {
             Registry<PoiType> pois = BuiltInRegistries.POINT_OF_INTEREST_TYPE;
-            Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+            Registry professions = villagerProfessionsRegistry();
             stoveHolder = find(pois, STOVE_ID);
             if (stoveHolder == null) {
                 stoveHolder = register(pois, STOVE_ID, new PoiType(Set.of(), 1, 1));
@@ -185,7 +207,7 @@ public final class ChefRegistryCompat {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static synchronized void loadExisting() {
         try {
-            Registry professions = (Registry) BuiltInRegistries.class.getField("VILLAGER_PROFESSION").get(null);
+            Registry professions = villagerProfessionsRegistry();
             chefHolder = find(professions, CHEF_ID);
             stoveHolder = find(BuiltInRegistries.POINT_OF_INTEREST_TYPE, STOVE_ID);
             if (chefHolder == null || stoveHolder == null) {

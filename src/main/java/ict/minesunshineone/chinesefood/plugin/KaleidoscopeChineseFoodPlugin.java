@@ -1,22 +1,20 @@
 package ict.minesunshineone.chinesefood.plugin;
 
+import net.kaleidoscope.lib.block.LoadedControllers;
 import ict.minesunshineone.chinesefood.block.BambooBenchRules;
 import ict.minesunshineone.chinesefood.block.BambooEggRules;
 import ict.minesunshineone.chinesefood.block.BambooTableShape;
 import ict.minesunshineone.chinesefood.block.BambooTableStructure;
 import ict.minesunshineone.chinesefood.block.BannerGroups;
-import ict.minesunshineone.chinesefood.block.BannerListener;
 import ict.minesunshineone.chinesefood.block.BowlContainers;
-import ict.minesunshineone.chinesefood.block.BowlStackListener;
 import ict.minesunshineone.chinesefood.block.ChineseFoodBlockHud;
+import ict.minesunshineone.chinesefood.block.ChineseFoodBlockListener;
 import ict.minesunshineone.chinesefood.block.CoupletGroups;
-import ict.minesunshineone.chinesefood.block.CoupletListener;
 import ict.minesunshineone.chinesefood.block.EggplantSickleListener;
 import ict.minesunshineone.chinesefood.block.FirecrackerEffects;
 import ict.minesunshineone.chinesefood.block.FreezerListener;
 import ict.minesunshineone.chinesefood.block.FuRules;
 import ict.minesunshineone.chinesefood.block.FuUpdates;
-import ict.minesunshineone.chinesefood.block.PickleJarListener;
 import ict.minesunshineone.chinesefood.block.SaltRules;
 import ict.minesunshineone.chinesefood.block.StrawBedSleep;
 import ict.minesunshineone.chinesefood.block.StrawBedStructure;
@@ -71,7 +69,6 @@ import ict.minesunshineone.cookery.ricebowl.RiceBowlRecipe;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.kaleidoscope.cookery.api.CookeryExtensionRegistry;
 import net.kaleidoscope.lib.consumption.ConsumptionService;
 import net.kaleidoscope.lib.effect.SourceFoodEffectProfiles;
@@ -95,8 +92,8 @@ import org.bukkit.plugin.Plugin;
 
 public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
     private static final Key RICE_BOWL_ID = Key.of(ChineseFoodIds.RICE_BOWL);
-    private final Set<FreezerController> loadedFreezers = ConcurrentHashMap.newKeySet();
-    private final Set<PickleJarController> loadedPickleJars = ConcurrentHashMap.newKeySet();
+    private final LoadedControllers<FreezerController> loadedFreezers = new LoadedControllers<>();
+    private final LoadedControllers<PickleJarController> loadedPickleJars = new LoadedControllers<>();
 
     private LavaSwimEffects effects;
     private PickleJarRecipes pickles;
@@ -150,7 +147,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     @Override
     protected int requiredLibApiLevel() {
-        return 17;
+        return 18;
     }
 
     @Override
@@ -196,7 +193,7 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     public void track(FreezerController controller, boolean loaded) {
         if (loaded) {
-            this.loadedFreezers.add(controller);
+            this.loadedFreezers.add(controller, this);
         } else {
             this.loadedFreezers.remove(controller);
         }
@@ -204,18 +201,18 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
 
     public void track(PickleJarController controller, boolean loaded) {
         if (loaded) {
-            this.loadedPickleJars.add(controller);
+            this.loadedPickleJars.add(controller, this);
         } else {
             this.loadedPickleJars.remove(controller);
         }
     }
 
     public void wakeFreezers() {
-        this.loadedFreezers.forEach(FreezerController::wakeUp);
+        this.loadedFreezers.onRegions(FreezerController::wakeUp);
     }
 
     public void wakePickleJars() {
-        this.loadedPickleJars.forEach(PickleJarController::wakeUp);
+        this.loadedPickleJars.onRegions(PickleJarController::wakeUp);
     }
 
     public PickleJarRecipes pickles() {
@@ -305,7 +302,6 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 default -> throw new IllegalStateException("Couplet facing");
             };
         }, false);
-        getServer().getPluginManager().registerEvents(new CoupletListener(), this);
 
         KongmingLanterns lanterns = manage(new KongmingLanterns(this));
         this.activeLanterns = lanterns;
@@ -339,9 +335,9 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
                 default -> throw new IllegalStateException("Banner facing");
             };
         }, false);
-        getServer().getPluginManager().registerEvents(new BannerListener(), this);
 
         StrawBedSleep bedSleep = manage(new StrawBedSleep(this));
+        getServer().getPluginManager().registerEvents(new ChineseFoodBlockListener(bedSleep), this);
         BlockBehaviors.register(Key.of(StrawBedStructure.ID), (block, section) -> new StrawBedBehavior(block, bedSleep));
         ItemBehaviors.register(Key.of(StrawBedStructure.ID), (pack, path, id, section) -> new StrawBedItemBehavior(this::isEnabled));
         getServer().getPluginManager().registerEvents(bedSleep, this);
@@ -432,7 +428,6 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         this.pickles = new PickleJarRecipes(this);
         registerManagedParser(this.pickles);
         BlockBehaviors.register(Key.of(ChineseFoodIds.PICKLE_JAR), (block, section) -> new PickleJarBehavior(block, this));
-        getServer().getPluginManager().registerEvents(new PickleJarListener(), this);
         registerBlockShape(ChineseFoodIds.PICKLE_JAR,
                 state -> new double[][] {{3, 0, 3, 13, 10, 13}, {5, 10, 5, 11, 13, 11}}, true);
 
@@ -450,7 +445,6 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         getServer().getPluginManager().registerEvents(new FreezerListener(), this);
 
         BlockBehaviors.register(Key.of(ChineseFoodIds.BOWL_STACK), (block, section) -> new BowlStackBehavior(block, this));
-        getServer().getPluginManager().registerEvents(new BowlStackListener(), this);
         registerBlockShape(ChineseFoodIds.BOWL_STACK, state ->
                 state.get(state.<Direction>getProperty("facing")).axis() == Direction.Axis.X
                         ? new double[][] {{1, 0, 2, 15, 5, 14}} : new double[][] {{2, 0, 1, 14, 5, 15}}, true);
@@ -470,7 +464,6 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         BambooTableShape tableShape = manage(new BambooTableShape());
         BlockBehaviors.register(Key.of(BambooTableStructure.ID), (block, section) -> new BambooTableBehavior(block, this));
         ItemBehaviors.register(Key.of(BambooTableStructure.ID), (pack, path, id, section) -> new BambooTableItemBehavior());
-        getServer().getPluginManager().registerEvents(BambooTableStructure.createBreakListener(), this);
         getServer().getPluginManager().registerEvents(tableShape, this);
         tableShape.bind();
         registerShapeRestore(tableShape::close);
@@ -478,9 +471,11 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         registerBlockShape(ChineseFoodIds.CORN_RISTRA, state -> state.get(state.<Boolean>getProperty("is_head"))
                 ? new double[][] {{4, 2, 4, 12, 16, 12}} : new double[][] {{3.5, 0, 3.5, 12.5, 16, 12.5}}, false);
 
-        CandiedSkewerTempt skewerTempt = manage(new CandiedSkewerTempt(this));
-        getServer().getPluginManager().registerEvents(skewerTempt, this);
-        skewerTempt.attachLoaded();
+        if (features().enabled("candied-skewer-tempt")) {
+            CandiedSkewerTempt skewerTempt = manage(new CandiedSkewerTempt(this));
+            getServer().getPluginManager().registerEvents(skewerTempt, this);
+            skewerTempt.attachLoaded();
+        }
 
         BlockHudService.instance().register(this, ChineseFoodBlockHud::provide);
         getServer().getPluginManager().registerEvents(new Listener() {
@@ -499,10 +494,8 @@ public final class KaleidoscopeChineseFoodPlugin extends AddonPlugin {
         this.mooncakeFood = null;
         RuntimeException failure = null;
         try {
-            CompatBridge.get().blocks().close(this);
             BannerTextDisplay.close(this);
-            this.loadedFreezers.forEach(FreezerController::closeViews);
-            this.loadedFreezers.clear();
+            this.loadedFreezers.drain(FreezerController::closeViews);
             this.loadedPickleJars.clear();
         } catch (RuntimeException error) {
             failure = error;

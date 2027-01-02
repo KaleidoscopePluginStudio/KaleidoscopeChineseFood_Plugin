@@ -52,8 +52,7 @@ final class ChefRestockPriceCompat {
                 || !Bukkit.isOwnedByCurrentRegion(trader.getBukkitEntity())) {
             return false;
         }
-        String profession = bukkitChef.getProfession().getKey().toString();
-        if (!profession.equals("kaleidoscope_cookery:chef") && !profession.equals("kaleidoscopecookery:chef")) {
+        if (!ChefRegistryCompat.isChefProfession(bukkitChef)) {
             return false;
         }
         String caller = WALKER.walk(frames -> frames

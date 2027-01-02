@@ -1,9 +1,5 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -34,14 +30,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
 /** Direct native reads and NativeHookRegistry activeMask-gated projection hooks for Yellow Croakers. */
 final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
     static final String KEY_PROJECTION = "chinesefood:croaker_projection";
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface TargetClass { }
 
     private static final EntityDataAccessor<Byte> FLAGS;
     private static final MethodHandle PACK;
@@ -199,14 +187,9 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
                     namedOneOf(targets.toArray(String[]::new)),
                     targets.size(),
                     (builder, type, loaderArg, module, domain) -> type.getName().endsWith("Packet")
-                            ? builder.visit(Advice.withCustomMapping()
-                                    .bind(HookSlot.class, slot)
-                                    .to(Metadata.class)
+                            ? builder.visit(NativeHookInstaller.adviceForSlot(Metadata.class, slot)
                                     .on(named("write").and(takesArguments(1))))
-                            : builder.visit(Advice.withCustomMapping()
-                                    .bind(HookSlot.class, slot)
-                                    .bind(TargetClass.class, codClass)
-                                    .to(Tick.class)
+                            : builder.visit(NativeHookInstaller.adviceForSlot(Tick.class, slot, codClass)
                                     .on(namedOneOf("tick", "inactiveTick").and(takesArguments(0)))));
         } catch (Throwable error) {
             deactivate(loader, slot, bundle);
@@ -232,8 +215,8 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object actor,
-                                @HookSlot int slot,
-                                @TargetClass Class<?> codClass) {
+                                @NativeHookInstaller.HookSlot int slot,
+                                @NativeHookInstaller.TargetClass Class<?> codClass) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
                     || actor == null
                     || actor.getClass() != codClass) {
@@ -251,7 +234,7 @@ final class CroakerNativeCompat implements CompatBridge.CroakerNativeService {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static boolean enter(@Advice.This Object packet,
                                     @Advice.Argument(0) Object buffer,
-                                    @HookSlot int slot) {
+                                    @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }

@@ -1,9 +1,5 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -47,14 +43,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  */
 final class CroakerSpawnHooksCompat implements AutoCloseable {
     static final String KEY_SPAWNS = "chinesefood:croaker_spawns";
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface TargetClass { }
 
     @FunctionalInterface
     interface PoolFn {
@@ -237,13 +225,12 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                 pools = pools.or(is(chunkPool));
                 validators = validators.or(is(chunkValidate));
             }
-            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Pool.class).on(pools))
-                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Scope.class)
+            return builder.visit(NativeHookInstaller.adviceForSlot(Pool.class, slot).on(pools))
+                    .visit(NativeHookInstaller.adviceForSlot(Scope.class, slot)
                             .on(named("spawnCategoryForPosition").and(hasDescriptor(loop))))
-                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Select.class).on(validators))
-                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).to(Membership.class).on(is(membership)))
-                    .visit(Advice.withCustomMapping().bind(HookSlot.class, slot).bind(TargetClass.class, codClass)
-                            .to(Create.class).on(is(create)));
+                    .visit(NativeHookInstaller.adviceForSlot(Select.class, slot).on(validators))
+                    .visit(NativeHookInstaller.adviceForSlot(Membership.class, slot).on(is(membership)))
+                    .visit(NativeHookInstaller.adviceForSlot(Create.class, slot, codClass).on(is(create)));
         }
     }
 
@@ -269,7 +256,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                                 @Advice.Argument(3) MobCategory category,
                                 @Advice.Argument(4) Object pos,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
-                                @HookSlot int slot) throws Throwable {
+                                @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -283,7 +270,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
     public static final class Scope {
         @Advice.OnMethodEnter
         @SuppressWarnings("rawtypes")
-        public static AutoCloseable enter(@Advice.Argument(0) MobCategory category, @HookSlot int slot) {
+        public static AutoCloseable enter(@Advice.Argument(0) MobCategory category, @NativeHookInstaller.HookSlot int slot) {
             if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
@@ -308,7 +295,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                                 @Advice.Argument(5) Object pos,
                                 @Advice.Origin("#m") String method,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object result,
-                                @HookSlot int slot) throws Throwable {
+                                @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if (category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -331,8 +318,8 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
         @Advice.OnMethodExit
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.Return Object mob,
-                                @HookSlot int slot,
-                                @TargetClass Class<?> codClass) {
+                                @NativeHookInstaller.HookSlot int slot,
+                                @NativeHookInstaller.TargetClass Class<?> codClass) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L
                     || mob == null
                     || mob.getClass() != codClass) {
@@ -352,7 +339,7 @@ final class CroakerSpawnHooksCompat implements AutoCloseable {
                                 @Advice.Argument(4) Object entry,
                                 @Advice.Argument(5) Object pos,
                                 @Advice.Return(readOnly = false) boolean result,
-                                @HookSlot int slot) throws Throwable {
+                                @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if (!result || category != MobCategory.WATER_AMBIENT || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }

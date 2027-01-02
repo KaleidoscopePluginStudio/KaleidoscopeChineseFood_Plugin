@@ -1,5 +1,8 @@
 package ict.minesunshineone.chinesefood.compat;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -22,6 +25,26 @@ import org.bukkit.entity.Villager;
 
 /** Only the outbound native trade list gets canonical CE rendering data. Never edits the merchant's offers. */
 final class ChefTradePreviewCompat {
+    private static final MethodHandle LEGACY_ALL_OF = resolveLegacyAllOf();
+
+    private static MethodHandle resolveLegacyAllOf() {
+        if (DataComponentExactPredicateProxy.INSTANCE != null) {
+            return null;
+        }
+        try {
+            Class<?> predicateClass = Class.forName("net.minecraft.core.component.DataComponentPredicate");
+            for (Method method : predicateClass.getMethods()) {
+                if ("allOf".equals(method.getName()) && method.getParameterCount() == 1) {
+                    return MethodHandles.publicLookup().unreflect(method)
+                            .asType(MethodType.methodType(Object.class, Object.class));
+                }
+            }
+            throw new IllegalStateException("No component predicate allOf method found");
+        } catch (ReflectiveOperationException error) {
+            throw new ExceptionInInitializerError(error);
+        }
+    }
+
     private final Field tradeInventory;
     private final Field merchant;
     private final Field baseCostA;
@@ -97,16 +120,15 @@ final class ChefTradePreviewCompat {
         return offer.getCostA().getCount() == detached.getCostA().getCount() ? detached : offer;
     }
 
-    private static Object allOfComponents(ItemStack canonical) throws ReflectiveOperationException {
+    private static Object allOfComponents(ItemStack canonical) {
         if (DataComponentExactPredicateProxy.INSTANCE != null) {
             return DataComponentExactPredicateProxy.INSTANCE.allOf(canonical.getComponents());
         }
-        Class<?> predicateClass = Class.forName("net.minecraft.core.component.DataComponentPredicate");
-        for (Method method : predicateClass.getMethods()) {
-            if ("allOf".equals(method.getName()) && method.getParameterCount() == 1) {
-                return method.invoke(null, canonical.getComponents());
-            }
+        try {
+            return LEGACY_ALL_OF.invokeExact((Object) canonical.getComponents());
+        } catch (Throwable error) {
+            if (error instanceof Error err) throw err;
+            throw new IllegalStateException("Cannot build component predicate", error);
         }
-        throw new IllegalStateException("No component predicate allOf method found");
     }
 }

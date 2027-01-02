@@ -6,7 +6,7 @@ import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -100,7 +100,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     }
 
     private volatile List<ChefTradeSpec> entries = List.of();
-    private volatile Map<Key, List<ChefTradeSpec>> entriesByInput = Map.of();
+    private volatile Map<Object, List<ChefTradeSpec>> entriesByResultItem = Map.of();
     private volatile List<TradeView> views = List.of();
     private final ConcurrentHashMap<OfferRef, ChefTradeSpec> costs = new ConcurrentHashMap<>();
     private final ReferenceQueue<Object> costQueue = new ReferenceQueue<>();
@@ -120,9 +120,14 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
                 this::projectOffers);
     }
 
-    private static boolean chef(Villager.Profession profession) {
+    public static boolean isChefProfession(Villager.Profession profession) {
+        if (profession == null) return false;
         String id = profession.getKey().toString();
         return CHEF_ID.equals(id) || "kaleidoscopecookery:chef".equals(id);
+    }
+
+    private static boolean chef(Villager.Profession profession) {
+        return isChefProfession(profession);
     }
 
     // Keep stove POIs available to existing chefs. Only block new employment, not restocking or job loss.
@@ -269,17 +274,18 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
 
     @Override
     public void postProcess() {
-        List<ChefTradeSpec> snapshot = List.copyOf(this.pending);
-        Map<Key, List<ChefTradeSpec>> grouped = new HashMap<>();
+        List<ChefTradeSpec> snapshot = List.of(this.pending.toArray(ChefTradeSpec[]::new));
+        Map<Object, List<ChefTradeSpec>> grouped = new IdentityHashMap<>();
         for (ChefTradeSpec spec : snapshot) {
-            grouped.computeIfAbsent(spec.input(), ignored -> new ArrayList<>()).add(spec);
+            Object resultItem = this.nativeTrades.stackItemType(spec.resultStack());
+            grouped.computeIfAbsent(resultItem, ignored -> new ArrayList<>()).add(spec);
         }
-        Map<Key, List<ChefTradeSpec>> indexed = new HashMap<>(grouped.size());
-        for (Map.Entry<Key, List<ChefTradeSpec>> entry : grouped.entrySet()) {
+        Map<Object, List<ChefTradeSpec>> indexed = new IdentityHashMap<>(grouped.size());
+        for (Map.Entry<Object, List<ChefTradeSpec>> entry : grouped.entrySet()) {
             indexed.put(entry.getKey(), List.copyOf(entry.getValue()));
         }
         this.entries = snapshot;
-        this.entriesByInput = Map.copyOf(indexed);
+        this.entriesByResultItem = indexed;
         this.views = List.copyOf(this.pendingViews);
         this.nativeTrades.syncLegacyTrades(snapshot, pair -> {
             if (pair instanceof Object[] items && items.length == 2 && items[1] instanceof ChefTradeSpec spec) {
@@ -332,14 +338,13 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
 
     private Boolean match(Object offer, Object rawFirst, Object rawSecond) {
         ChefTradeSpec source = getCost(offer);
-        Item first = null;
         if (source == null) {
-            Map<Key, List<ChefTradeSpec>> byInput = this.entriesByInput;
-            if (byInput.isEmpty()) {
+            Map<Object, List<ChefTradeSpec>> byResult = this.entriesByResultItem;
+            if (byResult.isEmpty()) {
                 return null;
             }
-            first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
-            List<ChefTradeSpec> candidates = byInput.get(first.id());
+            // Match by native result Item identity first (zero Bukkit/CE wrap allocation on non-chef offers).
+            List<ChefTradeSpec> candidates = byResult.get(this.nativeTrades.offerResultItemType(offer));
             if (candidates == null) {
                 return null;
             }
@@ -354,9 +359,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
         if (source == null || !profile(offer, source)) {
             return null;
         }
-        if (first == null) {
-            first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
-        }
+        Item first = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawFirst));
         Item second = ItemStackUtils.wrap(ItemStackUtils.asCraftMirror(rawSecond));
         return first.id().equals(source.input()) && first.count() >= this.nativeTrades.costCount(offer) && second.isEmpty();
     }
@@ -412,7 +415,7 @@ public final class ChefTrades extends RetainingSectionParser implements Listener
     @Override
     public void close() {
         this.entries = List.of();
-        this.entriesByInput = Map.of();
+        this.entriesByResultItem = Map.of();
         this.views = List.of();
         this.costs.clear();
         expungeStaleCosts();

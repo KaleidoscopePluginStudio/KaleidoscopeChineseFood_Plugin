@@ -1,9 +1,5 @@
 package ict.minesunshineone.chinesefood.compat;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -36,10 +32,6 @@ import static net.momirealms.craftengine.libraries.bytebuddy.matcher.ElementMatc
  */
 final class ChefTradeHooksCompat implements AutoCloseable {
     static final String KEY_TRADES = "chinesefood:chef_trades";
-
-    @Retention(RetentionPolicy.RUNTIME)
-    @Target(ElementType.PARAMETER)
-    public @interface HookSlot { }
 
     private final NativeHookInstaller.InstalledHook hook;
     private final ClassLoader serverLoader;
@@ -151,20 +143,20 @@ final class ChefTradeHooksCompat implements AutoCloseable {
                     (builder, type, loader, module, domain) -> {
                         String name = type.getName();
                         if (absName != null && name.equals(absName)) {
-                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Pool.class)
+                            return builder.visit(NativeHookInstaller.adviceForSlot(Pool.class, boundSlot)
                                     .on(namedOneOf("addOffersFromItemListings", "addOffersFromItemListingsWithoutDuplicates")
                                             .and(isStatic()).and(takesArguments(5))));
                         }
                         if (name.equals(villagerName)) {
-                            DynamicType.Builder<?> next = builder.visit(Advice.withCustomMapping()
-                                    .bind(HookSlot.class, boundSlot).to(RestockPrice.class)
-                                    .on(named("updateSpecialPrices").and(takesArguments(1)).and(returns(void.class))));
+                            DynamicType.Builder<?> next = builder.visit(
+                                    NativeHookInstaller.adviceForSlot(RestockPrice.class, boundSlot)
+                                            .on(named("updateSpecialPrices").and(takesArguments(1)).and(returns(void.class))));
                             if (needsDeferredCareer) {
                                 if (hasTwoArgAiStep) {
-                                    next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick2.class)
+                                    next = next.visit(NativeHookInstaller.adviceForSlot(CareerTick2.class, boundSlot)
                                             .on(named("customServerAiStep").and(takesArguments(2)).and(takesArgument(1, boolean.class))));
                                 } else {
-                                    next = next.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(CareerTick0.class)
+                                    next = next.visit(NativeHookInstaller.adviceForSlot(CareerTick0.class, boundSlot)
                                             .on(named("customServerAiStep").and(takesArguments(0))));
                                 }
                                 next = ChefCareerWeaveCompat.apply(next, boundSlot);
@@ -172,14 +164,14 @@ final class ChefTradeHooksCompat implements AutoCloseable {
                             return next;
                         }
                         if (name.endsWith(".VillagerTrade")) {
-                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Offer.class)
+                            return builder.visit(NativeHookInstaller.adviceForSlot(Offer.class, boundSlot)
                                     .on(named("getOffer").and(takesArguments(1))));
                         }
                         if (name.endsWith(".ServerPlayer")) {
-                            return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Preview.class)
+                            return builder.visit(NativeHookInstaller.adviceForSlot(Preview.class, boundSlot)
                                     .on(named("sendMerchantOffers").and(takesArguments(6))));
                         }
-                        return builder.visit(Advice.withCustomMapping().bind(HookSlot.class, boundSlot).to(Cost.class)
+                        return builder.visit(NativeHookInstaller.adviceForSlot(Cost.class, boundSlot)
                                 .on(named("satisfiedBy").and(takesArguments(2))));
                     });
         } catch (Throwable error) {
@@ -248,7 +240,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
                                 @Advice.Argument(0) Object level,
                                 @Advice.Argument(1) boolean inactive,
                                 @Advice.FieldValue("villagerXp") int xp,
-                                @HookSlot int slot) {
+                                @NativeHookInstaller.HookSlot int slot) {
             if (inactive || xp < 10 || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -264,7 +256,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void exit(@Advice.This Object villager,
                                 @Advice.FieldValue("villagerXp") int xp,
-                                @HookSlot int slot) {
+                                @NativeHookInstaller.HookSlot int slot) {
             if (xp < 10 || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -280,7 +272,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static boolean enter(@Advice.This Object villager,
                                     @Advice.Argument(0) Object trader,
-                                    @HookSlot int slot) {
+                                    @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return false;
             }
@@ -296,7 +288,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         @SuppressWarnings({"rawtypes", "unchecked"})
         public static void enter(@Advice.Argument(value = 2, readOnly = false, typing = Assigner.Typing.DYNAMIC) Object pool,
                                  @Advice.Argument(4) Object npc,
-                                 @HookSlot int slot) {
+                                 @NativeHookInstaller.HookSlot int slot) {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -312,7 +304,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         public static void exit(@Advice.This Object trade,
                                 @Advice.Argument(0) Object context,
                                 @Advice.Return(readOnly = false, typing = Assigner.Typing.DYNAMIC) Object offer,
-                                @HookSlot int slot) throws Throwable {
+                                @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if (offer == null || (NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -328,7 +320,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         public static void enter(@Advice.This Object actor,
                                  @Advice.Argument(0) int menuId,
                                  @Advice.Argument(value = 1, readOnly = false, typing = Assigner.Typing.DYNAMIC) Object offers,
-                                 @HookSlot int slot) throws Throwable {
+                                 @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return;
             }
@@ -344,7 +336,7 @@ final class ChefTradeHooksCompat implements AutoCloseable {
         public static Boolean enter(@Advice.This Object offer,
                                     @Advice.Argument(0) Object first,
                                     @Advice.Argument(1) Object second,
-                                    @HookSlot int slot) throws Throwable {
+                                    @NativeHookInstaller.HookSlot int slot) throws Throwable {
             if ((NativeHookRegistry.activeMask & (1L << slot)) == 0L) {
                 return null;
             }
